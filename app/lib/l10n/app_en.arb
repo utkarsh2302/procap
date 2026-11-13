@@ -8,9 +8,45 @@
   "tabProfile": "Profile",
   "comingSoon": "Coming soon",
   "appearance": "Appearance",
-  "@appearance": { "description": "Settings heading for choosing light or dark colours." },
+  "@appearance": {
+    "description": "Settings heading for choosing light or dark colours."
+  },
   "themeSystem": "Phone setting",
-  "@themeSystem": { "description": "Follow the phone's light or dark setting." },
+  "@themeSystem": {
+    "description": "Follow the phone's light or dark setting."
+  },
   "themeLight": "Light",
-  "themeDark": "Dark"
+  "themeDark": "Dark",
+  "loginTitle": "Enter your mobile number",
+  "loginSubtitle": "We will send a 6-digit code by SMS.",
+  "phoneLabel": "Mobile number",
+  "getCode": "Get code",
+  "codeTitle": "Enter the code",
+  "codeSentTo": "Sent by SMS to {phone}",
+  "@codeSentTo": {
+    "placeholders": {
+      "phone": {
+        "type": "String",
+        "example": "+91 98765 43210"
+      }
+    }
+  },
+  "codeLabel": "6-digit code",
+  "continueButton": "Continue",
+  "changeNumber": "Change number",
+  "resendCode": "Send the code again",
+  "resendIn": "Send again in {seconds} seconds",
+  "@resendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "codeSentAgain": "New code sent",
+  "errorWrongCode": "That code is not right. Check the SMS and try again.",
+  "errorTooManyTries": "Too many tries. Please wait a few minutes and try again.",
+  "errorNoInternet": "No internet. Check your connection and try again.",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "signOut": "Sign out"
 }

@@ -1,0 +1,24 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+final authServiceProvider = Provider<AuthService>((ref) => AuthService(Supabase.instance.client.auth));
+
+/// Phone and OTP sign-in. Screens and tests use this, never the Supabase SDK directly.
+class AuthService {
+  AuthService(this._auth);
+
+  final GoTrueClient _auth;
+
+  bool get isSignedIn => _auth.currentSession != null;
+
+  /// Emits whenever the person signs in or out.
+  Stream<void> get changes => _auth.onAuthStateChange.map((_) {});
+
+  /// Sends a 6-digit code by SMS to [phoneE164], for example +919876543210.
+  Future<void> sendCode(String phoneE164) => _auth.signInWithOtp(phone: phoneE164);
+
+  Future<void> verifyCode({required String phoneE164, required String code}) =>
+      _auth.verifyOTP(phone: phoneE164, token: code, type: OtpType.sms);
+
+  Future<void> signOut() => _auth.signOut();
+}

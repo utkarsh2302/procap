@@ -1,15 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/preferences.dart';
 import 'core/router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_mode.dart';
+import 'features/auth/secure_session_storage.dart';
 import 'l10n/app_localizations.dart';
+
+// Set at build time: flutter run --dart-define-from-file=env/local.json (see README).
+const _supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+const _supabasePublishableKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (_supabaseUrl.isEmpty || _supabasePublishableKey.isEmpty) {
+    throw StateError('Missing Supabase settings. Run with --dart-define-from-file=env/local.json');
+  }
+  await Supabase.initialize(
+    url: _supabaseUrl,
+    publishableKey: _supabasePublishableKey,
+    authOptions: const FlutterAuthClientOptions(localStorage: SecureSessionStorage()),
+  );
   final preferences = await SharedPreferences.getInstance();
   runApp(
     ProviderScope(

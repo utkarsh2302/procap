@@ -104,6 +104,32 @@ ThemeData _buildTheme(_Palette palette) {
       titleTextStyle: textTheme.titleLarge,
       shape: Border(bottom: BorderSide(color: palette.border)),
     ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: palette.surface,
+      contentPadding: const EdgeInsets.symmetric(horizontal: Spacing.x4, vertical: Spacing.x4),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.element), borderSide: BorderSide(color: palette.borderEmphasized)),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.element), borderSide: BorderSide(color: palette.borderEmphasized)),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.element), borderSide: BorderSide(color: palette.accent, width: 2)),
+      errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.element), borderSide: BorderSide(color: palette.error)),
+      labelStyle: textTheme.bodyLarge?.copyWith(color: palette.textSecondary),
+      errorStyle: textTheme.bodySmall?.copyWith(color: palette.error),
+    ),
+    // The one main action on a screen: large and full width (PRD UI rule 5).
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        minimumSize: const Size.fromHeight(56),
+        textStyle: textTheme.labelLarge,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.element)),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        minimumSize: const Size.fromHeight(48),
+        foregroundColor: palette.textPrimary,
+        textStyle: textTheme.labelLarge,
+      ),
+    ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: palette.surface,
       indicatorColor: palette.body,

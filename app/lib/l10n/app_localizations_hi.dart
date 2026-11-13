@@ -41,4 +41,62 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get themeDark => 'Dark';
+
+  @override
+  String get loginTitle => 'Enter your mobile number';
+
+  @override
+  String get loginSubtitle => 'We will send a 6-digit code by SMS.';
+
+  @override
+  String get phoneLabel => 'Mobile number';
+
+  @override
+  String get getCode => 'Get code';
+
+  @override
+  String get codeTitle => 'Enter the code';
+
+  @override
+  String codeSentTo(String phone) {
+    return 'Sent by SMS to $phone';
+  }
+
+  @override
+  String get codeLabel => '6-digit code';
+
+  @override
+  String get continueButton => 'Continue';
+
+  @override
+  String get changeNumber => 'Change number';
+
+  @override
+  String get resendCode => 'Send the code again';
+
+  @override
+  String resendIn(int seconds) {
+    return 'Send again in $seconds seconds';
+  }
+
+  @override
+  String get codeSentAgain => 'New code sent';
+
+  @override
+  String get errorWrongCode =>
+      'That code is not right. Check the SMS and try again.';
+
+  @override
+  String get errorTooManyTries =>
+      'Too many tries. Please wait a few minutes and try again.';
+
+  @override
+  String get errorNoInternet =>
+      'No internet. Check your connection and try again.';
+
+  @override
+  String get errorGeneric => 'Something went wrong. Please try again.';
+
+  @override
+  String get signOut => 'Sign out';
 }

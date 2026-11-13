@@ -30,10 +30,25 @@ supabase test db    # database tests
 
 ```bash
 flutter pub get
-flutter run         # on a connected phone
 flutter analyze && flutter test
-flutter test integration_test   # full flows, on a connected phone
 ```
+
+Sign in locally with a test number from `supabase/config.toml`, for example `99999 00001` with code `123456`. No SMS is sent.
+
+### Test on a real phone
+
+The phone must reach Supabase on your laptop, so it needs your laptop's Wi-Fi address instead of `127.0.0.1`:
+
+1. Find the address: `ipconfig getifaddr en0` (for example `192.168.1.20`).
+2. Copy `app/env/local.json` to `app/env/device.json` and replace `127.0.0.1` with that address. `device.json` is not committed.
+3. Connect the phone by USB (with USB debugging on, for Android), on the same Wi-Fi as the laptop, then:
+
+```bash
+flutter run --dart-define-from-file=env/device.json
+flutter test integration_test --dart-define-from-file=env/device.json   # full flows on the phone
+```
+
+Emulators and simulators work too, but they slow most laptops down a lot.
 
 **Web** (`web/`):
 

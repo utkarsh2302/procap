@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/theme_mode.dart';
 import '../../l10n/app_localizations.dart';
+import '../auth/auth_service.dart';
 
 /// The Profile tab. For now it holds only the light/dark setting; the profile itself arrives in Task 1.4.
 class ProfileScreen extends ConsumerWidget {
@@ -32,6 +33,12 @@ class ProfileScreen extends ConsumerWidget {
                 RadioListTile(value: ThemeMode.dark, title: Text(l10n.themeDark)),
               ],
             ),
+          ),
+          const Divider(height: Spacing.x8),
+          ListTile(
+            leading: const Icon(Icons.logout),
+            title: Text(l10n.signOut),
+            onTap: () => ref.read(authServiceProvider).signOut(),
           ),
         ],
       ),

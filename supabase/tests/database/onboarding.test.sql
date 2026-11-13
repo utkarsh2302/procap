@@ -31,9 +31,9 @@ select throws_ok(
 
 set local request.jwt.claims = '{"sub": "b0000000-0000-0000-0000-000000000002", "role": "authenticated"}';
 select is(
-  (select count(*) from storage.objects where bucket_id = 'avatars'),
+  (select count(*) from storage.objects where bucket_id = 'avatars' and name = 'a0000000-0000-0000-0000-000000000001/avatar.jpg'),
   1::bigint,
-  'signed-in people can see profile photos'
+  'signed-in people can see someone else''s profile photo'
 );
 -- Storage blocks direct deletes in SQL (they go through the Storage API), so check the delete rule itself.
 reset role;

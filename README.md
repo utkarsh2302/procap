@@ -40,7 +40,7 @@ flutter test integration_test   # full flows, on a connected phone
 ```bash
 npm install
 npm run dev         # http://localhost:3000
-npx tsc --noEmit && npm run lint
+npm run typecheck && npm run lint
 npx playwright install chromium   # once
 npm run test:e2e    # Playwright, builds and serves on port 3317
 ```

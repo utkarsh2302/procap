@@ -175,7 +175,7 @@ Fill these in as each part is set up.
 | Part | Typecheck / lint | Test | Run |
 |---|---|---|---|
 | `app/` | `flutter analyze` | `flutter test` (device flows: `flutter test integration_test` on a real phone) | `flutter run` |
-| `web/` | `npx tsc --noEmit`, `npm run lint` | `npm run test:e2e` (Playwright, port 3317) | `npm run dev` |
+| `web/` | `npm run typecheck`, `npm run lint` | `npm run test:e2e` (Playwright, port 3317) | `npm run dev` |
 | `supabase/` | `supabase db lint` | `supabase test db` | `supabase start` (ports 573xx) |
 
 Device-free build checks: `flutter build apk --debug`, `flutter build ios --simulator --debug`. Don't boot emulators or simulators; they slow the laptop too much. Check on real phones instead.

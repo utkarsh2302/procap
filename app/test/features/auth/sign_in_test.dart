@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../support/fake_auth_service.dart';
+import '../../support/fake_profile_repository.dart';
 import '../../support/pump_app.dart';
 
 void main() {
@@ -35,7 +36,7 @@ void main() {
   });
 
   testWidgets('the right code signs the person in and opens Home', (tester) async {
-    final auth = await pumpProCapApp(tester, auth: FakeAuthService());
+    final auth = (await pumpProCapApp(tester, auth: FakeAuthService(), profiles: FakeProfileRepository(profileExists: true))).auth;
 
     await enterPhoneAndGetCode(tester, '9876543210');
     expect(auth.codesSentTo, ['+919876543210']);
@@ -71,7 +72,7 @@ void main() {
   });
 
   testWidgets('send again unlocks after 30 seconds and sends a new code', (tester) async {
-    final auth = await pumpProCapApp(tester, auth: FakeAuthService());
+    final auth = (await pumpProCapApp(tester, auth: FakeAuthService(), profiles: FakeProfileRepository(profileExists: true))).auth;
     await enterPhoneAndGetCode(tester, '9876543210');
 
     expect(find.text('Send again in 30 seconds'), findsOneWidget);

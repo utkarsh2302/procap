@@ -2,10 +2,10 @@ import 'dart:io';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../l10n/app_localizations.dart';
+import '../l10n/app_localizations.dart';
 
-/// A short, friendly message for a failed sign-in step, telling the person what to do next.
-String authErrorMessage(Object error, AppLocalizations l10n) {
+/// A short, friendly message for a failed network or sign-in step, telling the person what to do next.
+String friendlyErrorMessage(Object error, AppLocalizations l10n) {
   if (error is SocketException || error is AuthRetryableFetchException) return l10n.errorNoInternet;
   if (error is AuthException) {
     return switch (error.code) {

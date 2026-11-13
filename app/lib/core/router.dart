@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,39 +5,53 @@ import 'package:go_router/go_router.dart';
 import '../features/auth/auth_service.dart';
 import '../features/auth/code_screen.dart';
 import '../features/auth/phone_screen.dart';
+import '../features/onboarding/language_screen.dart';
+import '../features/onboarding/onboarding_screen.dart';
+import '../features/onboarding/starting_screen.dart';
 import '../features/profile/profile_screen.dart';
+import '../features/profile/profile_status.dart';
 import 'app_tab.dart';
 import 'coming_soon_screen.dart';
 import 'home_shell.dart';
+import 'language.dart';
 
-const _loginPath = '/login';
+/// First-run steps, in order. The router keeps a person on the first step they have not finished.
+abstract final class SetupPath {
+  static const language = '/language';
+  static const login = '/login';
+  static const starting = '/starting';
+  static const onboarding = '/onboarding';
+
+  static const all = [language, login, starting, onboarding];
+}
 
 final routerProvider = Provider<GoRouter>((ref) {
-  final auth = ref.watch(authServiceProvider);
-  final authChanges = _StreamListenable(auth.changes);
+  // Re-check the redirect whenever anything it depends on changes.
+  final refresh = ValueNotifier<int>(0);
+  ref.listen(languageProvider, (_, _) => refresh.value++);
+  ref.listen(authChangesProvider, (_, _) => refresh.value++);
+  ref.listen(profileStatusProvider, (_, _) => refresh.value++);
 
   final router = GoRouter(
     initialLocation: AppTab.home.path,
-    refreshListenable: authChanges,
-    // Signed-out people only ever see the sign-in screens; signed-in people never do.
-    redirect: (context, state) {
-      final onLogin = state.matchedLocation.startsWith(_loginPath);
-      if (!auth.isSignedIn) return onLogin ? null : _loginPath;
-      return onLogin ? AppTab.home.path : null;
-    },
+    refreshListenable: refresh,
+    redirect: (context, state) => _redirect(ref, state.matchedLocation),
     routes: [
+      GoRoute(path: SetupPath.language, builder: (context, state) => const LanguageScreen()),
       GoRoute(
-        path: _loginPath,
+        path: SetupPath.login,
         builder: (context, state) => const PhoneScreen(),
         routes: [
           GoRoute(
             path: 'code',
             // Without a phone number (e.g. an old link) there is nothing to verify: back to step 1.
-            redirect: (context, state) => state.extra is String ? null : _loginPath,
+            redirect: (context, state) => state.extra is String ? null : SetupPath.login,
             builder: (context, state) => CodeScreen(phoneE164: state.extra! as String),
           ),
         ],
       ),
+      GoRoute(path: SetupPath.starting, builder: (context, state) => const StartingScreen()),
+      GoRoute(path: SetupPath.onboarding, builder: (context, state) => const OnboardingScreen()),
       // Each tab keeps its own navigation stack, like Instagram and WhatsApp.
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => HomeShell(shell: shell),
@@ -54,27 +66,27 @@ final routerProvider = Provider<GoRouter>((ref) {
   );
   ref.onDispose(() {
     router.dispose();
-    authChanges.dispose();
+    refresh.dispose();
   });
   return router;
 });
+
+String? _redirect(Ref ref, String location) {
+  String? stayOn(String path) => location == path || location.startsWith('$path/') ? null : path;
+
+  if (ref.read(languageProvider) == null) return stayOn(SetupPath.language);
+  if (!ref.read(authServiceProvider).isSignedIn) return stayOn(SetupPath.login);
+
+  final profileStatus = ref.read(profileStatusProvider);
+  if (profileStatus.isLoading || profileStatus.hasError) return stayOn(SetupPath.starting);
+  if (profileStatus.value == ProfileStatus.missing) return stayOn(SetupPath.onboarding);
+
+  // Setup finished: setup screens are no longer reachable.
+  final onSetupScreen = SetupPath.all.any((path) => location == path || location.startsWith('$path/'));
+  return onSetupScreen ? AppTab.home.path : null;
+}
 
 Widget _screenFor(AppTab tab) => switch (tab) {
       AppTab.profile => const ProfileScreen(),
       _ => ComingSoonScreen(tab: tab),
     };
-
-/// Lets the router re-check its redirect whenever [stream] emits (here: sign-in and sign-out).
-class _StreamListenable extends ChangeNotifier {
-  _StreamListenable(Stream<void> stream) {
-    _subscription = stream.listen((_) => notifyListeners());
-  }
-
-  late final StreamSubscription<void> _subscription;
-
-  @override
-  void dispose() {
-    _subscription.cancel();
-    super.dispose();
-  }
-}

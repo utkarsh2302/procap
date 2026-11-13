@@ -265,6 +265,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign out'**
   String get signOut;
+
+  /// No description provided for @starting.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting your profile ready'**
+  String get starting;
+
+  /// No description provided for @profileUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not load your profile.'**
+  String get profileUnavailable;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @onboardingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us about you'**
+  String get onboardingTitle;
+
+  /// No description provided for @onboardingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Other associates and companies will see this.'**
+  String get onboardingSubtitle;
+
+  /// No description provided for @addPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get addPhoto;
+
+  /// No description provided for @changePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get changePhoto;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get takePhoto;
+
+  /// No description provided for @choosePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get choosePhoto;
+
+  /// No description provided for @fullNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get fullNameLabel;
+
+  /// No description provided for @cityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your city'**
+  String get cityLabel;
+
+  /// No description provided for @companyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Company you work with (optional)'**
+  String get companyLabel;
+
+  /// No description provided for @confirmAdult.
+  ///
+  /// In en, this message translates to:
+  /// **'I am 18 years or older'**
+  String get confirmAdult;
+
+  /// No description provided for @photoNotSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo type is not supported. Please choose another photo.'**
+  String get photoNotSupported;
+
+  /// No description provided for @cityJaipur.
+  ///
+  /// In en, this message translates to:
+  /// **'Jaipur'**
+  String get cityJaipur;
+
+  /// No description provided for @cityJodhpur.
+  ///
+  /// In en, this message translates to:
+  /// **'Jodhpur'**
+  String get cityJodhpur;
+
+  /// No description provided for @cityUdaipur.
+  ///
+  /// In en, this message translates to:
+  /// **'Udaipur'**
+  String get cityUdaipur;
+
+  /// No description provided for @cityKota.
+  ///
+  /// In en, this message translates to:
+  /// **'Kota'**
+  String get cityKota;
+
+  /// No description provided for @cityAjmer.
+  ///
+  /// In en, this message translates to:
+  /// **'Ajmer'**
+  String get cityAjmer;
+
+  /// No description provided for @cityBhiwadi.
+  ///
+  /// In en, this message translates to:
+  /// **'Bhiwadi'**
+  String get cityBhiwadi;
+
+  /// No description provided for @cityOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Another city'**
+  String get cityOther;
 }
 
 class _AppLocalizationsDelegate

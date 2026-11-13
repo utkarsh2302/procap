@@ -26,11 +26,11 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000001", "role": "authenticated"}';
 
 select lives_ok(
-  $$insert into public.profiles (id, full_name, city) values ('a0000000-0000-0000-0000-000000000001', 'Asha', 'jaipur')$$,
+  $$insert into public.profiles (id, full_name, city, confirmed_adult) values ('a0000000-0000-0000-0000-000000000001', 'Asha', 'jaipur', true)$$,
   'a person can create their own profile'
 );
 select throws_ok(
-  $$insert into public.profiles (id, full_name, city) values ('b0000000-0000-0000-0000-000000000002', 'Fake Bilal', 'jaipur')$$,
+  $$insert into public.profiles (id, full_name, city, confirmed_adult) values ('b0000000-0000-0000-0000-000000000002', 'Fake Bilal', 'jaipur', true)$$,
   '42501', null,
   'a person cannot create a profile for someone else'
 );
@@ -44,19 +44,19 @@ select throws_ok(
   'a person cannot set system fields such as deleted_at'
 );
 select throws_ok(
-  $$insert into public.profiles (id, full_name, city) values ('a0000000-0000-0000-0000-000000000001', 'Asha', 'Jaipur City!')$$,
+  $$insert into public.profiles (id, full_name, city, confirmed_adult) values ('a0000000-0000-0000-0000-000000000001', 'Asha', 'Jaipur City!', true)$$,
   '23514', null,
   'city must be a lower-case city code'
 );
 select throws_ok(
-  $$insert into public.profiles (id, full_name, city) values ('a0000000-0000-0000-0000-000000000001', 'A' || repeat(' ', 100), 'jaipur')$$,
+  $$insert into public.profiles (id, full_name, city, confirmed_adult) values ('a0000000-0000-0000-0000-000000000001', 'A' || repeat(' ', 100), 'jaipur', true)$$,
   '23514', null,
   'a name cannot hide extra length in trailing spaces'
 );
 
 set local request.jwt.claims = '{"sub": "b0000000-0000-0000-0000-000000000002", "role": "authenticated"}';
 select lives_ok(
-  $$insert into public.profiles (id, full_name, city) values ('b0000000-0000-0000-0000-000000000002', 'Bilal', 'jaipur')$$,
+  $$insert into public.profiles (id, full_name, city, confirmed_adult) values ('b0000000-0000-0000-0000-000000000002', 'Bilal', 'jaipur', true)$$,
   'a second person creates their profile'
 );
 select is(

@@ -3,6 +3,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 final authServiceProvider = Provider<AuthService>((ref) => AuthService(Supabase.instance.client.auth));
 
+/// Emits on every sign-in and sign-out; watch it to react to either.
+final authChangesProvider = StreamProvider<void>((ref) => ref.watch(authServiceProvider).changes);
+
 /// Phone and OTP sign-in. Screens and tests use this, never the Supabase SDK directly.
 class AuthService {
   AuthService(this._auth);
@@ -10,6 +13,9 @@ class AuthService {
   final GoTrueClient _auth;
 
   bool get isSignedIn => _auth.currentSession != null;
+
+  /// The signed-in person's id, or null when signed out.
+  String? get currentUserId => _auth.currentUser?.id;
 
   /// Emits whenever the person signs in or out.
   Stream<void> get changes => _auth.onAuthStateChange.map((_) {});

@@ -5,10 +5,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/button_spinner.dart';
 import '../../l10n/app_localizations.dart';
-import 'auth_error_message.dart';
 import 'auth_service.dart';
 
 /// Step 2 of sign-in: the person enters the code sent to [phoneE164].
@@ -66,7 +66,7 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
     } catch (error) {
       if (!mounted) return;
       _codeController.clear();
-      setState(() => _error = authErrorMessage(error, AppLocalizations.of(context)));
+      setState(() => _error = friendlyErrorMessage(error, AppLocalizations.of(context)));
     } finally {
       if (mounted) setState(() => _verifying = false);
     }
@@ -80,7 +80,7 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
       _startResendCountdown();
       messenger.showSnackBar(SnackBar(content: Text(l10n.codeSentAgain)));
     } catch (error) {
-      if (mounted) setState(() => _error = authErrorMessage(error, l10n));
+      if (mounted) setState(() => _error = friendlyErrorMessage(error, l10n));
     }
   }
 

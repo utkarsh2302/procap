@@ -33,13 +33,13 @@ void main() {
   });
 
   testWidgets('a saved choice is restored when the app starts again', (tester) async {
-    await pumpProCapApp(tester, savedSettings: {'theme_mode': 'light'});
+    await pumpProCapApp(tester, savedSettings: {...finishedSetupSettings, 'theme_mode': 'light'});
 
     expect(currentThemeMode(tester), ThemeMode.light);
   });
 
   testWidgets('an unknown saved value falls back to the phone setting', (tester) async {
-    await pumpProCapApp(tester, savedSettings: {'theme_mode': 'purple'});
+    await pumpProCapApp(tester, savedSettings: {...finishedSetupSettings, 'theme_mode': 'purple'});
 
     expect(currentThemeMode(tester), ThemeMode.system);
   });

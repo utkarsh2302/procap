@@ -3,6 +3,10 @@
 <plist version="1.0">
 <dict>
 	<!-- Lets debug builds reach the laptop's local Supabase over the Wi-Fi network. Covers local addresses only. -->
+	<key>NSCameraUsageDescription</key>
+	<string>ProCap uses the camera only when you take a profile photo.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>ProCap opens your photos only when you choose a profile photo.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>

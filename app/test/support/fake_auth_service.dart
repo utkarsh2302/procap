@@ -8,6 +8,7 @@ class FakeAuthService implements AuthService {
   FakeAuthService({this.isSignedIn = false});
 
   static const correctCode = '123456';
+  static const userId = 'a0000000-0000-0000-0000-000000000001';
 
   final _changes = StreamController<void>.broadcast();
 
@@ -19,6 +20,9 @@ class FakeAuthService implements AuthService {
 
   @override
   bool isSignedIn;
+
+  @override
+  String? get currentUserId => isSignedIn ? userId : null;
 
   @override
   Stream<void> get changes => _changes.stream;

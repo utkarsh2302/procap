@@ -3,10 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/button_spinner.dart';
 import '../../l10n/app_localizations.dart';
-import 'auth_error_message.dart';
 import 'auth_service.dart';
 import 'phone_number.dart';
 
@@ -42,7 +42,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
       await ref.read(authServiceProvider).sendCode(phone);
       if (mounted) context.push('/login/code', extra: phone);
     } catch (error) {
-      if (mounted) setState(() => _error = authErrorMessage(error, AppLocalizations.of(context)));
+      if (mounted) setState(() => _error = friendlyErrorMessage(error, AppLocalizations.of(context)));
     } finally {
       if (mounted) setState(() => _sending = false);
     }

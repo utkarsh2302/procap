@@ -99,4 +99,69 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get signOut => 'Sign out';
+
+  @override
+  String get starting => 'Getting your profile ready';
+
+  @override
+  String get profileUnavailable => 'We could not load your profile.';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get onboardingTitle => 'Tell us about you';
+
+  @override
+  String get onboardingSubtitle =>
+      'Other associates and companies will see this.';
+
+  @override
+  String get addPhoto => 'Add photo';
+
+  @override
+  String get changePhoto => 'Change photo';
+
+  @override
+  String get takePhoto => 'Take a photo';
+
+  @override
+  String get choosePhoto => 'Choose from gallery';
+
+  @override
+  String get fullNameLabel => 'Your name';
+
+  @override
+  String get cityLabel => 'Your city';
+
+  @override
+  String get companyLabel => 'Company you work with (optional)';
+
+  @override
+  String get confirmAdult => 'I am 18 years or older';
+
+  @override
+  String get photoNotSupported =>
+      'This photo type is not supported. Please choose another photo.';
+
+  @override
+  String get cityJaipur => 'Jaipur';
+
+  @override
+  String get cityJodhpur => 'Jodhpur';
+
+  @override
+  String get cityUdaipur => 'Udaipur';
+
+  @override
+  String get cityKota => 'Kota';
+
+  @override
+  String get cityAjmer => 'Ajmer';
+
+  @override
+  String get cityBhiwadi => 'Bhiwadi';
+
+  @override
+  String get cityOther => 'Another city';
 }

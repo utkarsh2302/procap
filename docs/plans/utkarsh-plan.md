@@ -96,7 +96,7 @@ Phone number screen, OTP screen, session kept on the phone, sign out. Uses Supab
 - **Needs:** 0.3, 0.4.
 
 ### Task 1.2: Language picker and onboarding (M)
-First screen picks the language. After login: name, photo, city, company (optional) and an age check (18+). The invite code from the install link is saved here.
+First screen picks the language. After login: name, photo, city, company (optional) and an age check (18+). Saving the invite code from the install link moved to Task 6.4, where invite links are built.
 - **Done when:** a new user reaches the Home tab with a filled profile; under-18 is refused politely.
 - **Needs:** 1.1.
 
@@ -275,7 +275,7 @@ Draw a card on the phone (name, photo, rank, QR, invite link), sized for WhatsAp
 
 ### Task 6.4: Invite links and deep links (M)
 Links open the app when it is installed, or the Play Store or App Store otherwise, and keep the invite code through install (Android App Links, iOS Universal Links, Play install referrer).
-- **Done when:** a fresh install from a link records who invited the user; the inviter's team gets credit after 7 active days.
+- **Done when:** a fresh install from a link records who invited the user (saved during onboarding); the inviter's team gets credit after 7 active days.
 - **Needs:** 6.1, 1.2, Apple account for iOS.
 
 ### Task 6.5: Viral dashboard (S)

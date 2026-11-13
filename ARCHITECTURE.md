@@ -23,9 +23,16 @@ Both clients talk to Supabase directly. Access is controlled by row-level securi
 
 | Path | Holds |
 |---|---|
-| `lib/main.dart` | App entry point |
-| `lib/core/` | Shared pieces: theme, router, Supabase client, translations (from Task 0.3) |
+| `lib/main.dart` | App entry point: loads device settings, then starts `ProCapApp` (theme, translations, router) |
+| `lib/core/app_tab.dart` | The five bottom tabs; the router and the tab bar both read from it |
+| `lib/core/router.dart` | All routes. Each tab is a branch with its own navigation stack |
+| `lib/core/home_shell.dart` | The frame around every tab: screen plus bottom navigation bar |
+| `lib/core/theme/` | Colours, spacing, radii and text styles (ported from Astryx neutral), and the light/dark setting |
+| `lib/core/preferences.dart` | Device-local settings |
+| `lib/l10n/` | Translation files (`app_en.arb`, `app_hi.arb`) and the code Flutter generates from them |
 | `lib/features/<feature>/` | One folder per feature, holding its screens, state and data access |
+
+App foundations and why they were chosen: `docs/adr/0001-mobile-app-foundations.md`.
 | `test/` | Unit and widget tests |
 | `integration_test/` | Full flows, run on a real phone |
 

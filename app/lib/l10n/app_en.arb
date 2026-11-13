@@ -1,0 +1,16 @@
+{
+  "@@locale": "en",
+  "appName": "ProCap",
+  "tabHome": "Home",
+  "tabLearn": "Learn",
+  "tabPlay": "Play",
+  "tabChat": "Chat",
+  "tabProfile": "Profile",
+  "comingSoon": "Coming soon",
+  "appearance": "Appearance",
+  "@appearance": { "description": "Settings heading for choosing light or dark colours." },
+  "themeSystem": "Phone setting",
+  "@themeSystem": { "description": "Follow the phone's light or dark setting." },
+  "themeLight": "Light",
+  "themeDark": "Dark"
+}

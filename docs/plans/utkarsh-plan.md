@@ -265,6 +265,7 @@ Draw a card on the phone (name, photo, rank, QR, invite link), sized for WhatsAp
 `procap.brickbytes.in/u/<handle>` built with Astryx: photo, rank, badges, certificates, verified tick, and a "Get your own" button. Cached at the edge.
 - **Done when:** the page loads in under 2.5 seconds on a phone and hides everything the user has not made public.
 - **Check:** `astryx doctor --built`; checked in a browser with the console clear.
+- **Note:** the neutral theme loads Figtree with a render-blocking Google Fonts `@import`. Self-host the font (one `@font-face` per weight, `font-display: swap`) before this page ships, or LCP will miss its budget.
 - **Needs:** 0.1, 1.4.
 
 ### Task 6.3: Certificate check page (S)

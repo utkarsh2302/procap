@@ -4,8 +4,6 @@ BrickBytes ProCap: one app where real estate associates learn, earn certificates
 
 Two partners build it, each with their own Claude session. Both sessions follow this file. When you change a convention, change it here and commit.
 
-@AGENTS.md
-
 ## Read first
 
 - `docs/intent/procap.md`: confirmed decisions and owners. Wins over the spec where they differ.
@@ -157,7 +155,7 @@ English first; Hindi arrives before launch. Every user-facing string goes throug
 
 ## UI
 
-- **Web:** follow the Astryx rules in `AGENTS.md`. Start pages from `npx astryx build` and `npx astryx template`; no raw `div` or `span`; tokens, never hex or px.
+- **Web:** follow the Astryx rules in `web/AGENTS.md` (loaded through `web/CLAUDE.md`), and run `npx astryx` commands from `web/`. Start pages from `npx astryx build` and `npx astryx template`; no raw `div` or `span`; tokens, never hex or px.
 - **App:** the Flutter theme mirrors Astryx neutral tokens (colour, spacing, radius, type). Use theme tokens, never hard-coded colours or sizes.
 - **Light and dark mode, everywhere:** both the app and the web follow the phone's setting by default, and the user can switch it. Every screen must work in both.
 - The PRD's UI rules apply: five bottom tabs (Home, Learn, Play, Chat, Profile), one main action per screen, phone OTP login only, built for low-cost Android phones.
@@ -176,8 +174,10 @@ Fill these in as each part is set up.
 
 | Part | Typecheck / lint | Test | Run |
 |---|---|---|---|
-| `app/` | `flutter analyze` | `flutter test` | `flutter run` |
-| `web/` | to be set | to be set | to be set |
-| `supabase/` | to be set | `supabase test db` | `supabase start` |
+| `app/` | `flutter analyze` | `flutter test` (device flows: `flutter test integration_test` on a real phone) | `flutter run` |
+| `web/` | `npx tsc --noEmit`, `npm run lint` | `npm run test:e2e` (Playwright, port 3317) | `npm run dev` |
+| `supabase/` | `supabase db lint` | `supabase test db` | `supabase start` (ports 573xx) |
+
+Device-free build checks: `flutter build apk --debug`, `flutter build ios --simulator --debug`. Don't boot emulators or simulators; they slow the laptop too much. Check on real phones instead.
 
 Before you push: run the checks for each part you touched, and say honestly if any fail. Then run the `simplify` skill on your diff to remove anything extra.

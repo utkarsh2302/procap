@@ -81,6 +81,7 @@ void main() {
       final consents = (await pumpProCapApp(tester, consents: FakeConsentRepository(current: current))).consents;
       await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Profile')));
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Privacy choices'), 200, scrollable: find.byType(Scrollable).first);
       await tester.tap(find.text('Privacy choices'));
       await tester.pumpAndSettle();
       return consents;

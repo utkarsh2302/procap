@@ -11,6 +11,7 @@ void main() {
   Future<void> openAppearance(WidgetTester tester) async {
     await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Profile')));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Appearance'), 200, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('Appearance'));
     await tester.pumpAndSettle();
   }

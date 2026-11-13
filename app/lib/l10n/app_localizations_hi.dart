@@ -290,4 +290,48 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get deviceInUseBody =>
       'Each phone can have only one ProCap account. Sign in with the number first used on this phone, or use another phone.';
+
+  @override
+  String get getVerified => 'Get verified';
+
+  @override
+  String get verifyIntro =>
+      'Add your RERA registration so companies and associates can trust your profile. The verified tick appears once our team has checked it.';
+
+  @override
+  String get reraNumberLabel => 'RERA registration number';
+
+  @override
+  String get reraNumberHint => 'For example RAJ/A/2019/1234';
+
+  @override
+  String get certificatePhoto => 'Photo of your RERA certificate';
+
+  @override
+  String get addCertificatePhoto => 'Add certificate photo';
+
+  @override
+  String get sendForReview => 'Send for review';
+
+  @override
+  String get verificationNone =>
+      'Add your RERA number to get the verified tick';
+
+  @override
+  String get verificationPending =>
+      'Waiting for review. We check within 2 working days.';
+
+  @override
+  String get verificationApproved => 'Verified';
+
+  @override
+  String verificationRejected(String reason) {
+    return 'Not approved: $reason';
+  }
+
+  @override
+  String get verificationTryAgain => 'Fix it and send again.';
+
+  @override
+  String get verificationSent => 'Sent for review';
 }

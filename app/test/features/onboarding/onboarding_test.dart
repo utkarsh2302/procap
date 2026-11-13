@@ -3,11 +3,13 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:procap/features/profile/city.dart';
-import 'package:procap/features/profile/profile_repository.dart';
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
+import 'package:procap/core/photo_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../support/fake_auth_service.dart';
+import '../../support/fake_image_picker.dart';
 import '../../support/fake_profile_repository.dart';
 import '../../support/pump_app.dart';
 
@@ -88,6 +90,28 @@ void main() {
       expect(created.preferredLanguage, 'en');
       expect(created.confirmedAdult, isTrue);
       expect(onTabBar('Home'), findsOneWidget);
+    });
+
+    testWidgets('a chosen photo is resized, uploaded and saved with the profile', (tester) async {
+      final realPicker = ImagePickerPlatform.instance;
+      final picker = FakeImagePicker(photo: samplePhoto);
+      ImagePickerPlatform.instance = picker;
+      addTearDown(() => ImagePickerPlatform.instance = realPicker);
+      final profiles = await pumpNewPerson(tester);
+
+      await tester.tap(find.text('Add photo'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Choose from gallery'));
+      await tester.pumpAndSettle();
+      expect(find.text('Change photo'), findsOneWidget);
+      await fillIn(tester);
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+
+      expect(picker.lastSource, ImageSource.gallery);
+      expect(picker.lastOptions?.maxWidth, 512);
+      expect(profiles.uploadedPhoto, samplePhoto);
+      expect(profiles.createdProfile!.photoPath, '${FakeAuthService.userId}/avatar');
     });
 
     testWidgets('a blank company is saved as no company', (tester) async {

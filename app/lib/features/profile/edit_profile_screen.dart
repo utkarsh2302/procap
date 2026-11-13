@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/friendly_error_message.dart';
+import '../../core/photo_picker.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/button_spinner.dart';
 import '../../l10n/app_localizations.dart';
@@ -56,7 +57,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   Future<void> _pickPhoto() async {
     final l10n = AppLocalizations.of(context);
     try {
-      final photo = await pickProfilePhoto(context);
+      final photo = await pickPhoto(context, maxDimension: 512);
       if (photo != null) setState(() => _newPhoto = photo);
     } on UnsupportedPhotoException {
       setState(() => _error = l10n.photoNotSupported);

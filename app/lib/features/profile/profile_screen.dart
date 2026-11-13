@@ -6,6 +6,8 @@ import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_service.dart';
+import '../verification/verification_repository.dart';
+import '../verification/verification_screen.dart';
 import 'profile_providers.dart';
 import 'profile_view.dart';
 
@@ -49,6 +51,18 @@ class ProfileScreen extends ConsumerWidget {
                 AsyncData() => Text(l10n.profileNotFound, textAlign: TextAlign.center),
                 _ => const Center(child: CircularProgressIndicator()),
               },
+            ),
+            const SizedBox(height: Spacing.x4),
+            ListTile(
+              leading: Icon(
+                ref.watch(latestVerificationProvider).value?.status == VerificationStatus.approved
+                    ? Icons.verified
+                    : Icons.verified_outlined,
+              ),
+              title: Text(l10n.getVerified),
+              subtitle: Text(verificationStatusLine(ref.watch(latestVerificationProvider).value, l10n)),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/profile/verify'),
             ),
             const Divider(height: Spacing.x8),
             Padding(

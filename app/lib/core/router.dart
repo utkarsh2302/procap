@@ -16,6 +16,7 @@ import '../features/profile/edit_profile_screen.dart';
 import '../features/profile/person_screen.dart';
 import '../features/profile/profile_providers.dart';
 import '../features/profile/profile_screen.dart';
+import '../features/verification/verification_screen.dart';
 import '../features/onboarding/setup_status.dart';
 import 'app_tab.dart';
 import 'coming_soon_screen.dart';
@@ -114,6 +115,7 @@ List<RouteBase> _subRoutesFor(AppTab tab) => switch (tab) {
           GoRoute(path: 'edit', builder: (context, state) => const _EditOwnProfileRoute()),
           GoRoute(path: 'appearance', builder: (context, state) => const AppearanceScreen()),
           GoRoute(path: 'privacy', builder: (context, state) => const PrivacyChoicesScreen()),
+          GoRoute(path: 'verify', builder: (context, state) => const VerificationScreen()),
         ],
       _ => [],
     };

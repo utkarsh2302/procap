@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/photo_picker.dart';
 import 'city.dart';
 import 'profile.dart';
 
@@ -85,20 +86,4 @@ class ProfileRepository {
         .uploadBinary(path, bytes, fileOptions: FileOptions(contentType: contentType, upsert: true));
     return path;
   }
-}
-
-class UnsupportedPhotoException implements Exception {
-  const UnsupportedPhotoException();
-}
-
-/// The image type from the file's first bytes, or null if it is not JPEG, PNG or WebP.
-String? photoContentType(Uint8List bytes) {
-  bool startsWith(List<int> prefix, [int offset = 0]) =>
-      bytes.length >= offset + prefix.length &&
-      Iterable<int>.generate(prefix.length).every((i) => bytes[offset + i] == prefix[i]);
-
-  if (startsWith([0xFF, 0xD8, 0xFF])) return 'image/jpeg';
-  if (startsWith([0x89, 0x50, 0x4E, 0x47])) return 'image/png';
-  if (startsWith([0x52, 0x49, 0x46, 0x46]) && startsWith([0x57, 0x45, 0x42, 0x50], 8)) return 'image/webp';
-  return null;
 }

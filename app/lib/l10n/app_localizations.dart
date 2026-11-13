@@ -595,6 +595,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Each phone can have only one ProCap account. Sign in with the number first used on this phone, or use another phone.'**
   String get deviceInUseBody;
+
+  /// No description provided for @getVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Get verified'**
+  String get getVerified;
+
+  /// No description provided for @verifyIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your RERA registration so companies and associates can trust your profile. The verified tick appears once our team has checked it.'**
+  String get verifyIntro;
+
+  /// No description provided for @reraNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'RERA registration number'**
+  String get reraNumberLabel;
+
+  /// No description provided for @reraNumberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example RAJ/A/2019/1234'**
+  String get reraNumberHint;
+
+  /// No description provided for @certificatePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo of your RERA certificate'**
+  String get certificatePhoto;
+
+  /// No description provided for @addCertificatePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add certificate photo'**
+  String get addCertificatePhoto;
+
+  /// No description provided for @sendForReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Send for review'**
+  String get sendForReview;
+
+  /// No description provided for @verificationNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your RERA number to get the verified tick'**
+  String get verificationNone;
+
+  /// No description provided for @verificationPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for review. We check within 2 working days.'**
+  String get verificationPending;
+
+  /// No description provided for @verificationApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get verificationApproved;
+
+  /// No description provided for @verificationRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not approved: {reason}'**
+  String verificationRejected(String reason);
+
+  /// No description provided for @verificationTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix it and send again.'**
+  String get verificationTryAgain;
+
+  /// No description provided for @verificationSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent for review'**
+  String get verificationSent;
 }
 
 class _AppLocalizationsDelegate

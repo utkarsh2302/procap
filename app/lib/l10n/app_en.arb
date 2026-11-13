@@ -124,5 +124,25 @@
   "profileSaved": "Profile saved",
   "profileNotFound": "This profile is not available.",
   "deviceInUseTitle": "This phone already has a ProCap account",
-  "deviceInUseBody": "Each phone can have only one ProCap account. Sign in with the number first used on this phone, or use another phone."
+  "deviceInUseBody": "Each phone can have only one ProCap account. Sign in with the number first used on this phone, or use another phone.",
+  "getVerified": "Get verified",
+  "verifyIntro": "Add your RERA registration so companies and associates can trust your profile. The verified tick appears once our team has checked it.",
+  "reraNumberLabel": "RERA registration number",
+  "reraNumberHint": "For example RAJ/A/2019/1234",
+  "certificatePhoto": "Photo of your RERA certificate",
+  "addCertificatePhoto": "Add certificate photo",
+  "sendForReview": "Send for review",
+  "verificationNone": "Add your RERA number to get the verified tick",
+  "verificationPending": "Waiting for review. We check within 2 working days.",
+  "verificationApproved": "Verified",
+  "verificationRejected": "Not approved: {reason}",
+  "@verificationRejected": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationTryAgain": "Fix it and send again.",
+  "verificationSent": "Sent for review"
 }

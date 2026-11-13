@@ -54,7 +54,7 @@ void main() {
       expect(find.descendant(of: find.byType(AppBar), matching: find.text(label)), findsOneWidget);
     }
 
-    await tester.tap(find.text('Sign out'));
+    await tapText(tester, 'Sign out');
     await tester.pumpAndSettle(const Duration(seconds: 1));
     expect(find.text('Enter your mobile number'), findsOneWidget);
   });

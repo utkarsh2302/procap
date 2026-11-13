@@ -53,5 +53,7 @@ UI is built with the Astryx design system; its rules are in `web/AGENTS.md`.
 | Path | Holds |
 |---|---|
 | `config.toml` | Local stack settings (ports 573xx) |
-| `migrations/` | Schema changes, one timestamped file each (from Task 0.4) |
+| `migrations/` | Schema changes, one timestamped file each |
 | `tests/database/` | pgTAP tests for tables, access rules and functions |
+
+**Tables so far:** `profiles`, `consents` (append-only), `events` (split by month), `notifications`, `audit_log` (server only). Helper functions and event partitions live in the `private` schema, which the API does not serve. Conventions and why: `docs/adr/0002-backend-conventions.md`.

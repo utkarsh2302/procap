@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../core/language.dart';
 import '../../core/friendly_error_message.dart';
@@ -10,6 +9,8 @@ import '../../core/widgets/button_spinner.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_service.dart';
 import '../profile/city.dart';
+import '../profile/city_field.dart';
+import '../profile/profile_photo.dart';
 import '../profile/profile_repository.dart';
 import 'setup_status.dart';
 
@@ -41,40 +42,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Future<void> _pickPhoto() async {
     final l10n = AppLocalizations.of(context);
-    final source = await showModalBottomSheet<ImageSource>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.photo_camera_outlined),
-              title: Text(l10n.takePhoto),
-              onTap: () => Navigator.pop(context, ImageSource.camera),
-            ),
-            ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
-              title: Text(l10n.choosePhoto),
-              onTap: () => Navigator.pop(context, ImageSource.gallery),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (source == null) return;
-    // 512 px is plenty for a profile photo and keeps uploads small on slow networks.
-    final picked = await ImagePicker().pickImage(source: source, maxWidth: 512, maxHeight: 512, imageQuality: 80);
-    if (picked == null) return;
-    final bytes = await picked.readAsBytes();
-    if (photoContentType(bytes) == null) {
+    try {
+      final photo = await pickProfilePhoto(context);
+      if (photo != null) setState(() => _photo = photo);
+    } on UnsupportedPhotoException {
       setState(() => _error = l10n.photoNotSupported);
-      return;
     }
-    setState(() {
-      _photo = bytes;
-      _error = null;
-    });
   }
 
   Future<void> _save() async {
@@ -129,15 +102,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             Center(
               child: Column(
                 children: [
-                  DecoratedBox(
-                    decoration: ShapeDecoration(shape: CircleBorder(side: BorderSide(color: theme.colorScheme.outline))),
-                    child: CircleAvatar(
-                      radius: 48,
-                      backgroundColor: theme.colorScheme.surface,
-                      foregroundImage: photo == null ? null : MemoryImage(photo),
-                      child: Icon(Icons.person, size: 48, color: theme.colorScheme.onSurfaceVariant),
-                    ),
-                  ),
+                  ProfileAvatar(localPhoto: photo),
                   TextButton.icon(
                     onPressed: _saving ? null : _pickPhoto,
                     icon: const Icon(Icons.photo_camera_outlined),
@@ -156,12 +121,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: Spacing.x4),
-            DropdownButtonFormField<City>(
-              initialValue: _city,
-              decoration: InputDecoration(labelText: l10n.cityLabel),
-              items: [for (final city in City.values) DropdownMenuItem(value: city, child: Text(city.label(l10n)))],
-              onChanged: (city) => setState(() => _city = city),
-            ),
+            CityField(city: _city, onChanged: (city) => setState(() => _city = city)),
             const SizedBox(height: Spacing.x4),
             TextField(
               controller: _companyController,

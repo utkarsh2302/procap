@@ -8,8 +8,10 @@ void main() {
   ThemeMode currentThemeMode(WidgetTester tester) =>
       tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode!;
 
-  Future<void> openProfile(WidgetTester tester) async {
+  Future<void> openAppearance(WidgetTester tester) async {
     await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Profile')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Appearance'));
     await tester.pumpAndSettle();
   }
 
@@ -21,7 +23,7 @@ void main() {
 
   testWidgets('choosing Dark switches the app and is saved on the device', (tester) async {
     await pumpProCapApp(tester);
-    await openProfile(tester);
+    await openAppearance(tester);
 
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();

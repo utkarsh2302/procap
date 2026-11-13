@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -10,6 +10,10 @@ import '../features/consent/privacy_choices_screen.dart';
 import '../features/onboarding/language_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/onboarding/starting_screen.dart';
+import '../features/profile/appearance_screen.dart';
+import '../features/profile/edit_profile_screen.dart';
+import '../features/profile/person_screen.dart';
+import '../features/profile/profile_providers.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/onboarding/setup_status.dart';
 import 'app_tab.dart';
@@ -66,10 +70,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 GoRoute(
                   path: tab.path,
                   builder: (context, state) => _screenFor(tab),
-                  routes: [
-                    if (tab == AppTab.profile)
-                      GoRoute(path: 'privacy', builder: (context, state) => const PrivacyChoicesScreen()),
-                  ],
+                  routes: _subRoutesFor(tab),
                 ),
               ],
             ),
@@ -98,6 +99,32 @@ String? _redirect(Ref ref, String location) {
   // Setup finished: setup screens are no longer reachable.
   final onSetupScreen = SetupPath.all.any((path) => location == path || location.startsWith('$path/'));
   return onSetupScreen ? AppTab.home.path : null;
+}
+
+List<RouteBase> _subRoutesFor(AppTab tab) => switch (tab) {
+      // Someone else's profile opens from the feed and other lists, so it lives under Home.
+      AppTab.home => [
+          GoRoute(path: 'people/:userId', builder: (context, state) => PersonScreen(userId: state.pathParameters['userId']!)),
+        ],
+      AppTab.profile => [
+          GoRoute(path: 'edit', builder: (context, state) => const _EditOwnProfileRoute()),
+          GoRoute(path: 'appearance', builder: (context, state) => const AppearanceScreen()),
+          GoRoute(path: 'privacy', builder: (context, state) => const PrivacyChoicesScreen()),
+        ],
+      _ => [],
+    };
+
+/// Opens the edit screen with the person's loaded profile.
+class _EditOwnProfileRoute extends ConsumerWidget {
+  const _EditOwnProfileRoute();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(myProfileProvider).value;
+    return profile == null
+        ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+        : EditProfileScreen(profile: profile);
+  }
 }
 
 Widget _screenFor(AppTab tab) => switch (tab) {

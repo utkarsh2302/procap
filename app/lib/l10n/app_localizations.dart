@@ -499,6 +499,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your choice was not saved. Please try again.'**
   String get choiceNotSaved;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get editProfile;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @settingsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsHeading;
+
+  /// No description provided for @skillsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Skills'**
+  String get skillsLabel;
+
+  /// No description provided for @addSkillLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a skill'**
+  String get addSkillLabel;
+
+  /// No description provided for @addSkill.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addSkill;
+
+  /// No description provided for @removeSkill.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {skill}'**
+  String removeSkill(String skill);
+
+  /// No description provided for @skillsLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add up to 10 skills.'**
+  String get skillsLimit;
+
+  /// No description provided for @educationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Education (optional)'**
+  String get educationLabel;
+
+  /// No description provided for @experienceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Years in real estate (optional)'**
+  String get experienceLabel;
+
+  /// No description provided for @experienceYears.
+  ///
+  /// In en, this message translates to:
+  /// **'{years, plural, =0{New to real estate} =1{1 year in real estate} other{{years} years in real estate}}'**
+  String experienceYears(int years);
+
+  /// No description provided for @educationValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Studied: {education}'**
+  String educationValue(String education);
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile saved'**
+  String get profileSaved;
+
+  /// No description provided for @profileNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This profile is not available.'**
+  String get profileNotFound;
 }
 
 class _AppLocalizationsDelegate

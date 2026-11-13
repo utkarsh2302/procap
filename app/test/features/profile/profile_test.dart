@@ -1,0 +1,167 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:procap/features/profile/city.dart';
+import 'package:procap/features/profile/profile.dart';
+
+import '../../support/fake_auth_service.dart';
+import '../../support/fake_profile_repository.dart';
+import '../../support/pump_app.dart';
+
+void main() {
+  const bilalId = 'b0000000-0000-0000-0000-000000000002';
+  const bilal = Profile(
+    id: bilalId,
+    fullName: 'Bilal Khan',
+    city: City.kota,
+    companyName: 'Kota Homes',
+    skills: ['Plots', 'Home loans'],
+    education: 'B.Com',
+    experienceYears: 6,
+  );
+
+  /// Scrolls to [finder] the way a person would, since long lists build only what is on screen.
+  Future<Finder> scrollTo(WidgetTester tester, Finder finder) async {
+    await tester.scrollUntilVisible(finder, 200, scrollable: find.byType(Scrollable).first);
+    return finder;
+  }
+
+  Future<void> typeInto(WidgetTester tester, String label, String text) async =>
+      tester.enterText(await scrollTo(tester, find.widgetWithText(TextField, label)), text);
+
+  Future<FakeProfileRepository> openProfileTab(WidgetTester tester, {Profile? mine}) async {
+    final profiles = FakeProfileRepository(profileExists: true);
+    if (mine != null) profiles.profiles[FakeAuthService.userId] = mine;
+    await pumpProCapApp(tester, profiles: profiles);
+    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Profile')));
+    await tester.pumpAndSettle();
+    return profiles;
+  }
+
+  testWidgets('the Profile tab shows the person as others see them, with Edit profile and settings', (tester) async {
+    await openProfileTab(tester, mine: bilal.copyAs(FakeAuthService.userId));
+
+    expect(find.text('Bilal Khan'), findsOneWidget);
+    expect(find.text('Kota · Kota Homes'), findsOneWidget);
+    expect(find.text('6 years in real estate'), findsOneWidget);
+    expect(find.text('Studied: B.Com'), findsOneWidget);
+    expect(find.text('Plots'), findsOneWidget);
+    expect(find.text('Edit profile'), findsOneWidget);
+    expect(await scrollTo(tester, find.text('Appearance')), findsOneWidget);
+    expect(await scrollTo(tester, find.text('Privacy choices')), findsOneWidget);
+  });
+
+  testWidgets('editing saves every field and shows the change at once', (tester) async {
+    final profiles = await openProfileTab(tester);
+
+    await tester.tap(find.text('Edit profile'));
+    await tester.pumpAndSettle();
+    await typeInto(tester, 'Your name', 'Asha S. Sharma');
+    await typeInto(tester, 'Years in real estate (optional)', '4');
+    await typeInto(tester, 'Education (optional)', 'B.A.');
+    await typeInto(tester, 'Add a skill', 'Villas');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    final saved = profiles.profiles[FakeAuthService.userId]!;
+    expect(saved.fullName, 'Asha S. Sharma');
+    expect(saved.experienceYears, 4);
+    expect(saved.education, 'B.A.');
+    expect(saved.skills, ['Villas']);
+    expect(find.text('Asha S. Sharma'), findsOneWidget, reason: 'back on the Profile tab with the new name');
+    expect(find.text('Profile saved'), findsOneWidget);
+  });
+
+  testWidgets('experience cannot be typed above 60 years', (tester) async {
+    await openProfileTab(tester);
+    await tester.tap(find.text('Edit profile'));
+    await tester.pumpAndSettle();
+
+    final field = await scrollTo(tester, find.widgetWithText(TextField, 'Years in real estate (optional)'));
+    await tester.enterText(field, '6');
+    await tester.enterText(field, '61');
+
+    expect(tester.widget<TextField>(field).controller!.text, '6');
+  });
+
+  testWidgets('a blank name cannot be saved', (tester) async {
+    await openProfileTab(tester);
+    await tester.tap(find.text('Edit profile'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.widgetWithText(TextField, 'Your name'), '  ');
+    await tester.pump();
+
+    expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNull);
+  });
+
+  testWidgets('a skill can be removed, and no more than 10 can be added', (tester) async {
+    await openProfileTab(tester, mine: FakeProfileRepository.defaultProfile.withSkills([for (var i = 1; i <= 10; i++) 'Skill $i']));
+    await tester.tap(find.text('Edit profile'));
+    await tester.pumpAndSettle();
+
+    expect(await scrollTo(tester, find.text('You can add up to 10 skills.')), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Add a skill'), findsNothing);
+
+    await tester.tap(await scrollTo(tester, find.byTooltip('Remove Skill 1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Skill 1'), findsNothing);
+    expect(await scrollTo(tester, find.widgetWithText(TextField, 'Add a skill')), findsOneWidget);
+  });
+
+  testWidgets("someone else's profile shows their public details and no Edit button", (tester) async {
+    final profiles = FakeProfileRepository(profileExists: true);
+    profiles.profiles[bilalId] = bilal;
+    await pumpProCapApp(tester, profiles: profiles);
+
+    GoRouter.of(tester.element(find.byType(NavigationBar))).go('/home/people/$bilalId');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bilal Khan'), findsOneWidget);
+    expect(find.text('Kota · Kota Homes'), findsOneWidget);
+    expect(find.text('Edit profile'), findsNothing);
+  });
+
+  testWidgets('a profile that does not exist says so', (tester) async {
+    await pumpProCapApp(tester);
+
+    GoRouter.of(tester.element(find.byType(NavigationBar))).go('/home/people/unknown-id');
+    await tester.pumpAndSettle();
+
+    expect(find.text('This profile is not available.'), findsOneWidget);
+  });
+
+  for (final brightness in Brightness.values) {
+    testWidgets('profile and edit screens meet the guidelines in ${brightness.name} mode', (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = brightness;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+
+      await openProfileTab(tester, mine: bilal.copyAs(FakeAuthService.userId));
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+
+      await tester.tap(find.text('Edit profile'));
+      await tester.pumpAndSettle();
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+    });
+  }
+}
+
+extension on Profile {
+  Profile copyAs(String id) => Profile(
+        id: id,
+        fullName: fullName,
+        city: city,
+        companyName: companyName,
+        skills: skills,
+        education: education,
+        experienceYears: experienceYears,
+      );
+
+  Profile withSkills(List<String> newSkills) => Profile(id: id, fullName: fullName, city: city, skills: newSkills);
+}

@@ -2,52 +2,78 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/theme_mode.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_service.dart';
+import 'profile_providers.dart';
+import 'profile_view.dart';
 
-/// The Profile tab. For now it holds only the light/dark setting; the profile itself arrives in Task 1.4.
+/// The Profile tab: your profile as others see it, a way to edit it, and settings.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final profile = ref.watch(myProfileProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.tabProfile)),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: Spacing.x4),
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Spacing.x4),
-            child: Text(l10n.appearance, style: Theme.of(context).textTheme.titleMedium),
-          ),
-          // A radio list, like WhatsApp's theme setting: familiar, and long labels never wrap awkwardly.
-          RadioGroup<ThemeMode>(
-            groupValue: ref.watch(themeModeProvider),
-            onChanged: (mode) => ref.read(themeModeProvider.notifier).select(mode ?? ThemeMode.system),
-            child: Column(
-              children: [
-                RadioListTile(value: ThemeMode.system, title: Text(l10n.themeSystem)),
-                RadioListTile(value: ThemeMode.light, title: Text(l10n.themeLight)),
-                RadioListTile(value: ThemeMode.dark, title: Text(l10n.themeDark)),
-              ],
+      body: RefreshIndicator(
+        onRefresh: () => ref.refresh(myProfileProvider.future),
+        child: ListView(
+          padding: const EdgeInsets.symmetric(vertical: Spacing.x6),
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Spacing.x6),
+              child: switch (profile) {
+                AsyncData(value: final profile?) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ProfileView(profile: profile),
+                      const SizedBox(height: Spacing.x6),
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                        onPressed: () => context.push('/profile/edit'),
+                        icon: const Icon(Icons.edit_outlined),
+                        label: Text(l10n.editProfile),
+                      ),
+                    ],
+                  ),
+                AsyncError(:final error) => Column(
+                    children: [
+                      Text(friendlyErrorMessage(error, l10n), textAlign: TextAlign.center),
+                      TextButton(onPressed: () => ref.invalidate(myProfileProvider), child: Text(l10n.tryAgain)),
+                    ],
+                  ),
+                AsyncData() => Text(l10n.profileNotFound, textAlign: TextAlign.center),
+                _ => const Center(child: CircularProgressIndicator()),
+              },
             ),
-          ),
-          const Divider(height: Spacing.x8),
-          ListTile(
-            leading: const Icon(Icons.shield_outlined),
-            title: Text(l10n.privacyChoices),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/profile/privacy'),
-          ),
-          ListTile(
-            leading: const Icon(Icons.logout),
-            title: Text(l10n.signOut),
-            onTap: () => ref.read(authServiceProvider).signOut(),
-          ),
-        ],
+            const Divider(height: Spacing.x8),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Spacing.x4),
+              child: Text(l10n.settingsHeading, style: Theme.of(context).textTheme.titleMedium),
+            ),
+            ListTile(
+              leading: const Icon(Icons.dark_mode_outlined),
+              title: Text(l10n.appearance),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/profile/appearance'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.shield_outlined),
+              title: Text(l10n.privacyChoices),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/profile/privacy'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.logout),
+              title: Text(l10n.signOut),
+              onTap: () => ref.read(authServiceProvider).signOut(),
+            ),
+          ],
+        ),
       ),
     );
   }

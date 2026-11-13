@@ -228,4 +228,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get choiceNotSaved => 'Your choice was not saved. Please try again.';
+
+  @override
+  String get editProfile => 'Edit profile';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get settingsHeading => 'Settings';
+
+  @override
+  String get skillsLabel => 'Skills';
+
+  @override
+  String get addSkillLabel => 'Add a skill';
+
+  @override
+  String get addSkill => 'Add';
+
+  @override
+  String removeSkill(String skill) {
+    return 'Remove $skill';
+  }
+
+  @override
+  String get skillsLimit => 'You can add up to 10 skills.';
+
+  @override
+  String get educationLabel => 'Education (optional)';
+
+  @override
+  String get experienceLabel => 'Years in real estate (optional)';
+
+  @override
+  String experienceYears(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years years in real estate',
+      one: '1 year in real estate',
+      zero: 'New to real estate',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String educationValue(String education) {
+    return 'Studied: $education';
+  }
+
+  @override
+  String get profileSaved => 'Profile saved';
+
+  @override
+  String get profileNotFound => 'This profile is not available.';
 }

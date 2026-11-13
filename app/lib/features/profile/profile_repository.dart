@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'city.dart';
+import 'profile.dart';
 
 final profileRepositoryProvider = Provider<ProfileRepository>((ref) => ProfileRepository(Supabase.instance.client));
 
@@ -34,6 +35,27 @@ class ProfileRepository {
 
   Future<bool> hasProfile(String userId) async =>
       await _client.from('profiles').select('id').eq('id', userId).maybeSingle() != null;
+
+  /// The profile with [userId], or null if it does not exist or was deleted.
+  Future<Profile?> fetchProfile(String userId) async {
+    final row = await _client.from('profiles').select(Profile.columns).eq('id', userId).maybeSingle();
+    return row == null ? null : Profile.fromRow(row);
+  }
+
+  /// Saves the editable fields of the person's own profile.
+  Future<void> updateProfile(Profile profile) => _client.from('profiles').update({
+        'full_name': profile.fullName,
+        'city': profile.city.name,
+        'company_name': profile.companyName,
+        'avatar_path': profile.photoPath,
+        'skills': profile.skills,
+        'education': profile.education,
+        'experience_years': profile.experienceYears,
+      }).eq('id', profile.id);
+
+  /// A short-lived link to a profile photo (the bucket is private).
+  Future<String> photoUrl(String photoPath) =>
+      _client.storage.from('avatars').createSignedUrl(photoPath, const Duration(hours: 1).inSeconds);
 
   /// Creates the profile. Returns normally if it already exists (for example, a retry after a dropped connection).
   Future<void> createProfile(String userId, NewProfile profile) async {

@@ -87,5 +87,40 @@
   "consentRecruiterVisibilityDetail": "Companies see your profile, rank and certificates, never your phone number.",
   "privacyChoices": "Privacy choices",
   "privacyCoreNote": "To stop ProCap keeping your profile, delete your account.",
-  "choiceNotSaved": "Your choice was not saved. Please try again."
+  "choiceNotSaved": "Your choice was not saved. Please try again.",
+  "editProfile": "Edit profile",
+  "save": "Save",
+  "settingsHeading": "Settings",
+  "skillsLabel": "Skills",
+  "addSkillLabel": "Add a skill",
+  "addSkill": "Add",
+  "removeSkill": "Remove {skill}",
+  "@removeSkill": {
+    "placeholders": {
+      "skill": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsLimit": "You can add up to 10 skills.",
+  "educationLabel": "Education (optional)",
+  "experienceLabel": "Years in real estate (optional)",
+  "experienceYears": "{years, plural, =0{New to real estate} =1{1 year in real estate} other{{years} years in real estate}}",
+  "@experienceYears": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "educationValue": "Studied: {education}",
+  "@educationValue": {
+    "placeholders": {
+      "education": {
+        "type": "String"
+      }
+    }
+  },
+  "profileSaved": "Profile saved",
+  "profileNotFound": "This profile is not available."
 }

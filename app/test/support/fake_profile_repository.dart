@@ -1,12 +1,22 @@
 import 'dart:typed_data';
 
+import 'package:procap/features/profile/city.dart';
+import 'package:procap/features/profile/profile.dart';
 import 'package:procap/features/profile/profile_repository.dart';
 
-/// Stands in for the Supabase profile table and photo storage in widget tests.
-class FakeProfileRepository implements ProfileRepository {
-  FakeProfileRepository({this.profileExists = false});
+import 'fake_auth_service.dart';
 
-  bool profileExists;
+/// Stands in for the Supabase profiles table and photo storage in widget tests.
+class FakeProfileRepository implements ProfileRepository {
+  /// With [profileExists], the signed-in test person already has [defaultProfile].
+  FakeProfileRepository({bool profileExists = false}) {
+    if (profileExists) profiles[FakeAuthService.userId] = defaultProfile;
+  }
+
+  static const defaultProfile = Profile(id: FakeAuthService.userId, fullName: 'Asha Sharma', city: City.jaipur);
+
+  /// Profiles by person id, as the database would hold them.
+  final Map<String, Profile> profiles = {};
 
   /// When set, the next createProfile call fails with this error.
   Object? createError;
@@ -25,7 +35,7 @@ class FakeProfileRepository implements ProfileRepository {
     hasProfileCalls++;
     final error = hasProfileError;
     if (error != null) throw error;
-    return profileExists;
+    return profiles.containsKey(userId);
   }
 
   @override
@@ -36,12 +46,28 @@ class FakeProfileRepository implements ProfileRepository {
       throw error;
     }
     createdProfile = profile;
-    profileExists = true;
+    profiles[userId] = Profile(
+      id: userId,
+      fullName: profile.fullName,
+      city: profile.city,
+      companyName: profile.companyName,
+      photoPath: profile.photoPath,
+    );
   }
+
+  @override
+  Future<Profile?> fetchProfile(String userId) async => profiles[userId];
+
+  @override
+  Future<void> updateProfile(Profile profile) async => profiles[profile.id] = profile;
 
   @override
   Future<String> uploadPhoto(String userId, Uint8List bytes) async {
     uploadedPhoto = bytes;
     return '$userId/avatar';
   }
+
+  /// Widget tests have no network, so photos fall back to the person icon.
+  @override
+  Future<String> photoUrl(String photoPath) => Future.error(UnsupportedError('No network in widget tests'));
 }

@@ -24,7 +24,8 @@ class CodeScreen extends ConsumerStatefulWidget {
 
 class _CodeScreenState extends ConsumerState<CodeScreen> {
   static const _codeLength = 6;
-  static const _resendWait = Duration(seconds: 30);
+  // Matches the server's one-code-per-minute limit (supabase/config.toml, max_frequency).
+  static const _resendWait = Duration(seconds: 60);
 
   final _codeController = TextEditingController();
   Timer? _resendTimer;

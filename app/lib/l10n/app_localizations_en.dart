@@ -283,4 +283,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileNotFound => 'This profile is not available.';
+
+  @override
+  String get deviceInUseTitle => 'This phone already has a ProCap account';
+
+  @override
+  String get deviceInUseBody =>
+      'Each phone can have only one ProCap account. Sign in with the number first used on this phone, or use another phone.';
 }

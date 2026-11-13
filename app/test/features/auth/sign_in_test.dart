@@ -71,12 +71,12 @@ void main() {
     expect(find.text('Enter your mobile number'), findsOneWidget);
   });
 
-  testWidgets('send again unlocks after 30 seconds and sends a new code', (tester) async {
+  testWidgets('send again unlocks after 60 seconds and sends a new code', (tester) async {
     final auth = (await pumpProCapApp(tester, auth: FakeAuthService(), profiles: FakeProfileRepository(profileExists: true))).auth;
     await enterPhoneAndGetCode(tester, '9876543210');
 
-    expect(find.text('Send again in 30 seconds'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 30));
+    expect(find.text('Send again in 60 seconds'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 60));
     await tester.tap(find.text('Send the code again'));
     await tester.pumpAndSettle();
 
@@ -120,7 +120,7 @@ void main() {
       await tester.tap(find.byType(FilledButton));
       await tester.pumpAndSettle();
       // Let the resend countdown end and the button finish fading to its enabled colours.
-      await tester.pump(const Duration(seconds: 30));
+      await tester.pump(const Duration(seconds: 60));
       await tester.pumpAndSettle();
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:procap/core/preferences.dart';
 import 'package:procap/features/auth/auth_service.dart';
+import 'package:procap/features/auth/device_repository.dart';
 import 'package:procap/features/consent/consent_kind.dart';
 import 'package:procap/features/consent/consent_repository.dart';
 import 'package:procap/features/profile/profile_repository.dart';
@@ -10,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_auth_service.dart';
 import 'fake_consent_repository.dart';
+import 'fake_device_repository.dart';
 import 'fake_profile_repository.dart';
 
 /// Device settings of someone who has finished setup: language chosen.
@@ -17,11 +19,12 @@ const finishedSetupSettings = <String, Object>{'language': 'en'};
 
 /// Starts the whole app the way main() does. By default the person has finished setup:
 /// language chosen, signed in, core consent given, profile created.
-/// Pass [savedSettings], [auth], [consents] or [profiles] to start at an earlier step.
+/// Pass [savedSettings], [auth], [devices], [consents] or [profiles] to start at an earlier step.
 Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileRepository profiles})> pumpProCapApp(
   WidgetTester tester, {
   Map<String, Object> savedSettings = finishedSetupSettings,
   FakeAuthService? auth,
+  FakeDeviceRepository? devices,
   FakeConsentRepository? consents,
   FakeProfileRepository? profiles,
 }) async {
@@ -35,6 +38,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
       overrides: [
         sharedPreferencesProvider.overrideWithValue(preferences),
         authServiceProvider.overrideWithValue(authService),
+        deviceRepositoryProvider.overrideWithValue(devices ?? FakeDeviceRepository()),
         consentRepositoryProvider.overrideWithValue(consentRepository),
         profileRepositoryProvider.overrideWithValue(profileRepository),
       ],

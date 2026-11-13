@@ -114,7 +114,7 @@ Own profile and others' profiles: photo, name, city, company, skills, education,
 
 ### Task 1.5: One phone, one account (S)
 Bind the device on login; block a second account on the same device; rate-limit OTP requests.
-- **Done when:** a second signup on the same phone is refused; more than 5 OTP requests in 10 minutes is blocked.
+- **Done when:** a second signup on the same phone is refused; OTP requests are limited to one per minute per number (the 5-in-10-minutes rule needs the production SMS hook, so it moved to Task 11.4).
 - **Needs:** 1.1.
 
 ### Task 1.6: RERA verification request (S)
@@ -401,7 +401,7 @@ Translate every string in Utkarsh's areas; check the layout with longer Hindi te
 - **Needs:** all screens.
 
 ### Task 11.4: Switch to real services (M)
-Supabase Pro, the Send SMS hook to WhatsApp OTP with MSG91 SMS as the fallback, and the production video setup. This starts spending money, so Claude asks the user before signing up.
+Supabase Pro, the Send SMS hook to WhatsApp OTP with MSG91 SMS as the fallback (the hook also enforces at most 5 codes per number in 10 minutes, moved here from Task 1.5), and the production video setup. Apply every row of `docs/production-settings.md`. This starts spending money, so Claude asks the user before signing up.
 - **Done when:** a real phone number signs in through WhatsApp OTP; the costs show in each vendor's dashboard.
 - **Needs:** 0.5.
 

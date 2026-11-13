@@ -583,6 +583,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This profile is not available.'**
   String get profileNotFound;
+
+  /// No description provided for @deviceInUseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone already has a ProCap account'**
+  String get deviceInUseTitle;
+
+  /// No description provided for @deviceInUseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Each phone can have only one ProCap account. Sign in with the number first used on this phone, or use another phone.'**
+  String get deviceInUseBody;
 }
 
 class _AppLocalizationsDelegate

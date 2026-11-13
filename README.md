@@ -60,6 +60,8 @@ npx playwright install chromium   # once
 npm run test:e2e    # Playwright, builds and serves on port 3317
 ```
 
+Settings that must be mirrored on the hosted Supabase project before launch are listed in `docs/production-settings.md`.
+
 ## Troubleshooting
 
 - **iOS build fails with "resource fork, Finder information, or similar detritus not allowed".** The repo is inside a folder synced by iCloud (for example Desktop or Documents), and iCloud adds file attributes that block code signing. Move the repo to a folder iCloud doesn't sync, such as `~/Developer/procap`.

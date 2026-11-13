@@ -1,0 +1,88 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:procap/features/auth/device_repository.dart';
+
+import '../../support/fake_consent_repository.dart';
+import '../../support/fake_device_repository.dart';
+import '../../support/fake_profile_repository.dart';
+import '../../support/pump_app.dart';
+
+void main() {
+  testWidgets('signing in on a phone that belongs to another account explains why and offers sign out', (tester) async {
+    await pumpProCapApp(
+      tester,
+      devices: FakeDeviceRepository(boundToSomeoneElse: true),
+      consents: FakeConsentRepository(),
+      profiles: FakeProfileRepository(),
+    );
+
+    expect(find.text('This phone already has a ProCap account'), findsOneWidget);
+    expect(find.text('Your privacy'), findsNothing, reason: 'no consent or profile steps on a blocked phone');
+
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter your mobile number'), findsOneWidget);
+  });
+
+  testWidgets('the phone is registered during first-run setup', (tester) async {
+    final devices = FakeDeviceRepository();
+    await pumpProCapApp(tester, devices: devices, consents: FakeConsentRepository(), profiles: FakeProfileRepository());
+
+    expect(devices.registerCalls, 1);
+    expect(find.text('Your privacy'), findsOneWidget);
+  });
+
+  for (final brightness in Brightness.values) {
+    testWidgets('the blocked-phone screen meets the guidelines in ${brightness.name} mode', (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = brightness;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      await pumpProCapApp(tester, devices: FakeDeviceRepository(boundToSomeoneElse: true), profiles: FakeProfileRepository());
+
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+    });
+  }
+
+  group('device id', () {
+    test('is a version-4 UUID that the database accepts', () {
+      for (var i = 0; i < 200; i++) {
+        expect(isDeviceId(newDeviceId()), isTrue);
+      }
+    });
+
+    test('ids do not repeat', () {
+      final ids = {for (var i = 0; i < 1000; i++) newDeviceId()};
+      expect(ids, hasLength(1000));
+    });
+
+    test('version and variant bits are set even when the random bytes are all ones or all zeros', () {
+      expect(isDeviceId(newDeviceId(_FixedRandom(255))), isTrue);
+      expect(isDeviceId(newDeviceId(_FixedRandom(0))), isTrue);
+    });
+
+    test('rejects anything else', () {
+      for (final value in ['', 'not-an-id', '11111111-1111-1111-8111-111111111111', '11111111-1111-4111-c111-111111111111', 'AAAAAAAA-1111-4111-8111-111111111111']) {
+        expect(isDeviceId(value), isFalse, reason: value);
+      }
+    });
+  });
+}
+
+/// Always returns [value], to check the bit masking at the edges.
+class _FixedRandom implements Random {
+  _FixedRandom(this.value);
+
+  final int value;
+
+  @override
+  int nextInt(int max) => value % max;
+
+  @override
+  bool nextBool() => value.isOdd;
+
+  @override
+  double nextDouble() => 0;
+}

@@ -4,13 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/preferences.dart';
 import '../auth/auth_service.dart';
+import '../auth/device_repository.dart';
 import '../consent/consent_kind.dart';
 import '../consent/consent_repository.dart';
 import '../profile/profile_repository.dart';
 
 /// Which first-run step a signed-in person is on. Consent comes before the profile:
 /// no profile data is stored until the person agrees to the core notice (DPDP).
-enum SetupStatus { signedOut, needsConsent, needsProfile, complete }
+/// [deviceInUse]: the phone already belongs to another account (one phone, one account).
+enum SetupStatus { signedOut, deviceInUse, needsConsent, needsProfile, complete }
 
 final setupStatusProvider = AsyncNotifierProvider<SetupStatusController, SetupStatus>(SetupStatusController.new);
 
@@ -29,6 +31,11 @@ class SetupStatusController extends AsyncNotifier<SetupStatus> {
   }
 
   Future<SetupStatus> _fetch(String userId) async {
+    try {
+      await ref.read(deviceRepositoryProvider).register();
+    } on DeviceInUseException {
+      return SetupStatus.deviceInUse;
+    }
     final choices = await ref.read(consentRepositoryProvider).currentChoices();
     if (choices[ConsentKind.core] != true) return SetupStatus.needsConsent;
     if (!await ref.read(profileRepositoryProvider).hasProfile(userId)) return SetupStatus.needsProfile;

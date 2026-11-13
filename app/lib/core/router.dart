@@ -7,6 +7,7 @@ import '../features/auth/code_screen.dart';
 import '../features/auth/phone_screen.dart';
 import '../features/consent/consent_screen.dart';
 import '../features/consent/privacy_choices_screen.dart';
+import '../features/onboarding/device_in_use_screen.dart';
 import '../features/onboarding/language_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/onboarding/starting_screen.dart';
@@ -26,10 +27,11 @@ abstract final class SetupPath {
   static const language = '/language';
   static const login = '/login';
   static const starting = '/starting';
+  static const deviceInUse = '/device-in-use';
   static const consent = '/consent';
   static const onboarding = '/onboarding';
 
-  static const all = [language, login, starting, consent, onboarding];
+  static const all = [language, login, starting, deviceInUse, consent, onboarding];
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -58,6 +60,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(path: SetupPath.starting, builder: (context, state) => const StartingScreen()),
+      GoRoute(path: SetupPath.deviceInUse, builder: (context, state) => const DeviceInUseScreen()),
       GoRoute(path: SetupPath.consent, builder: (context, state) => const ConsentScreen()),
       GoRoute(path: SetupPath.onboarding, builder: (context, state) => const OnboardingScreen()),
       // Each tab keeps its own navigation stack, like Instagram and WhatsApp.
@@ -93,6 +96,7 @@ String? _redirect(Ref ref, String location) {
 
   final setupStatus = ref.read(setupStatusProvider);
   if (setupStatus.isLoading || setupStatus.hasError) return stayOn(SetupPath.starting);
+  if (setupStatus.value == SetupStatus.deviceInUse) return stayOn(SetupPath.deviceInUse);
   if (setupStatus.value == SetupStatus.needsConsent) return stayOn(SetupPath.consent);
   if (setupStatus.value == SetupStatus.needsProfile) return stayOn(SetupPath.onboarding);
 

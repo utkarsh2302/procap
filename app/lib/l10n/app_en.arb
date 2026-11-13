@@ -122,5 +122,7 @@
     }
   },
   "profileSaved": "Profile saved",
-  "profileNotFound": "This profile is not available."
+  "profileNotFound": "This profile is not available.",
+  "deviceInUseTitle": "This phone already has a ProCap account",
+  "deviceInUseBody": "Each phone can have only one ProCap account. Sign in with the number first used on this phone, or use another phone."
 }

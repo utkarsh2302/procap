@@ -266,6 +266,7 @@ max_frequency = "60s"
 
 # Use pre-defined map of phone number to OTP for testing.
 # Development only: these numbers sign in with a fixed code and no SMS is sent (no cost).
+# NEVER push this file to the hosted project (`supabase config push`): these numbers would work in production.
 [auth.sms.test_otp]
 919999900001 = "123456"
 919999900002 = "123456"

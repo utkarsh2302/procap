@@ -334,4 +334,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get verificationSent => 'Sent for review';
+
+  @override
+  String get loading => 'Loading';
 }

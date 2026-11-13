@@ -8,11 +8,18 @@ class FakeVerificationRepository implements VerificationRepository {
 
   VerificationRequest? latestRequest;
 
+  /// While set, loading the latest request fails with this error.
+  Object? latestError;
+
   /// Every submitted request, in order.
   final List<({String reraNumber, Uint8List certificate})> submitted = [];
 
   @override
-  Future<VerificationRequest?> latest() async => latestRequest;
+  Future<VerificationRequest?> latest() async {
+    final error = latestError;
+    if (error != null) throw error;
+    return latestRequest;
+  }
 
   @override
   Future<void> submit({required String userId, required String reraNumber, required Uint8List certificate}) async {

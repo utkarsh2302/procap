@@ -20,4 +20,21 @@ void main() {
       test('"$typed"', () => expect(toIndianMobileE164(typed), isNull));
     }
   });
+
+  group('the phone field keeps the national 10 digits', () {
+    String typedInto(String text) => const IndianMobileInputFormatter()
+        .formatEditUpdate(TextEditingValue.empty, TextEditingValue(text: text))
+        .text;
+
+    for (final (pasted, kept) in [
+      ('+91 98765 43210', '9876543210'),
+      ('919876543210', '9876543210'),
+      ('09876543210', '9876543210'),
+      ('98765-43210', '9876543210'),
+      ('98765', '98765'),
+      ('9876543210999', '9876543210'),
+    ]) {
+      test('"$pasted" becomes "$kept"', () => expect(typedInto(pasted), kept));
+    }
+  });
 }

@@ -1,11 +1,16 @@
 -- Access rules for the shared tables, checked as real signed-in people (Asha and Bilal) and as an anonymous visitor.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(32);
+select plan(33);
 
 insert into auth.users (id, phone, aud, role) values
   ('a0000000-0000-0000-0000-000000000001', '910000000001', 'authenticated', 'authenticated'),
   ('b0000000-0000-0000-0000-000000000002', '910000000002', 'authenticated', 'authenticated');
+
+-- Both signed in on their own phones, which creating a profile requires.
+insert into public.devices (device_id, user_id, platform) values
+  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a0000000-0000-0000-0000-000000000001', 'android'),
+  ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'b0000000-0000-0000-0000-000000000002', 'android');
 
 -- Both have agreed to the core notice, which creating a profile requires (consent tests cover that rule).
 insert into public.consents (user_id, kind, granted, notice_version) values
@@ -71,6 +76,12 @@ select is(
 );
 with changed as (update public.profiles set full_name = 'Hacked' where id = 'a0000000-0000-0000-0000-000000000001' returning 1)
 select is(count(*), 0::bigint, 'a person cannot edit someone else''s profile') from changed;
+
+select throws_ok(
+  $$select preferred_language from public.profiles where id = 'a0000000-0000-0000-0000-000000000001'$$,
+  '42501', null,
+  'private profile columns cannot be read through the API'
+);
 
 reset role;
 set local role anon;

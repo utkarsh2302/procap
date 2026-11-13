@@ -1,9 +1,28 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
 import 'profile.dart';
 import 'profile_photo.dart';
+
+/// The profile header's shape while it loads.
+class ProfileViewSkeleton extends StatelessWidget {
+  const ProfileViewSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Skeleton(
+        child: Column(
+          children: [
+            SkeletonBox(height: 96, circle: true),
+            SizedBox(height: Spacing.x3),
+            SkeletonBox(width: 180, height: 28),
+            SizedBox(height: Spacing.x2),
+            SkeletonBox(width: 140, height: 18),
+          ],
+        ),
+      );
+}
 
 /// The public part of a profile, shown the same way on your own Profile tab and on someone else's profile.
 class ProfileView extends StatelessWidget {

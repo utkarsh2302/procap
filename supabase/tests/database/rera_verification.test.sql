@@ -1,7 +1,7 @@
 -- RERA verification requests: people submit only their own, see only their own, and cannot approve themselves.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(11);
+select plan(13);
 
 insert into auth.users (id, phone, aud, role) values
   ('a0000000-0000-0000-0000-000000000001', '910000000001', 'authenticated', 'authenticated'),
@@ -10,6 +10,10 @@ insert into auth.users (id, phone, aud, role) values
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000001", "role": "authenticated"}';
 
+select lives_ok(
+  $$insert into storage.objects (bucket_id, name) values ('rera-certificates', 'a0000000-0000-0000-0000-000000000001/certificate-1.jpg')$$,
+  'a person uploads their certificate into their own folder'
+);
 select lives_ok(
   $$insert into public.verification_requests (rera_number, certificate_path)
     values ('RAJ/A/2019/1234', 'a0000000-0000-0000-0000-000000000001/certificate-1.jpg')$$,
@@ -42,9 +46,10 @@ select throws_ok(
   '23514', null,
   'the RERA number must be capital letters, digits, slashes, spaces or dashes'
 );
-select lives_ok(
-  $$insert into storage.objects (bucket_id, name) values ('rera-certificates', 'a0000000-0000-0000-0000-000000000001/certificate-1.jpg')$$,
-  'a person uploads their certificate into their own folder'
+select throws_ok(
+  $$insert into storage.objects (bucket_id, name) values ('rera-certificates', 'a0000000-0000-0000-0000-000000000001/extra.jpg')$$,
+  '42501', null,
+  'no more certificate uploads while a request waits for review'
 );
 
 set local request.jwt.claims = '{"sub": "b0000000-0000-0000-0000-000000000002", "role": "authenticated"}';
@@ -70,6 +75,17 @@ select lives_ok(
   $$insert into public.verification_requests (rera_number, certificate_path)
     values ('RAJ/A/2019/1234', 'a0000000-0000-0000-0000-000000000001/certificate-2.jpg')$$,
   'after a rejection the person can ask again'
+);
+
+reset role;
+insert into storage.objects (bucket_id, name)
+  select 'rera-certificates', 'b0000000-0000-0000-0000-000000000002/old-' || n from generate_series(1, 10) as n;
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "b0000000-0000-0000-0000-000000000002", "role": "authenticated"}';
+select throws_ok(
+  $$insert into storage.objects (bucket_id, name) values ('rera-certificates', 'b0000000-0000-0000-0000-000000000002/eleventh.jpg')$$,
+  '42501', null,
+  'at most 10 certificate files per person'
 );
 
 select * from finish();

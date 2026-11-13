@@ -1,6 +1,6 @@
 # Production settings
 
-`supabase/config.toml` configures only the local stack. The hosted Supabase project is set in its dashboard (or with `supabase config push`), so everything below must be set there before launch. Keep this list current whenever a local setting is added or changed.
+`supabase/config.toml` configures only the local stack. Set the hosted Supabase project in its dashboard. **Never run `supabase config push`**: it would copy the local test sign-in numbers (fixed code `123456`) to production. Everything below must be set by hand before launch. Keep this list current whenever a local setting is added or changed.
 
 ## Auth
 

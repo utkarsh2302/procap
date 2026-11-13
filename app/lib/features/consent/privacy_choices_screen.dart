@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
 import 'consent_kind.dart';
 import 'consent_repository.dart';
@@ -73,7 +74,7 @@ class _PrivacyChoicesScreenState extends ConsumerState<PrivacyChoicesScreen> {
               ),
             ),
           ),
-        _ => const Center(child: CircularProgressIndicator()),
+        _ => const SingleChildScrollView(child: SkeletonList()),
       },
     );
   }

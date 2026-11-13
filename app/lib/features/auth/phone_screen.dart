@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -67,7 +66,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
               autofocus: true,
               keyboardType: TextInputType.phone,
               autofillHints: const [AutofillHints.telephoneNumberNational],
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
+              inputFormatters: const [IndianMobileInputFormatter()],
               style: textTheme.headlineSmall,
               decoration: InputDecoration(labelText: l10n.phoneLabel, prefixText: '+91  ', errorText: _error),
               onChanged: (_) => setState(() => _error = null),

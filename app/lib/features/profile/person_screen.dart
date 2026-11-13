@@ -26,7 +26,7 @@ class PersonScreen extends ConsumerWidget {
           ),
         AsyncData() => Center(child: Text(l10n.profileNotFound)),
         AsyncError(:final error) => Center(child: Text(friendlyErrorMessage(error, l10n))),
-        _ => const Center(child: CircularProgressIndicator()),
+        _ => ListView(padding: const EdgeInsets.all(Spacing.x6), children: const [ProfileViewSkeleton()]),
       },
     );
   }

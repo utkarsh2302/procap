@@ -16,12 +16,14 @@ import '../features/profile/edit_profile_screen.dart';
 import '../features/profile/person_screen.dart';
 import '../features/profile/profile_providers.dart';
 import '../features/profile/profile_screen.dart';
+import '../features/profile/profile_view.dart';
 import '../features/verification/verification_screen.dart';
 import '../features/onboarding/setup_status.dart';
 import 'app_tab.dart';
 import 'coming_soon_screen.dart';
 import 'home_shell.dart';
 import 'language.dart';
+import 'theme/app_theme.dart';
 
 /// First-run steps, in order. The router keeps a person on the first step they have not finished.
 abstract final class SetupPath {
@@ -128,7 +130,7 @@ class _EditOwnProfileRoute extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(myProfileProvider).value;
     return profile == null
-        ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+        ? const Scaffold(body: Padding(padding: EdgeInsets.all(Spacing.x6), child: ProfileViewSkeleton()))
         : EditProfileScreen(profile: profile);
   }
 }

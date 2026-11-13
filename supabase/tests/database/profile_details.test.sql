@@ -1,11 +1,16 @@
 -- Skills, education and experience: valid values save, bad ones are refused, and only the owner edits them.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(7);
+select plan(8);
 
 insert into auth.users (id, phone, aud, role) values
   ('a0000000-0000-0000-0000-000000000001', '910000000001', 'authenticated', 'authenticated'),
   ('b0000000-0000-0000-0000-000000000002', '910000000002', 'authenticated', 'authenticated');
+
+-- Both signed in on their own phones, which creating a profile requires.
+insert into public.devices (device_id, user_id, platform) values
+  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a0000000-0000-0000-0000-000000000001', 'android'),
+  ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'b0000000-0000-0000-0000-000000000002', 'android');
 insert into public.consents (user_id, kind, granted, notice_version) values
   ('a0000000-0000-0000-0000-000000000001', 'core', true, '2026-11-14');
 insert into public.profiles (id, full_name, city, confirmed_adult) values
@@ -28,6 +33,11 @@ select throws_ok(
   $$update public.profiles set skills = array['   '] where id = 'a0000000-0000-0000-0000-000000000001'$$,
   '23514', null,
   'a skill cannot be blank'
+);
+select throws_ok(
+  $$update public.profiles set skills = array['Plots', null] where id = 'a0000000-0000-0000-0000-000000000001'$$,
+  '23514', null,
+  'a skill cannot be empty (NULL)'
 );
 select throws_ok(
   $$update public.profiles set skills = array[repeat('x', 41)] where id = 'a0000000-0000-0000-0000-000000000001'$$,

@@ -35,6 +35,18 @@ void main() {
     expect(mainButton(tester).onPressed, isNotNull);
   });
 
+  testWidgets('a pasted or autofilled number with +91 keeps the right 10 digits', (tester) async {
+    final auth = (await pumpProCapApp(tester, auth: FakeAuthService(), profiles: FakeProfileRepository(profileExists: true))).auth;
+
+    await tester.enterText(find.byType(TextField), '+91 98765 43210');
+    await tester.pump();
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '9876543210');
+
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+    expect(auth.codesSentTo, ['+919876543210']);
+  });
+
   testWidgets('the right code signs the person in and opens Home', (tester) async {
     final auth = (await pumpProCapApp(tester, auth: FakeAuthService(), profiles: FakeProfileRepository(profileExists: true))).auth;
 

@@ -386,7 +386,7 @@ For users with the chat-analysis consent only: a background job tags chat topics
 ## Phase 11: Hardening and launch (weeks 11–12)
 
 ### Task 11.1: Security pass (M)
-Rate limits on messages, requests and posting; access-log review; a database test for every table's access rules; secrets check.
+Rate limits on messages, requests and posting; access-log review; a database test for every table's access rules; secrets check. Add device attestation (Play Integrity on Android, App Attest on iOS) to `register_device`, because the device id is still chosen by the app.
 - **Done when:** every table has an access-rule test; the security review finds no high-severity issues.
 - **Needs:** all earlier phases.
 

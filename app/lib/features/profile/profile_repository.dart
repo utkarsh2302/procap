@@ -7,6 +7,9 @@ import '../../core/photo_picker.dart';
 import 'city.dart';
 import 'profile.dart';
 
+/// How long a profile photo link works before a new one is needed.
+const photoLinkLifetime = Duration(hours: 1);
+
 final profileRepositoryProvider = Provider<ProfileRepository>((ref) => ProfileRepository(Supabase.instance.client));
 
 /// What a person fills in during onboarding.
@@ -54,9 +57,9 @@ class ProfileRepository {
         'experience_years': profile.experienceYears,
       }).eq('id', profile.id);
 
-  /// A short-lived link to a profile photo (the bucket is private).
+  /// A short-lived link to a profile photo (the bucket is private). Valid for [photoLinkLifetime].
   Future<String> photoUrl(String photoPath) =>
-      _client.storage.from('avatars').createSignedUrl(photoPath, const Duration(hours: 1).inSeconds);
+      _client.storage.from('avatars').createSignedUrl(photoPath, photoLinkLifetime.inSeconds);
 
   /// Creates the profile. Returns normally if it already exists (for example, a retry after a dropped connection).
   Future<void> createProfile(String userId, NewProfile profile) async {

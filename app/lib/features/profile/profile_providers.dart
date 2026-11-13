@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../auth/auth_service.dart';
@@ -16,7 +18,11 @@ final personProfileProvider = FutureProvider.autoDispose.family<Profile?, String
   (ref, userId) => ref.watch(profileRepositoryProvider).fetchProfile(userId),
 );
 
-/// A link to show a profile photo. Kept for the session, so a photo is not downloaded again on every screen.
-final photoUrlProvider = FutureProvider.family<String, String>(
-  (ref, photoPath) => ref.watch(profileRepositoryProvider).photoUrl(photoPath),
-);
+/// A link to show a profile photo, shared by every screen so the photo is downloaded once.
+/// Links expire, so a fresh one is fetched shortly before that.
+final photoUrlProvider = FutureProvider.family<String, String>((ref, photoPath) async {
+  final url = await ref.watch(profileRepositoryProvider).photoUrl(photoPath);
+  final refresh = Timer(photoLinkLifetime - const Duration(minutes: 5), ref.invalidateSelf);
+  ref.onDispose(refresh.cancel);
+  return url;
+});

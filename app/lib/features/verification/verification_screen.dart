@@ -7,6 +7,7 @@ import '../../core/friendly_error_message.dart';
 import '../../core/photo_picker.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/button_spinner.dart';
+import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_service.dart';
 import 'verification_repository.dart';
@@ -75,10 +76,11 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final latest = ref.watch(latestVerificationProvider).value;
+    final latestRequest = ref.watch(latestVerificationProvider);
+    final latest = latestRequest.value;
     final certificate = _certificate;
-    // A request waiting for review, or an approved one, cannot be sent again.
-    final canAsk = latest == null || latest.status == VerificationStatus.rejected;
+    // Only once the latest request is known: one waiting for review, or approved, cannot be sent again.
+    final canAsk = latestRequest.hasValue && (latest == null || latest.status == VerificationStatus.rejected);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.getVerified)),
       bottomNavigationBar: canAsk
@@ -107,6 +109,11 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
         children: [
           Text(l10n.verifyIntro, style: theme.textTheme.bodyLarge),
           const SizedBox(height: Spacing.x6),
+          if (!latestRequest.hasValue && latestRequest.hasError) ...[
+            Text(friendlyErrorMessage(latestRequest.error!, l10n), style: theme.textTheme.bodyLarge),
+            TextButton(onPressed: () => ref.invalidate(latestVerificationProvider), child: Text(l10n.tryAgain)),
+          ] else if (!latestRequest.hasValue)
+            const Skeleton(child: SkeletonBox(height: 56)),
           if (latest != null) ...[
             VerificationStatusText(request: latest),
             const SizedBox(height: Spacing.x6),

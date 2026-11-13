@@ -49,7 +49,7 @@ class ProfileScreen extends ConsumerWidget {
                     ],
                   ),
                 AsyncData() => Text(l10n.profileNotFound, textAlign: TextAlign.center),
-                _ => const Center(child: CircularProgressIndicator()),
+                _ => const ProfileViewSkeleton(),
               },
             ),
             const SizedBox(height: Spacing.x4),

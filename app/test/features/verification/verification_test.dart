@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:procap/features/verification/verification_repository.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../support/fake_image_picker.dart';
 import '../../support/fake_verification_repository.dart';
@@ -90,6 +91,25 @@ void main() {
     expect(find.text('Waiting for review. We check within 2 working days.'), findsWidgets);
     expect(find.text('Send for review'), findsNothing);
     expect(find.widgetWithText(TextField, 'RERA registration number'), findsNothing);
+  });
+
+  testWidgets('if the latest request cannot be loaded, no form is shown and the person can retry', (tester) async {
+    final verifications = FakeVerificationRepository(latestRequest: const VerificationRequest(status: VerificationStatus.approved))
+      ..latestError = AuthRetryableFetchException(message: 'offline');
+    await pumpProCapApp(tester, verifications: verifications);
+    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Profile')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Get verified'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No internet. Check your connection and try again.'), findsOneWidget);
+    expect(find.text('Send for review'), findsNothing, reason: 'an approved person must not be offered the form');
+
+    verifications.latestError = null;
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.text('Verified'), findsWidgets);
+    expect(find.text('Send for review'), findsNothing);
   });
 
   testWidgets('a rejected request shows the reason and lets the person send again', (tester) async {

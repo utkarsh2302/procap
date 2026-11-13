@@ -1,7 +1,7 @@
 -- Access rules for the shared tables, checked as real signed-in people (Asha and Bilal) and as an anonymous visitor.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(29);
+select plan(32);
 
 insert into auth.users (id, phone, aud, role) values
   ('a0000000-0000-0000-0000-000000000001', '910000000001', 'authenticated', 'authenticated'),
@@ -48,6 +48,11 @@ select throws_ok(
   '23514', null,
   'city must be a lower-case city code'
 );
+select throws_ok(
+  $$insert into public.profiles (id, full_name, city) values ('a0000000-0000-0000-0000-000000000001', 'A' || repeat(' ', 100), 'jaipur')$$,
+  '23514', null,
+  'a name cannot hide extra length in trailing spaces'
+);
 
 set local request.jwt.claims = '{"sub": "b0000000-0000-0000-0000-000000000002", "role": "authenticated"}';
 select lives_ok(
@@ -83,7 +88,7 @@ select lives_ok(
 select throws_ok(
   $$insert into public.consents (user_id, kind, granted, notice_version) values ('b0000000-0000-0000-0000-000000000002', 'core', true, '2026-11-14')$$,
   '42501', null,
-  'a person cannot record consent for someone else'
+  'the person a consent belongs to cannot be supplied by the app'
 );
 select throws_ok(
   $$update public.consents set granted = true where kind = 'location'$$,
@@ -111,7 +116,7 @@ select lives_ok(
 select throws_ok(
   $$insert into public.events (user_id, name) values ('b0000000-0000-0000-0000-000000000002', 'post_viewed')$$,
   '42501', null,
-  'a person cannot log events as someone else'
+  'the person an event belongs to cannot be supplied by the app'
 );
 select throws_ok($$select count(*) from public.events$$, '42501', null, 'people cannot read the events log');
 
@@ -129,6 +134,22 @@ select is((select count(*) from public.notifications), 1::bigint, 'a person sees
 with changed as (update public.notifications set read_at = now() returning 1)
 select is(count(*), 1::bigint, 'a person can mark only their own notifications as read') from changed;
 select throws_ok($$update public.notifications set payload = '{"x": 1}'$$, '42501', null, 'a person cannot change what a notification says');
+
+------------------------------------------------------------------------------- policies behind the column grants
+-- The column grants above already stop the app supplying user_id; these check the second lock, the policy itself.
+reset role;
+select is(
+  (select with_check from pg_policies where tablename = 'consents' and cmd = 'INSERT'),
+  '(user_id = ( SELECT auth.uid() AS uid))',
+  'the consent insert policy only accepts rows for the signed-in person'
+);
+select is(
+  (select with_check from pg_policies where tablename = 'events' and cmd = 'INSERT'),
+  '(user_id = ( SELECT auth.uid() AS uid))',
+  'the event insert policy only accepts rows for the signed-in person'
+);
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000001", "role": "authenticated"}';
 
 ------------------------------------------------------------------------------- audit log and soft delete
 select throws_ok($$select count(*) from public.audit_log$$, '42501', null, 'people cannot read the audit log');

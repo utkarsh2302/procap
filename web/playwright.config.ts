@@ -10,5 +10,6 @@ export default defineConfig({
     command: "npm run build && npx next start -p 3317",
     url: baseURL,
     reuseExistingServer: false,
+    timeout: 180_000,
   },
 });

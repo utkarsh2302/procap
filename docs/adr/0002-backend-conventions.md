@@ -18,7 +18,7 @@ Both partners write migrations and features against one Supabase database. It wi
 | Points | Features add points only through Rashika's `award_points()` function, never by writing `point_events` directly | One door keeps the anti-gaming rules in one place |
 | Live messages | Chat, typing and Quiz Battle use Realtime Broadcast on private channels, not Postgres Changes | Postgres Changes checks access per subscriber per row and slows down as chat grows |
 | Lists | Every list has an index matching its sort order, and is read with a cursor | Pages stay fast at millions of rows |
-| Deletion | Account deletion sets `deleted_at`; RLS hides the person at once; rows are removed for good after 30 days | Honours deletion requests without breaking references immediately |
+| Deletion | Account deletion sets `deleted_at`; RLS hides the person at once. The purge after 30 days and signing the person out everywhere are built in Task 11.2 | Honours deletion requests without breaking references immediately |
 
 ## Consequences
 

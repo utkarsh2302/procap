@@ -15,8 +15,10 @@ class ThemeModeController extends Notifier<ThemeMode> {
     return ThemeMode.values.asNameMap()[saved] ?? ThemeMode.system;
   }
 
+  /// Applies the choice at once; throws if it could not be saved for next time.
   Future<void> select(ThemeMode mode) async {
     state = mode;
-    await ref.read(sharedPreferencesProvider).setString(_storageKey, mode.name);
+    final saved = await ref.read(sharedPreferencesProvider).setString(_storageKey, mode.name);
+    if (!saved) throw StateError('Could not save the theme choice "${mode.name}" on this device');
   }
 }

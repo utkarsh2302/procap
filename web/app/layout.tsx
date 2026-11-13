@@ -2,11 +2,12 @@ import { ReticleDev } from './reticle-dev';
 import type { Metadata } from "next";
 import { Theme } from "@astryxdesign/core/theme";
 import { themes, defaultThemeSlug } from "../astryx-themes";
+import { messages } from "../messages/en";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ProCap",
-  description: "Learn, earn certificates and grow your real estate career.",
+  title: messages.appName,
+  description: messages.appDescription,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

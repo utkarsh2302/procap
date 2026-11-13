@@ -1,0 +1,27 @@
+{
+  "name": "procap",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/utkarsh2302/procap.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/utkarsh2302/procap/issues"
+  },
+  "homepage": "https://github.com/utkarsh2302/procap#readme",
+  "private": true,
+  "dependencies": {
+    "@astryxdesign/core": "^0.7.15",
+    "@astryxdesign/theme-neutral": "^0.7.15",
+    "@stylexjs/stylex": "^0.19.2"
+  },
+  "devDependencies": {
+    "@astryxdesign/cli": "^0.7.15"
+  }
+}

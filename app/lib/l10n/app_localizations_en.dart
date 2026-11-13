@@ -164,4 +164,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cityOther => 'Another city';
+
+  @override
+  String get privacyTitle => 'Your privacy';
+
+  @override
+  String get privacyIntro =>
+      'You decide how ProCap uses your information. You can change this any time in Profile.';
+
+  @override
+  String get consentCoreTitle =>
+      'I agree to ProCap keeping my profile and activity to run the app';
+
+  @override
+  String get consentCoreDetail =>
+      'Needed to use ProCap: your profile, teams, points and rank. Your phone number is only for signing in and is never shown to anyone unless you choose.';
+
+  @override
+  String get privacyChoicesHeading => 'You choose';
+
+  @override
+  String get consentPersonalisedFeedTitle => 'Show me posts I will like';
+
+  @override
+  String get consentPersonalisedFeedDetail =>
+      'Uses what you watch, like and search. If off, you see the newest posts.';
+
+  @override
+  String get consentAdTargetingTitle => 'Show ads that match my interests';
+
+  @override
+  String get consentAdTargetingDetail =>
+      'Uses your interests, city and rank. If off, you still see ads, but not chosen for you.';
+
+  @override
+  String get consentLocationTitle => 'Show my area to my connections';
+
+  @override
+  String get consentLocationDetail =>
+      'Only your area, never your exact place, and only when you open the app.';
+
+  @override
+  String get consentChatAnalysisTitle => 'Let ProCap understand chat topics';
+
+  @override
+  String get consentChatAnalysisDetail =>
+      'A computer looks for topics. No person reads your chats, and companies never see them.';
+
+  @override
+  String get consentRecruiterVisibilityTitle =>
+      'Let companies find me for work';
+
+  @override
+  String get consentRecruiterVisibilityDetail =>
+      'Companies see your profile, rank and certificates, never your phone number.';
+
+  @override
+  String get privacyChoices => 'Privacy choices';
+
+  @override
+  String get privacyCoreNote =>
+      'To stop ProCap keeping your profile, delete your account.';
+
+  @override
+  String get choiceNotSaved => 'Your choice was not saved. Please try again.';
 }

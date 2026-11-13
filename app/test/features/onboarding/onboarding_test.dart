@@ -120,11 +120,11 @@ void main() {
       await fillIn(tester);
       await tester.tap(find.byType(FilledButton));
       await tester.pumpAndSettle();
-      final remembered = (await SharedPreferences.getInstance()).getString('profile_complete_for_user');
+      final remembered = (await SharedPreferences.getInstance()).getString('setup_complete_for_user');
       expect(remembered, FakeAuthService.userId);
 
       final restartProfiles = FakeProfileRepository();
-      await pumpProCapApp(tester, savedSettings: {...finishedSetupSettings, 'profile_complete_for_user': remembered!}, profiles: restartProfiles);
+      await pumpProCapApp(tester, savedSettings: {...finishedSetupSettings, 'setup_complete_for_user': remembered!}, profiles: restartProfiles);
 
       expect(onTabBar('Home'), findsOneWidget);
       expect(restartProfiles.hasProfileCalls, 0);

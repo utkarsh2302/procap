@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/theme_mode.dart';
@@ -35,6 +36,12 @@ class ProfileScreen extends ConsumerWidget {
             ),
           ),
           const Divider(height: Spacing.x8),
+          ListTile(
+            leading: const Icon(Icons.shield_outlined),
+            title: Text(l10n.privacyChoices),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/profile/privacy'),
+          ),
           ListTile(
             leading: const Icon(Icons.logout),
             title: Text(l10n.signOut),

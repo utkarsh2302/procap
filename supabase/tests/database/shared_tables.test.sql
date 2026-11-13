@@ -7,6 +7,11 @@ insert into auth.users (id, phone, aud, role) values
   ('a0000000-0000-0000-0000-000000000001', '910000000001', 'authenticated', 'authenticated'),
   ('b0000000-0000-0000-0000-000000000002', '910000000002', 'authenticated', 'authenticated');
 
+-- Both have agreed to the core notice, which creating a profile requires (consent tests cover that rule).
+insert into public.consents (user_id, kind, granted, notice_version) values
+  ('a0000000-0000-0000-0000-000000000001', 'core', true, '2026-11-14'),
+  ('b0000000-0000-0000-0000-000000000002', 'core', true, '2026-11-14');
+
 -- Guards that hold for every table, now and in the future.
 select is(
   (select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
@@ -105,7 +110,11 @@ select ok(private.has_consent('a0000000-0000-0000-0000-000000000001', 'personali
 select ok(not private.has_consent('a0000000-0000-0000-0000-000000000001', 'chat_analysis'), 'a consent never given reads as not granted');
 
 set local request.jwt.claims = '{"sub": "b0000000-0000-0000-0000-000000000002", "role": "authenticated"}';
-select is((select count(*) from public.consents), 0::bigint, 'a person cannot see someone else''s consent history');
+select is(
+  (select count(*) from public.consents where user_id = 'a0000000-0000-0000-0000-000000000001'),
+  0::bigint,
+  'a person cannot see someone else''s consent history'
+);
 
 ------------------------------------------------------------------------------- events
 set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000001", "role": "authenticated"}';
@@ -145,7 +154,7 @@ select is(
 );
 select is(
   (select with_check from pg_policies where tablename = 'events' and cmd = 'INSERT'),
-  '(user_id = ( SELECT auth.uid() AS uid))',
+  '((user_id = ( SELECT auth.uid() AS uid)) AND private.has_consent(( SELECT auth.uid() AS uid), ''personalised_feed''::text))',
   'the event insert policy only accepts rows for the signed-in person'
 );
 set local role authenticated;

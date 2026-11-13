@@ -30,7 +30,7 @@ Both clients talk to Supabase directly. Access is controlled by row-level securi
 | `lib/core/theme/` | Colours, spacing, radii and text styles (ported from Astryx neutral), and the light/dark setting |
 | `lib/core/preferences.dart` | Device-local settings |
 | `lib/l10n/` | Translation files (`app_en.arb`, `app_hi.arb`) and the code Flutter generates from them |
-| `lib/features/<feature>/` | One folder per feature, holding its screens, state and data access |
+| `lib/features/<feature>/` | One folder per feature, holding its screens, state and data access. So far: `auth` (phone and OTP sign-in), `consent`, `onboarding` (language, setup steps, profile form), `profile` |
 | `test/` | Unit and widget tests |
 | `integration_test/` | Full flows, run on a real phone |
 
@@ -56,4 +56,6 @@ UI is built with the Astryx design system; its rules are in `web/AGENTS.md`.
 | `migrations/` | Schema changes, one timestamped file each |
 | `tests/database/` | pgTAP tests for tables, access rules and functions |
 
-**Tables so far:** `profiles`, `consents` (append-only), `events` (split by month), `notifications`, `audit_log` (server only). Helper functions and event partitions live in the `private` schema, which the API does not serve. Conventions and why: `docs/adr/0002-backend-conventions.md`.
+**First run:** language → phone and OTP → consent → profile → Home. `SetupStatus` in `features/onboarding/setup_status.dart` decides the step; the router keeps people on it. The database enforces the order too (no profile without core consent).
+
+**Tables so far:** `profiles`, `consents` (append-only; `my_consents` view gives the current choices), `events` (split by month, logged only with the personalised-feed consent), `notifications`, `audit_log` (server only). Storage: `avatars` (private; people write only their own folder). Helper functions and event partitions live in the `private` schema, which the API does not serve. Conventions and why: `docs/adr/0002-backend-conventions.md`.

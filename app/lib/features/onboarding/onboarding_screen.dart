@@ -11,7 +11,7 @@ import '../../l10n/app_localizations.dart';
 import '../auth/auth_service.dart';
 import '../profile/city.dart';
 import '../profile/profile_repository.dart';
-import '../profile/profile_status.dart';
+import 'setup_status.dart';
 
 /// After first sign-in: name, photo (optional), city, company (optional) and the 18+ confirmation.
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -102,7 +102,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           confirmedAdult: _confirmedAdult,
         ),
       );
-      await ref.read(profileStatusProvider.notifier).markComplete();
+      await ref.read(setupStatusProvider.notifier).markComplete();
     } on UnsupportedPhotoException {
       if (mounted) setState(() => _error = l10n.photoNotSupported);
     } catch (error) {

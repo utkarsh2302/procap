@@ -7,6 +7,9 @@ insert into auth.users (id, phone, aud, role) values
   ('a0000000-0000-0000-0000-000000000001', '910000000001', 'authenticated', 'authenticated'),
   ('b0000000-0000-0000-0000-000000000002', '910000000002', 'authenticated', 'authenticated');
 
+insert into public.consents (user_id, kind, granted, notice_version) values
+  ('a0000000-0000-0000-0000-000000000001', 'core', true, '2026-11-14');
+
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000001", "role": "authenticated"}';
 

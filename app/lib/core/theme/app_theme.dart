@@ -32,6 +32,7 @@ class _Palette {
     required this.onAccent,
     required this.border,
     required this.borderEmphasized,
+    required this.controlBorder,
     required this.error,
   });
 
@@ -44,6 +45,9 @@ class _Palette {
   final Color onAccent;
   final Color border;
   final Color borderEmphasized;
+
+  /// Edges of controls people must find (text fields, switches): at least 3:1 against the page (WCAG 1.4.11).
+  final Color controlBorder;
   final Color error;
 }
 
@@ -57,6 +61,7 @@ const _lightPalette = _Palette(
   onAccent: Color(0xFFFFFFFF),
   border: Color(0x14000000),
   borderEmphasized: Color(0xFFD4D4D4),
+  controlBorder: Color(0xFF6A6A6A),
   error: Color(0xFFC0262C),
 );
 
@@ -70,6 +75,7 @@ const _darkPalette = _Palette(
   onAccent: Color(0xFF111111),
   border: Color(0x1AFFFFFF),
   borderEmphasized: Color(0xFF525252),
+  controlBorder: Color(0xFF9E9E9E),
   error: Color(0xFFFFAEA7),
 );
 
@@ -108,8 +114,8 @@ ThemeData _buildTheme(_Palette palette) {
       filled: true,
       fillColor: palette.surface,
       contentPadding: const EdgeInsets.symmetric(horizontal: Spacing.x4, vertical: Spacing.x4),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.element), borderSide: BorderSide(color: palette.borderEmphasized)),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.element), borderSide: BorderSide(color: palette.borderEmphasized)),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.element), borderSide: BorderSide(color: palette.controlBorder)),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.element), borderSide: BorderSide(color: palette.controlBorder)),
       focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.element), borderSide: BorderSide(color: palette.accent, width: 2)),
       errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.element), borderSide: BorderSide(color: palette.error)),
       labelStyle: textTheme.bodyLarge?.copyWith(color: palette.textSecondary),
@@ -128,6 +134,18 @@ ThemeData _buildTheme(_Palette palette) {
         minimumSize: const Size.fromHeight(48),
         foregroundColor: palette.textPrimary,
         textStyle: textTheme.labelLarge,
+      ),
+    ),
+    // An off switch must be as easy to see as an on one.
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? palette.onAccent : palette.controlBorder,
+      ),
+      trackColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? palette.accent : palette.surface,
+      ),
+      trackOutlineColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? palette.accent : palette.controlBorder,
       ),
     ),
     navigationBarTheme: NavigationBarThemeData(

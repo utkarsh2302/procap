@@ -5,11 +5,13 @@ import 'package:go_router/go_router.dart';
 import '../features/auth/auth_service.dart';
 import '../features/auth/code_screen.dart';
 import '../features/auth/phone_screen.dart';
+import '../features/consent/consent_screen.dart';
+import '../features/consent/privacy_choices_screen.dart';
 import '../features/onboarding/language_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/onboarding/starting_screen.dart';
 import '../features/profile/profile_screen.dart';
-import '../features/profile/profile_status.dart';
+import '../features/onboarding/setup_status.dart';
 import 'app_tab.dart';
 import 'coming_soon_screen.dart';
 import 'home_shell.dart';
@@ -20,9 +22,10 @@ abstract final class SetupPath {
   static const language = '/language';
   static const login = '/login';
   static const starting = '/starting';
+  static const consent = '/consent';
   static const onboarding = '/onboarding';
 
-  static const all = [language, login, starting, onboarding];
+  static const all = [language, login, starting, consent, onboarding];
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -30,7 +33,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
   ref.listen(languageProvider, (_, _) => refresh.value++);
   ref.listen(authChangesProvider, (_, _) => refresh.value++);
-  ref.listen(profileStatusProvider, (_, _) => refresh.value++);
+  ref.listen(setupStatusProvider, (_, _) => refresh.value++);
 
   final router = GoRouter(
     initialLocation: AppTab.home.path,
@@ -51,6 +54,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(path: SetupPath.starting, builder: (context, state) => const StartingScreen()),
+      GoRoute(path: SetupPath.consent, builder: (context, state) => const ConsentScreen()),
       GoRoute(path: SetupPath.onboarding, builder: (context, state) => const OnboardingScreen()),
       // Each tab keeps its own navigation stack, like Instagram and WhatsApp.
       StatefulShellRoute.indexedStack(
@@ -58,7 +62,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         branches: [
           for (final tab in AppTab.values)
             StatefulShellBranch(
-              routes: [GoRoute(path: tab.path, builder: (context, state) => _screenFor(tab))],
+              routes: [
+                GoRoute(
+                  path: tab.path,
+                  builder: (context, state) => _screenFor(tab),
+                  routes: [
+                    if (tab == AppTab.profile)
+                      GoRoute(path: 'privacy', builder: (context, state) => const PrivacyChoicesScreen()),
+                  ],
+                ),
+              ],
             ),
         ],
       ),
@@ -77,9 +90,10 @@ String? _redirect(Ref ref, String location) {
   if (ref.read(languageProvider) == null) return stayOn(SetupPath.language);
   if (!ref.read(authServiceProvider).isSignedIn) return stayOn(SetupPath.login);
 
-  final profileStatus = ref.read(profileStatusProvider);
-  if (profileStatus.isLoading || profileStatus.hasError) return stayOn(SetupPath.starting);
-  if (profileStatus.value == ProfileStatus.missing) return stayOn(SetupPath.onboarding);
+  final setupStatus = ref.read(setupStatusProvider);
+  if (setupStatus.isLoading || setupStatus.hasError) return stayOn(SetupPath.starting);
+  if (setupStatus.value == SetupStatus.needsConsent) return stayOn(SetupPath.consent);
+  if (setupStatus.value == SetupStatus.needsProfile) return stayOn(SetupPath.onboarding);
 
   // Setup finished: setup screens are no longer reachable.
   final onSetupScreen = SetupPath.all.any((path) => location == path || location.startsWith('$path/'));

@@ -391,6 +391,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Another city'**
   String get cityOther;
+
+  /// No description provided for @privacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your privacy'**
+  String get privacyTitle;
+
+  /// No description provided for @privacyIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'You decide how ProCap uses your information. You can change this any time in Profile.'**
+  String get privacyIntro;
+
+  /// No description provided for @consentCoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to ProCap keeping my profile and activity to run the app'**
+  String get consentCoreTitle;
+
+  /// No description provided for @consentCoreDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed to use ProCap: your profile, teams, points and rank. Your phone number is only for signing in and is never shown to anyone unless you choose.'**
+  String get consentCoreDetail;
+
+  /// No description provided for @privacyChoicesHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'You choose'**
+  String get privacyChoicesHeading;
+
+  /// No description provided for @consentPersonalisedFeedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show me posts I will like'**
+  String get consentPersonalisedFeedTitle;
+
+  /// No description provided for @consentPersonalisedFeedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses what you watch, like and search. If off, you see the newest posts.'**
+  String get consentPersonalisedFeedDetail;
+
+  /// No description provided for @consentAdTargetingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show ads that match my interests'**
+  String get consentAdTargetingTitle;
+
+  /// No description provided for @consentAdTargetingDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses your interests, city and rank. If off, you still see ads, but not chosen for you.'**
+  String get consentAdTargetingDetail;
+
+  /// No description provided for @consentLocationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show my area to my connections'**
+  String get consentLocationTitle;
+
+  /// No description provided for @consentLocationDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Only your area, never your exact place, and only when you open the app.'**
+  String get consentLocationDetail;
+
+  /// No description provided for @consentChatAnalysisTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Let ProCap understand chat topics'**
+  String get consentChatAnalysisTitle;
+
+  /// No description provided for @consentChatAnalysisDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'A computer looks for topics. No person reads your chats, and companies never see them.'**
+  String get consentChatAnalysisDetail;
+
+  /// No description provided for @consentRecruiterVisibilityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Let companies find me for work'**
+  String get consentRecruiterVisibilityTitle;
+
+  /// No description provided for @consentRecruiterVisibilityDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Companies see your profile, rank and certificates, never your phone number.'**
+  String get consentRecruiterVisibilityDetail;
+
+  /// No description provided for @privacyChoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy choices'**
+  String get privacyChoices;
+
+  /// No description provided for @privacyCoreNote.
+  ///
+  /// In en, this message translates to:
+  /// **'To stop ProCap keeping your profile, delete your account.'**
+  String get privacyCoreNote;
+
+  /// No description provided for @choiceNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your choice was not saved. Please try again.'**
+  String get choiceNotSaved;
 }
 
 class _AppLocalizationsDelegate

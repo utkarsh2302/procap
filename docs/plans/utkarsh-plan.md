@@ -102,6 +102,7 @@ First screen picks the language. After login: name, photo, city, company (option
 
 ### Task 1.3: Consent screen and consent records (M)
 The notice and the six consent switches from the PRD table. Each choice is stored with its date and notice version. Add a `hasConsent(user, kind)` check on the server and in the app.
+- **Change from the PRD order:** consent comes *before* the profile form (language → phone → consent → profile), because DPDP needs notice and consent before personal data is stored. The database enforces it. Optional switches start off (no pre-ticked consent).
 - **Done when:** signup cannot finish without the required consents; optional switches can be changed later in settings, and each change adds a new record.
 - **Check:** database test that a feature query refuses data without consent.
 - **Needs:** 1.2.

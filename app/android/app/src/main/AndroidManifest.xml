@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Needed in release builds to reach Supabase; Flutter adds it only to debug builds by default. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Voice messages in chat, only while the person holds the record button. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
         android:label="ProCap"
         android:name="${applicationName}"

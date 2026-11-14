@@ -1,3 +1,5 @@
+import 'chat_message.dart';
+
 /// One row of the chat list: a direct chat (who it is with) or a group (its name), and the last message.
 class ChatSummary {
   const ChatSummary({
@@ -8,6 +10,7 @@ class ChatSummary {
     this.otherPhotoPath,
     required this.lastMessageAt,
     required this.lastMessagePreview,
+    this.lastMessageKind = MessageKind.text,
     required this.lastSenderId,
   });
 
@@ -22,6 +25,7 @@ class ChatSummary {
 
   /// The first 100 characters of the last message.
   final String lastMessagePreview;
+  final MessageKind lastMessageKind;
   final String? lastSenderId;
 
   bool get isGroup => groupTitle != null;
@@ -38,6 +42,7 @@ class ChatSummary {
         otherPhotoPath: row['other_photo_path'] as String?,
         lastMessageAt: DateTime.parse(row['last_message_at'] as String),
         lastMessagePreview: row['last_message_preview'] as String,
+        lastMessageKind: MessageKind.values.byName(row['last_message_kind'] as String? ?? 'text'),
         lastSenderId: row['last_sender_id'] as String?,
       );
 
@@ -50,6 +55,7 @@ class ChatSummary {
         'other_photo_path': otherPhotoPath,
         'last_message_at': lastMessageAt.toUtc().toIso8601String(),
         'last_message_preview': lastMessagePreview,
+        'last_message_kind': lastMessageKind.name,
         'last_sender_id': lastSenderId,
       };
 }

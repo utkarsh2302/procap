@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import 'chat_controller.dart';
+import 'chat_media.dart';
 import 'chat_message.dart';
 
 /// One message as a bubble: the reader's own on the right, the other person's on the left, like WhatsApp.
@@ -53,7 +54,13 @@ class MessageBubble extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: Text(name, style: theme.textTheme.labelLarge?.copyWith(color: colors.primary)),
               ),
-            Text(message.body, style: theme.textTheme.bodyLarge?.copyWith(color: failed ? colors.onErrorContainer : foreground)),
+            switch (message.kind) {
+              MessageKind.photo => ChatPhoto(message: message),
+              MessageKind.voice => VoiceNotePlayer(message: message, color: failed ? colors.onErrorContainer : foreground),
+              MessageKind.text => const SizedBox.shrink(),
+            },
+            if (message.body case final body?)
+              Text(body, style: theme.textTheme.bodyLarge?.copyWith(color: failed ? colors.onErrorContainer : foreground)),
             const SizedBox(height: Spacing.x1),
             Row(
               mainAxisSize: MainAxisSize.min,

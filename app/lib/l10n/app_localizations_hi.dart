@@ -686,4 +686,33 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get notifySettingAccepted => 'Accepted requests';
+
+  @override
+  String get sendPhoto => 'Photo';
+
+  @override
+  String get voiceButton => 'Voice';
+
+  @override
+  String get holdToRecord =>
+      'Hold the Voice button while you speak, then let go to send.';
+
+  @override
+  String get releaseToSend => 'Let go to send';
+
+  @override
+  String get microphoneNeeded =>
+      'Allow the microphone in your phone\'s settings to send voice messages.';
+
+  @override
+  String get chatPhoto => 'Photo';
+
+  @override
+  String get chatVoiceMessage => 'Voice message';
+
+  @override
+  String get play => 'Play';
+
+  @override
+  String get pause => 'Pause';
 }

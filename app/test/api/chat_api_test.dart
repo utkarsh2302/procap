@@ -3,6 +3,7 @@
 library;
 
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:procap/core/random_uuid.dart';
@@ -125,5 +126,33 @@ void main() {
       ChatRepository(ravi.client).removeGroupMember(groupId, neha.id),
       throwsA(isA<PostgrestException>().having((error) => error.message, 'message', 'not_admin')),
     );
+  });
+
+  test('a photo message uploads to the chat\'s private folder; members can open it, others cannot', () async {
+    final asha = await signUp('AshaPhoto');
+    final ravi = await signUp('RaviPhoto');
+    final neha = await signUp('NehaPhoto');
+    final conversationId = await ChatRepository(asha.client).startDirectChat(ravi.id);
+    final id = randomUuid();
+    final photo = ChatMessage(
+      id: id,
+      conversationId: conversationId,
+      senderId: asha.id,
+      createdAt: DateTime.now(),
+      kind: MessageKind.photo,
+      mediaPath: '$conversationId/$id.jpg',
+      mediaWidth: 4,
+      mediaHeight: 3,
+      localMedia: Uint8List.fromList([0xff, 0xd8, 0xff, 0xd9]),
+    );
+
+    await ChatRepository(asha.client).send(photo);
+    await ChatRepository(asha.client).send(photo); // a retry: the upload and the row are each kept once
+
+    final saved = (await ChatRepository(ravi.client).fetchMessages(conversationId)).single;
+    expect((saved.kind, saved.mediaPath, saved.mediaWidth), (MessageKind.photo, photo.mediaPath, 4));
+    expect(await ChatRepository(ravi.client).mediaUrl(photo.mediaPath!), contains('token='));
+    expect((await ChatRepository(ravi.client).fetchChats()).single.lastMessageKind, MessageKind.photo);
+    await expectLater(ChatRepository(neha.client).mediaUrl(photo.mediaPath!), throwsA(isA<StorageException>()));
   });
 }

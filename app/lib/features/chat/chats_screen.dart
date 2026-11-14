@@ -9,6 +9,7 @@ import '../../l10n/app_localizations.dart';
 import '../auth/auth_service.dart';
 import '../feed/post_card.dart';
 import '../profile/profile_photo.dart';
+import 'chat_message.dart';
 import 'chat_summary.dart';
 import 'group_avatar.dart';
 import 'chats_controller.dart';
@@ -83,7 +84,7 @@ class _ChatRow extends ConsumerWidget {
       leading: chat.isGroup ? const GroupAvatar() : ProfileAvatar(photoPath: chat.otherPhotoPath, radius: 24),
       title: Text(chat.name, style: theme.textTheme.titleMedium),
       subtitle: Text(
-        mine ? l10n.chatPreviewMine(chat.lastMessagePreview) : chat.lastMessagePreview,
+        mine ? l10n.chatPreviewMine(_preview(chat, l10n)) : _preview(chat, l10n),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
@@ -100,3 +101,10 @@ class _ChatRow extends ConsumerWidget {
     );
   }
 }
+
+/// The last message as the chat list shows it: its text, or what it was (photo with its caption, voice message).
+String _preview(ChatSummary chat, AppLocalizations l10n) => switch (chat.lastMessageKind) {
+      MessageKind.text => chat.lastMessagePreview,
+      MessageKind.photo => chat.lastMessagePreview.isEmpty ? '📷 ${l10n.chatPhoto}' : '📷 ${chat.lastMessagePreview}',
+      MessageKind.voice => '🎤 ${l10n.chatVoiceMessage}',
+    };

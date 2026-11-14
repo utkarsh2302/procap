@@ -1,7 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/photo_compress.dart';
+import '../../core/random_uuid.dart';
 import 'chat_message.dart';
 import 'chat_summary.dart';
 
@@ -128,15 +132,75 @@ class ChatRepository {
     return rows.map(ChatMessage.fromRow).toList();
   }
 
-  /// Saves the message and returns the server's time for it. Sending the same message again (a retry) is safe:
-  /// the server keeps one copy and returns null for the repeat.
+  /// Saves the message (after uploading its photo or voice note, if any) and returns the server's time for it.
+  /// Sending the same message again (a retry) is safe: the server keeps one copy and returns null for the repeat.
   Future<DateTime?> send(ChatMessage message) async {
-    final rows = await _client
-        .from('messages')
-        .insert({'id': message.id, 'conversation_id': message.conversationId, 'body': message.body})
-        .select('created_at');
+    if (message.localMedia case final media? when message.mediaPath != null) {
+      await _upload(message.mediaPath!, media, message.kind == MessageKind.photo ? 'image/jpeg' : 'audio/mp4');
+    }
+    final rows = await _client.from('messages').insert({
+      'id': message.id,
+      'conversation_id': message.conversationId,
+      'body': message.body,
+      'kind': message.kind.name,
+      'media_path': message.mediaPath,
+      'media_width': message.mediaWidth,
+      'media_height': message.mediaHeight,
+      'media_duration_ms': message.mediaDurationMs,
+    }).select('created_at');
     return rows.isEmpty ? null : DateTime.parse(rows.single['created_at'] as String);
   }
+
+  /// Uploads a chat file. Uploading it again (a retry after the upload got through) is not an error.
+  Future<void> _upload(String path, Uint8List bytes, String contentType) async {
+    try {
+      await _client.storage.from('chat-media').uploadBinary(path, bytes, fileOptions: FileOptions(contentType: contentType));
+    } on StorageException catch (error) {
+      if (error.statusCode != '409') rethrow; // 409: already there.
+    }
+  }
+
+  /// A photo message ready to send: compressed like WhatsApp (shorter side 1280), its hidden details removed.
+  Future<ChatMessage> preparePhoto({required String conversationId, required String senderId, required Uint8List photo}) async {
+    final compressed = await compressPhoto(photo, maxSide: 1280, quality: 75);
+    final id = randomUuid();
+    return ChatMessage(
+      id: id,
+      conversationId: conversationId,
+      senderId: senderId,
+      createdAt: DateTime.now().toUtc(),
+      kind: MessageKind.photo,
+      mediaPath: '$conversationId/$id.jpg',
+      mediaWidth: compressed.width,
+      mediaHeight: compressed.height,
+      localMedia: compressed.bytes,
+      status: MessageStatus.sending,
+    );
+  }
+
+  /// A voice note ready to send, from the recording at [filePath].
+  Future<ChatMessage> prepareVoice({
+    required String conversationId,
+    required String senderId,
+    required String filePath,
+    required Duration length,
+  }) async {
+    final id = randomUuid();
+    return ChatMessage(
+      id: id,
+      conversationId: conversationId,
+      senderId: senderId,
+      createdAt: DateTime.now().toUtc(),
+      kind: MessageKind.voice,
+      mediaPath: '$conversationId/$id.m4a',
+      mediaDurationMs: length.inMilliseconds,
+      localMedia: await File(filePath).readAsBytes(),
+      status: MessageStatus.sending,
+    );
+  }
+
+  /// A link to a chat file that works for an hour (the bucket is private).
+  Future<String> mediaUrl(String path) => _client.storage.from('chat-media').createSignedUrl(path, 3600);
 
   /// Listens to the chat live: [onMessage] for each new message, [onReceipt] when someone's ticks change, [onConnected] each time the connection starts or
   /// comes back (fetch what was missed then). Returns a function that stops listening.

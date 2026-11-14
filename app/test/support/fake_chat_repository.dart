@@ -73,6 +73,47 @@ class FakeChatRepository implements ChatRepository {
   Future<void> markAllDelivered() async => markAllDeliveredCalls++;
 
   @override
+  Future<ChatMessage> preparePhoto({required String conversationId, required String senderId, required Uint8List photo}) async {
+    final id = 'photo-${sent.length}';
+    return ChatMessage(
+      id: id,
+      conversationId: conversationId,
+      senderId: senderId,
+      createdAt: DateTime.now().toUtc(),
+      kind: MessageKind.photo,
+      mediaPath: '$conversationId/$id.jpg',
+      mediaWidth: 400,
+      mediaHeight: 300,
+      localMedia: photo,
+      status: MessageStatus.sending,
+    );
+  }
+
+  @override
+  Future<ChatMessage> prepareVoice({
+    required String conversationId,
+    required String senderId,
+    required String filePath,
+    required Duration length,
+  }) async {
+    final id = 'voice-${sent.length}';
+    return ChatMessage(
+      id: id,
+      conversationId: conversationId,
+      senderId: senderId,
+      createdAt: DateTime.now().toUtc(),
+      kind: MessageKind.voice,
+      mediaPath: '$conversationId/$id.m4a',
+      mediaDurationMs: length.inMilliseconds,
+      localMedia: Uint8List(0),
+      status: MessageStatus.sending,
+    );
+  }
+
+  @override
+  Future<String> mediaUrl(String path) async => 'https://media.example.test/$path';
+
+  @override
   Future<List<ChatMessage>> fetchMessages(String conversationId, {ChatMessage? before}) async {
     if (fetchError case final error?) throw error;
     final all = messages[conversationId] ?? const [];
@@ -86,10 +127,7 @@ class FakeChatRepository implements ChatRepository {
     if (sent.any((saved) => saved.id == message.id)) return null; // A retry: the server keeps one copy.
     final savedAt = DateTime.now().toUtc();
     sent.add(message);
-    (messages[message.conversationId] ??= []).insert(
-      0,
-      ChatMessage(id: message.id, conversationId: message.conversationId, senderId: message.senderId, body: message.body, createdAt: savedAt),
-    );
+    (messages[message.conversationId] ??= []).insert(0, message.copyWith(status: MessageStatus.sent, createdAt: savedAt, dropLocalMedia: true));
     return savedAt;
   }
 
@@ -142,8 +180,10 @@ ChatSummary sampleChat({
   String preview = 'Hello',
   bool mine = false,
   int minutesAgo = 0,
+  MessageKind kind = MessageKind.text,
 }) =>
     ChatSummary(
+      lastMessageKind: kind,
       conversationId: conversationId,
       otherPersonId: 'b0000000-0000-0000-0000-000000000002',
       otherName: otherName,

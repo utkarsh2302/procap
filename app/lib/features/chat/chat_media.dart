@@ -1,0 +1,134 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:just_audio/just_audio.dart';
+
+import '../../core/theme/app_theme.dart';
+import '../../l10n/app_localizations.dart';
+import '../feed/post.dart';
+import '../feed/post_photos.dart';
+import 'chat_composer.dart';
+import 'chat_message.dart';
+import 'chat_repository.dart';
+
+/// A short-lived link to a chat photo or voice note, shared by every bubble that shows it.
+final chatMediaUrlProvider = FutureProvider.autoDispose.family<String, String>(
+  (ref, path) => ref.watch(chatRepositoryProvider).mediaUrl(path),
+);
+
+/// A photo in a chat bubble, at its own shape; tap to see it full screen. The reader's own photo shows from the phone
+/// while it uploads.
+class ChatPhoto extends ConsumerWidget {
+  const ChatPhoto({super.key, required this.message});
+
+  final ChatMessage message;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final width = (message.mediaWidth ?? 1).toDouble();
+    final height = (message.mediaHeight ?? 1).toDouble();
+    final local = message.localMedia;
+    final path = message.mediaPath;
+    final url = local == null && path != null ? ref.watch(chatMediaUrlProvider(path)).value : null;
+    final placeholder = ColoredBox(color: Theme.of(context).colorScheme.surfaceContainerHighest);
+    return Semantics(
+      image: true,
+      label: AppLocalizations.of(context).chatPhoto,
+      child: GestureDetector(
+        onTap: url == null
+            ? null
+            : () => Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(
+                  fullscreenDialog: true,
+                  builder: (context) => PhotoViewerScreen(
+                    photos: [PostPhoto(previewUrl: url, fullUrl: url, width: message.mediaWidth ?? 1, height: message.mediaHeight ?? 1)],
+                    initialIndex: 0,
+                  ),
+                )),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(Radii.container),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 240, maxHeight: 320),
+            child: AspectRatio(
+              aspectRatio: (width / height).clamp(0.6, 1.8),
+              child: local != null
+                  ? Image.memory(local, fit: BoxFit.cover)
+                  : url == null
+                      ? placeholder
+                      : Image.network(url, fit: BoxFit.cover, errorBuilder: (context, error, stack) => placeholder),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A voice note: play or pause, how far it has played, and its length, like WhatsApp.
+class VoiceNotePlayer extends ConsumerStatefulWidget {
+  const VoiceNotePlayer({super.key, required this.message, required this.color});
+
+  final ChatMessage message;
+  final Color color;
+
+  @override
+  ConsumerState<VoiceNotePlayer> createState() => _VoiceNotePlayerState();
+}
+
+class _VoiceNotePlayerState extends ConsumerState<VoiceNotePlayer> {
+  /// Made on the first tap, so a chat full of voice notes does not load them all.
+  AudioPlayer? _player;
+
+  @override
+  void dispose() {
+    _player?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _playOrPause() async {
+    final path = widget.message.mediaPath;
+    if (path == null) return;
+    final player = _player ??= AudioPlayer();
+    setState(() {});
+    if (player.playing) return player.pause();
+    if (player.audioSource == null) await player.setUrl(await ref.read(chatMediaUrlProvider(path).future));
+    if (player.processingState == ProcessingState.completed) await player.seek(Duration.zero);
+    await player.play();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final length = Duration(milliseconds: widget.message.mediaDurationMs ?? 0);
+    final player = _player;
+    // Not playable until it reaches the server.
+    final ready = widget.message.status == MessageStatus.sent;
+    return StreamBuilder<PlayerState>(
+      stream: player?.playerStateStream,
+      builder: (context, playerState) {
+        final playing = playerState.data?.playing == true && playerState.data?.processingState != ProcessingState.completed;
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              tooltip: playing ? l10n.pause : l10n.play,
+              onPressed: ready ? _playOrPause : null,
+              icon: Icon(playing ? Icons.pause : Icons.play_arrow, color: widget.color),
+            ),
+            SizedBox(
+              width: 120,
+              child: StreamBuilder<Duration>(
+                stream: player?.positionStream,
+                builder: (context, position) => LinearProgressIndicator(
+                  value: length.inMilliseconds == 0 ? 0 : ((position.data ?? Duration.zero).inMilliseconds / length.inMilliseconds).clamp(0, 1),
+                  color: widget.color,
+                  backgroundColor: widget.color.withValues(alpha: 0.25),
+                ),
+              ),
+            ),
+            const SizedBox(width: Spacing.x2),
+            Text(voiceNoteClock(length), style: Theme.of(context).textTheme.bodySmall?.copyWith(color: widget.color)),
+          ],
+        );
+      },
+    );
+  }
+}

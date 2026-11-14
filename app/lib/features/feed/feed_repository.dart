@@ -1,11 +1,10 @@
 import 'dart:math';
 import 'dart:typed_data';
-import 'dart:ui' as ui;
 
-import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/photo_compress.dart';
 import 'post.dart';
 
 /// How many posts the feed loads at a time (architecture: 10 items per load).
@@ -103,35 +102,19 @@ class FeedRepository {
   Future<Map<String, Object>> _uploadPhoto(String userId, Uint8List photo) async {
     // Re-encoding also removes the photo's hidden details (EXIF), such as where it was taken: the bucket is public.
     // The size limits act on the shorter side; the full photo is already small enough, so only the preview shrinks.
-    final full = await FlutterImageCompress.compressWithList(
-      photo,
-      minWidth: fullPhotoSize.toInt(),
-      minHeight: fullPhotoSize.toInt(),
-      quality: 80,
-    );
-    final preview = await FlutterImageCompress.compressWithList(photo, minWidth: 540, minHeight: 540, quality: 70);
-    final (:width, :height) = await _imageSize(preview);
+    final full = await compressPhoto(photo, maxSide: fullPhotoSize.toInt(), quality: 80);
+    final preview = await compressPhoto(photo, maxSide: 540, quality: 70);
     final id = _newPhotoId();
     // A photo never changes once uploaded, so phones and the CDN may keep it for a year.
     const options = FileOptions(contentType: 'image/jpeg', cacheControl: '31536000');
     final bucket = _client.storage.from('post-photos');
     await Future.wait([
-      bucket.uploadBinary('$userId/$id', full, fileOptions: options),
-      bucket.uploadBinary('$userId/$id-preview', preview, fileOptions: options),
+      bucket.uploadBinary('$userId/$id', full.bytes, fileOptions: options),
+      bucket.uploadBinary('$userId/$id-preview', preview.bytes, fileOptions: options),
     ]);
-    return {'id': id, 'width': width, 'height': height};
+    return {'id': id, 'width': preview.width, 'height': preview.height};
   }
 
   /// 32 random hex characters, the form the database expects for a photo id.
   String _newPhotoId() => [for (var i = 0; i < 16; i++) _random.nextInt(256).toRadixString(16).padLeft(2, '0')].join();
-}
-
-/// Width and height of an encoded image, read without drawing it.
-Future<({int width, int height})> _imageSize(Uint8List bytes) async {
-  final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
-  final descriptor = await ui.ImageDescriptor.encoded(buffer);
-  final size = (width: descriptor.width, height: descriptor.height);
-  descriptor.dispose();
-  buffer.dispose();
-  return size;
 }

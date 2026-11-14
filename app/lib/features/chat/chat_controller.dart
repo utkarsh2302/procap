@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/random_uuid.dart';
@@ -90,6 +92,28 @@ class ChatController extends AsyncNotifier<ChatState> {
     await _deliver(message);
   }
 
+  /// Sends a photo: it shows at once from the phone while it uploads.
+  Future<void> sendPhoto(Uint8List photo) async {
+    final me = ref.read(authServiceProvider).currentUserId;
+    if (me == null) return;
+    final message = await ref.read(chatRepositoryProvider).preparePhoto(conversationId: conversationId, senderId: me, photo: photo);
+    if (!ref.mounted) return;
+    _put(message);
+    await _deliver(message);
+  }
+
+  /// Sends the voice note recorded at [filePath].
+  Future<void> sendVoice(String filePath, Duration length) async {
+    final me = ref.read(authServiceProvider).currentUserId;
+    if (me == null) return;
+    final message = await ref
+        .read(chatRepositoryProvider)
+        .prepareVoice(conversationId: conversationId, senderId: me, filePath: filePath, length: length);
+    if (!ref.mounted) return;
+    _put(message);
+    await _deliver(message);
+  }
+
   /// Sends a failed message again, with the same id, so it is never saved twice.
   Future<void> retry(String messageId) async {
     final failed = state.value?.messages.where((message) => message.id == messageId && message.status == MessageStatus.failed).firstOrNull;
@@ -128,7 +152,7 @@ class ChatController extends AsyncNotifier<ChatState> {
         await _catchUp();
         return;
       }
-      _put(ChatMessage(id: message.id, conversationId: conversationId, senderId: message.senderId, body: message.body, createdAt: savedAt));
+      _put(message.copyWith(status: MessageStatus.sent, createdAt: savedAt));
     } catch (_) {
       // Shown on the message itself ("Not sent. Tap to try again."), so nothing is lost.
       if (ref.mounted) _put(message.withStatus(MessageStatus.failed));

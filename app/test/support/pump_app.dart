@@ -6,6 +6,7 @@ import 'package:procap/core/preferences.dart';
 import 'package:procap/features/auth/auth_service.dart';
 import 'package:procap/features/auth/device_repository.dart';
 import 'package:procap/features/chat/chat_repository.dart';
+import 'package:procap/features/chat/voice_recorder.dart';
 import 'package:procap/features/consent/consent_kind.dart';
 import 'package:procap/features/consent/consent_repository.dart';
 import 'package:procap/features/feed/comments_repository.dart';
@@ -30,6 +31,7 @@ import 'fake_feed_repository.dart';
 import 'fake_notifications_repository.dart';
 import 'fake_profile_repository.dart';
 import 'fake_report_repository.dart';
+import 'fake_voice_recorder.dart';
 import 'fake_verification_repository.dart';
 
 /// A low-cost Android phone's screen (360 × 780), so screens are tested at the size associates use.
@@ -46,7 +48,7 @@ const finishedSetupSettings = <String, Object>{'language': 'en'};
 /// language chosen, signed in, core consent given, profile created.
 /// Pass [savedSettings], [auth], [devices], [consents] or [profiles] to start at an earlier step,
 /// [verifications] to preset a RERA verification request, [feeds] to preset the Home feed (empty by default),
-/// [comments] to preset comments, [events] to see logged events, [reports] to see reports, [chats] to preset chats, [connections] to preset connections, and [notifications] to preset notifications.
+/// [comments] to preset comments, [events] to see logged events, [reports] to see reports, [chats] to preset chats, [connections] to preset connections, [notifications] to preset notifications, and [voiceRecorder] to play recording voice notes.
 Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileRepository profiles})> pumpProCapApp(
   WidgetTester tester, {
   Map<String, Object> savedSettings = finishedSetupSettings,
@@ -62,6 +64,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
   FakeChatRepository? chats,
   FakeConnectionsRepository? connections,
   FakeNotificationsRepository? notifications,
+  FakeVoiceRecorder? voiceRecorder,
 }) async {
   // Report post visibility every frame instead of on a timer the test would have to wait for.
   VisibilityDetectorController.instance.updateInterval = Duration.zero;
@@ -86,6 +89,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
         chatRepositoryProvider.overrideWithValue(chats ?? FakeChatRepository()),
         connectionsRepositoryProvider.overrideWithValue(connections ?? FakeConnectionsRepository()),
         notificationsRepositoryProvider.overrideWithValue(notifications ?? FakeNotificationsRepository()),
+        voiceRecorderProvider.overrideWithValue(voiceRecorder ?? FakeVoiceRecorder()),
       ],
       child: const ProCapApp(),
     ),

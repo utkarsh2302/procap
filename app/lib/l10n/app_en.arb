@@ -359,5 +359,14 @@
   "notifySettingComments": "Comments on my posts",
   "notifySettingReplies": "Replies to my comments",
   "notifySettingRequests": "Connection requests",
-  "notifySettingAccepted": "Accepted requests"
+  "notifySettingAccepted": "Accepted requests",
+  "sendPhoto": "Photo",
+  "voiceButton": "Voice",
+  "holdToRecord": "Hold the Voice button while you speak, then let go to send.",
+  "releaseToSend": "Let go to send",
+  "microphoneNeeded": "Allow the microphone in your phone's settings to send voice messages.",
+  "chatPhoto": "Photo",
+  "chatVoiceMessage": "Voice message",
+  "play": "Play",
+  "pause": "Pause"
 }

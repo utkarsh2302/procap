@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/code_point_limit_formatter.dart';
 import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/skeleton.dart';
@@ -11,14 +10,12 @@ import '../auth/auth_service.dart';
 import '../moderation/report_repository.dart';
 import '../moderation/report_sheet.dart';
 import '../profile/profile_photo.dart';
+import 'chat_composer.dart';
 import 'chat_controller.dart';
 import 'chat_message.dart';
 import 'chat_repository.dart';
 import 'group_avatar.dart';
 import 'message_bubble.dart';
-
-/// Same limit as the database.
-const _maxMessageLength = 4000;
 
 /// One chat, like WhatsApp: the other person on top, messages with the newest at the bottom, a box to type in.
 class ChatScreen extends ConsumerStatefulWidget {
@@ -31,22 +28,6 @@ class ChatScreen extends ConsumerStatefulWidget {
 }
 
 class _ChatScreenState extends ConsumerState<ChatScreen> {
-  final _bodyController = TextEditingController();
-
-  @override
-  void dispose() {
-    _bodyController.dispose();
-    super.dispose();
-  }
-
-  void _send() {
-    final body = _bodyController.text.trim();
-    if (body.isEmpty) return;
-    _bodyController.clear();
-    setState(() {});
-    ref.read(chatProvider(widget.conversationId).notifier).send(body);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -55,7 +36,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final info = ref.watch(chatInfoProvider(widget.conversationId)).value;
     return Scaffold(
       appBar: AppBar(titleSpacing: 0, title: info == null ? null : _title(info)),
-      bottomNavigationBar: _composer(l10n),
+      bottomNavigationBar: ChatComposer(conversationId: widget.conversationId),
       body: switch (chat) {
         AsyncValue(:final value?) when value.messages.isEmpty => Center(
             child: Padding(
@@ -131,38 +112,4 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       },
     );
   }
-
-  Widget _composer(AppLocalizations l10n) => SafeArea(
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            Spacing.x3,
-            Spacing.x2,
-            Spacing.x3,
-            Spacing.x2 + MediaQuery.viewInsetsOf(context).bottom,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _bodyController,
-                  minLines: 1,
-                  maxLines: 5,
-                  keyboardType: TextInputType.multiline,
-                  textCapitalization: TextCapitalization.sentences,
-                  inputFormatters: const [CodePointLimitFormatter(_maxMessageLength)],
-                  decoration: InputDecoration(hintText: l10n.chatHint),
-                  onChanged: (_) => setState(() {}),
-                ),
-              ),
-              const SizedBox(width: Spacing.x2),
-              FilledButton.icon(
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
-                onPressed: _bodyController.text.trim().isEmpty ? null : _send,
-                icon: const Icon(Icons.send),
-                label: Text(l10n.sendButton),
-              ),
-            ],
-          ),
-        ),
-      );
 }

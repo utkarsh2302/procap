@@ -1,3 +1,7 @@
+/// A post's place in the ranked Home feed: its score, and the time the feed was scored as of (the same for every
+/// page, so pages do not shift while scrolling).
+typedef FeedCursor = ({double score, DateTime scoredAsOf});
+
 /// One post in the feed, with what the feed shows about its author. It has text, photos, or both.
 class Post {
   const Post({
@@ -12,6 +16,7 @@ class Post {
     this.commentCount = 0,
     this.likedByMe = false,
     this.tags = const [],
+    this.feedCursor,
   });
 
   /// The columns to select for a [Post]. `!inner` drops posts whose author the reader cannot see
@@ -52,10 +57,13 @@ class Post {
   /// The same post, liked or not by the reader, with the count to match.
   Post withLike(bool liked) => liked == likedByMe ? this : _copy(likedByMe: liked, likeCount: likeCount + (liked ? 1 : -1));
 
+  /// The same post as ranked in the Home feed, so the next page can continue after it.
+  Post inRankedFeed(FeedCursor cursor) => _copy(feedCursor: cursor);
+
   /// The same post after the reader added a comment.
   Post withCommentAdded() => _copy(commentCount: commentCount + 1);
 
-  Post _copy({bool? likedByMe, int? likeCount, int? commentCount}) => Post(
+  Post _copy({bool? likedByMe, int? likeCount, int? commentCount, FeedCursor? feedCursor}) => Post(
         id: id,
         createdAt: createdAt,
         authorId: authorId,
@@ -67,6 +75,7 @@ class Post {
         commentCount: commentCount ?? this.commentCount,
         likedByMe: likedByMe ?? this.likedByMe,
         tags: tags,
+        feedCursor: feedCursor ?? this.feedCursor,
       );
 
   final String id;
@@ -78,6 +87,9 @@ class Post {
   final String? authorPhotoPath;
   final int likeCount;
   final int commentCount;
+
+  /// Where this post sits in the ranked Home feed; null in other lists (tag pages).
+  final FeedCursor? feedCursor;
   final bool likedByMe;
 
   /// Hashtags in the text, in lower case, without the #.

@@ -26,21 +26,38 @@ class FeedRepository {
   final SupabaseClient _client;
   final _random = Random.secure();
 
-  /// The next [feedPageSize] posts, newest first, that come after [after] (or the newest, without it).
-  /// With a [tag], only posts with that hashtag.
+  /// The next [feedPageSize] posts after [after] (or the first page, without it): the ranked Home feed, or with a
+  /// [tag], that hashtag's posts newest first.
   Future<List<Post>> fetchPage({Post? after, String? tag}) async {
     final photoUrl = _client.storage.from('post-photos').getPublicUrl;
-    if (tag != null) {
-      // Read from the tag's index (newest first) rather than scanning every post for the tag.
-      var query = _client.from('post_hashtags').select('post:posts!inner(${Post.columns})').eq('tag', tag);
-      if (after != null) query = _olderThan(query, after, 'post_created_at', 'post_id');
-      final rows = await query.order('post_created_at', ascending: false).order('post_id', ascending: false).limit(feedPageSize);
-      return [for (final row in rows) Post.fromRow(row['post'] as Map<String, dynamic>, photoUrl: photoUrl)];
-    }
-    var query = _client.from('posts').select(Post.columns);
-    if (after != null) query = _olderThan(query, after, 'created_at', 'id');
-    final rows = await query.order('created_at', ascending: false).order('id', ascending: false).limit(feedPageSize);
-    return [for (final row in rows) Post.fromRow(row, photoUrl: photoUrl)];
+    if (tag == null) return _rankedPage(after, photoUrl);
+    // Read from the tag's index (newest first) rather than scanning every post for the tag.
+    var query = _client.from('post_hashtags').select('post:posts!inner(${Post.columns})').eq('tag', tag);
+    if (after != null) query = _olderThan(query, after, 'post_created_at', 'post_id');
+    final rows = await query.order('post_created_at', ascending: false).order('post_id', ascending: false).limit(feedPageSize);
+    return [for (final row in rows) Post.fromRow(row['post'] as Map<String, dynamic>, photoUrl: photoUrl)];
+  }
+
+  /// The Home feed as ranked by the server (ranked_feed(): network, city, freshness, popularity; plain newest first
+  /// for people who turned personalisation off), then those posts' details.
+  Future<List<Post>> _rankedPage(Post? after, String Function(String path) photoUrl) async {
+    final cursor = after?.feedCursor;
+    final ranked = await _client.rpc<List<dynamic>>('ranked_feed', params: {
+      if (cursor != null) 'as_of': cursor.scoredAsOf.toUtc().toIso8601String(),
+      if (cursor != null) 'after_score': cursor.score,
+      if (cursor != null) 'after_id': after?.id,
+    });
+    if (ranked.isEmpty) return const [];
+    final cursors = <String, FeedCursor>{
+      for (final row in ranked.cast<Map<String, dynamic>>())
+        row['post_id'] as String: (score: (row['score'] as num).toDouble(), scoredAsOf: DateTime.parse(row['scored_as_of'] as String)),
+    };
+    final rows = await _client.from('posts').select(Post.columns).inFilter('id', cursors.keys.toList());
+    final posts = {for (final row in rows) row['id'] as String: Post.fromRow(row, photoUrl: photoUrl)};
+    return [
+      for (final MapEntry(key: id, value: cursor) in cursors.entries)
+        if (posts[id] case final post?) post.inRankedFeed(cursor),
+    ];
   }
 
   /// Up to 10 hashtags trending in [city] this week, most popular first. Rebuilt by the server every hour.

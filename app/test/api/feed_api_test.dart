@@ -90,4 +90,24 @@ void main() {
       {'subject_type': 'post', 'reason': 'spam'},
     ]);
   });
+
+  test('the ranked Home feed pages without repeats, and keeps the time it was scored as of', () async {
+    final asha = await signUp('AshaRanked');
+    final ravi = await signUp('RaviRanked');
+    for (var i = 0; i < 6; i++) {
+      await FeedRepository(asha.client).createPost(userId: asha.id, body: 'Asha listing $i');
+      await FeedRepository(ravi.client).createPost(userId: ravi.id, body: 'Ravi listing $i');
+    }
+
+    final feed = FeedRepository(asha.client);
+    final first = await feed.fetchPage();
+    final second = await feed.fetchPage(after: first.last);
+
+    expect(first, hasLength(feedPageSize));
+    expect(first.map((post) => post.feedCursor?.scoredAsOf).toSet(), hasLength(1));
+    expect(second.map((post) => post.feedCursor?.scoredAsOf).toSet(), first.map((post) => post.feedCursor?.scoredAsOf).toSet());
+    final ids = [...first, ...second].map((post) => post.id).toList();
+    expect(ids.toSet(), hasLength(ids.length), reason: 'no post shows twice');
+    expect(ids.length, greaterThanOrEqualTo(12));
+  });
 }

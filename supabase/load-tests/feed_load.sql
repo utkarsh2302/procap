@@ -6,6 +6,8 @@
 -- Results on 14 Nov 2026 (MacBook, local Supabase), budget 300 ms:
 --   first page 6.6 ms; a page 5 lakh posts deep 4.3 ms; a tag page that deep 4 ms.
 --   With 3 lakh profiles: first page 3.3 ms, deep page 0.5 ms (profile checks become per-row index lookups).
+--   Ranked Home feed (Task 3.4), person with 500 connections and 100 follows: first call 150-190 ms (plans the
+--   function), then 13-22 ms; next page 7 ms.
 \timing on
 begin;
 -- Seeding skips triggers (posting limits, hashtags, counts): this measures reading, not writing.
@@ -16,14 +18,23 @@ insert into auth.users (id, phone, aud, role)
 insert into public.profiles (id, full_name, city, confirmed_adult)
   select ('a0000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid, 'Person ' || n, 'jaipur', true
   from generate_series(1, 10000) n;
-insert into public.posts (author_id, body, created_at)
+insert into public.posts (author_id, body, created_at, city)
   select ('a0000000-0000-0000-0000-' || lpad((1 + n % 10000)::text, 12, '0'))::uuid, 'Post ' || n || ' #plots',
-         now() - make_interval(secs => n * 3)
+         now() - make_interval(secs => n * 3), 'jaipur'
   from generate_series(1, 1000000) n;
 insert into public.post_hashtags (post_id, tag, post_created_at)
   select id, 'plots', created_at from public.posts;
+-- Person 1 has 500 connections, follows 100 people and allows a personalised feed (for the ranked feed below).
+insert into public.connections (requester_id, addressee_id, status, connected_at)
+  select 'a0000000-0000-0000-0000-000000000001', ('a0000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid, 'accepted', now()
+  from generate_series(2, 501) n;
+insert into public.follows (follower_id, followee_id)
+  select 'a0000000-0000-0000-0000-000000000001', ('a0000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid
+  from generate_series(600, 699) n;
+insert into public.consents (user_id, kind, granted, notice_version)
+  values ('a0000000-0000-0000-0000-000000000001', 'personalised_feed', true, '2026-11-14');
 set local session_replication_role = origin;
-analyze public.posts; analyze public.profiles; analyze public.post_hashtags;
+analyze public.posts; analyze public.profiles; analyze public.post_hashtags; analyze public.connections; analyze public.follows;
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000001", "role": "authenticated"}';
@@ -49,4 +60,8 @@ select h.post_id from public.post_hashtags h join public.posts p on p.id = h.pos
 where h.tag = 'plots' and h.post_created_at <= :'cur_t'
   and (h.post_created_at < :'cur_t' or (h.post_created_at = :'cur_t' and h.post_id < :'cur_id'))
 order by h.post_created_at desc, h.post_id desc limit 10;
+-- The ranked Home feed (Task 3.4): first page, and a later page by its cursor.
+explain (analyze, costs off) select * from public.ranked_feed(now());
+select score as rank_score, post_id as rank_id, scored_as_of as rank_as_of from public.ranked_feed() offset 9 limit 1 \gset
+explain (analyze, costs off) select * from public.ranked_feed(:'rank_as_of', :rank_score, :'rank_id');
 rollback;

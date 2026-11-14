@@ -1,0 +1,4 @@
+tags:
+  # Runs the app's real queries against the local Supabase. See README, "Checking queries against the database".
+  api:
+    skip: "Needs local Supabase; run with: flutter test -t api --run-skipped"

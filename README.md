@@ -33,6 +33,13 @@ flutter pub get
 flutter analyze && flutter test
 ```
 
+**Checking queries against the database.** Widget tests use fakes, so they cannot tell when the database would reject a query. `test/api/` runs the app's real repositories against the local Supabase (it creates test people and deletes them afterwards). Run it after changing a query or a table the app reads:
+
+```bash
+eval "$(cd .. && supabase status -o env | grep -E '^(API_URL|ANON_KEY|SERVICE_ROLE_KEY)=')" && export API_URL ANON_KEY SERVICE_ROLE_KEY
+flutter test -t api --run-skipped
+```
+
 Sign in locally with a test number from `supabase/config.toml`, for example `99999 00001` with code `123456`. No SMS is sent.
 
 ### Test on a real phone

@@ -174,7 +174,7 @@ Fill these in as each part is set up.
 
 | Part | Typecheck / lint | Test | Run |
 |---|---|---|---|
-| `app/` | `flutter analyze` | `flutter test` (device flows: `flutter test integration_test --dart-define-from-file=env/device.json` on a real phone) | `flutter run --dart-define-from-file=env/device.json` (see README) |
+| `app/` | `flutter analyze` | `flutter test`; queries against local Supabase: `flutter test -t api --run-skipped` (see README); (device flows: `flutter test integration_test --dart-define-from-file=env/device.json` on a real phone) | `flutter run --dart-define-from-file=env/device.json` (see README) |
 | `web/` | `npm run typecheck`, `npm run lint` | `npm run test:e2e` (Playwright, port 3317) | `npm run dev` |
 | `supabase/` | `supabase db lint` | `supabase test db` | `supabase start` (ports 573xx) |
 

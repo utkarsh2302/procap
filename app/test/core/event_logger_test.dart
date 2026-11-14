@@ -93,4 +93,14 @@ void main() {
     expect(sent.single, hasLength(maxQueuedEvents));
     expect(sent.single.first['subject_id'], 'p5');
   });
+
+  test('after the person signs out, nothing waiting or logged later is sent', () async {
+    final events = logger()..log('view', subjectType: 'post', subjectId: 'p1');
+
+    events.close();
+    events.log('like', subjectType: 'post', subjectId: 'p1');
+    await events.flush();
+
+    expect(sent, isEmpty);
+  });
 }

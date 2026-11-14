@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/code_point_limit_formatter.dart';
 import '../../core/language.dart';
 import '../../core/friendly_error_message.dart';
 import '../../core/photo_picker.dart';
@@ -117,7 +118,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               controller: _nameController,
               textCapitalization: TextCapitalization.words,
               autofillHints: const [AutofillHints.name],
-              inputFormatters: [LengthLimitingTextInputFormatter(80)],
+              inputFormatters: [CodePointLimitFormatter(80)],
               decoration: InputDecoration(labelText: l10n.fullNameLabel),
               onChanged: (_) => setState(() {}),
             ),
@@ -127,7 +128,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             TextField(
               controller: _companyController,
               textCapitalization: TextCapitalization.words,
-              inputFormatters: [LengthLimitingTextInputFormatter(120)],
+              inputFormatters: [CodePointLimitFormatter(120)],
               decoration: InputDecoration(labelText: l10n.companyLabel),
             ),
             const SizedBox(height: Spacing.x2),

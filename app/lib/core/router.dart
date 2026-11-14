@@ -118,7 +118,8 @@ List<RouteBase> _subRoutesFor(AppTab tab) => switch (tab) {
           GoRoute(path: 'tags/:tag', builder: (context, state) => TagScreen(tag: state.pathParameters['tag']!)),
           GoRoute(
             path: 'posts/:postId/comments',
-            builder: (context, state) => CommentsScreen(postId: state.pathParameters['postId']!),
+            builder: (context, state) =>
+                CommentsScreen(postId: state.pathParameters['postId']!, feedTag: state.uri.queryParameters['tag']),
           ),
           GoRoute(path: 'people/:userId', builder: (context, state) => PersonScreen(userId: state.pathParameters['userId']!)),
         ],

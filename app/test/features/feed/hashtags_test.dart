@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:procap/features/feed/feed_screen.dart';
 import 'package:procap/features/feed/post_card.dart';
 
+import '../../support/fake_comments_repository.dart';
 import '../../support/fake_feed_repository.dart';
 import '../../support/pump_app.dart';
 
@@ -34,6 +35,13 @@ void main() {
       expect(hashtagSegments('#jaipurwala #notatag', ['jaipur', 'jaipurwala']), [
         (text: '#jaipurwala', tag: 'jaipurwala'),
         (text: ' #notatag', tag: null),
+      ]);
+    });
+
+    test('a tag the server did not save is not linked, even when a saved tag starts the same way', () {
+      expect(hashtagSegments('#jaipurplots and #jaipur', ['jaipur']), [
+        (text: '#jaipurplots and ', tag: null),
+        (text: '#jaipur', tag: 'jaipur'),
       ]);
     });
 
@@ -108,6 +116,42 @@ void main() {
 
     expect(feeds.likedPostIds, {'p1'});
     expect(find.text('1 like'), findsOneWidget);
+  });
+
+  testWidgets('a like on a tag page shows on Home too, when going back', (tester) async {
+    usePhoneScreen(tester);
+    await pumpProCapApp(tester, feeds: FakeFeedRepository(posts: [samplePost(id: 'p1', body: 'New #plots', tags: ['plots'])]));
+    await tapHashtag(tester, '#plots');
+
+    await tester.tap(find.widgetWithText(TextButton, 'Like'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TagScreen), findsNothing);
+    expect(find.text('1 like'), findsOneWidget);
+  });
+
+  testWidgets('a comment written from a tag page counts on that page', (tester) async {
+    usePhoneScreen(tester);
+    await pumpProCapApp(
+      tester,
+      feeds: FakeFeedRepository(posts: [samplePost(id: 'p1', body: 'New #plots', tags: ['plots'])]),
+      comments: FakeCommentsRepository(),
+    );
+    await tapHashtag(tester, '#plots');
+
+    await tester.tap(find.widgetWithText(TextButton, 'Comment'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Write a comment'), 'Price?');
+    await tester.pump();
+    await tester.tap(find.text('Send'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TagScreen), findsOneWidget);
+    expect(find.text('1 comment'), findsOneWidget);
   });
 
   for (final brightness in Brightness.values) {

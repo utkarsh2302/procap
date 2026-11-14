@@ -27,6 +27,7 @@ final eventLoggerProvider = Provider<EventLogger>((ref) {
   ref.onDispose(() {
     timer.cancel();
     lifecycle.dispose();
+    logger.close();
   });
   return logger;
 });
@@ -44,8 +45,10 @@ class EventLogger {
 
   final List<Map<String, Object?>> _queue = [];
   bool _sending = false;
+  bool _closed = false;
 
   void log(String name, {required String subjectType, required String subjectId, Map<String, Object> properties = const {}}) {
+    if (_closed) return;
     _queue.add({'name': name, 'subject_type': subjectType, 'subject_id': subjectId, 'properties': properties});
     if (_queue.length > maxQueuedEvents) _queue.removeRange(0, _queue.length - maxQueuedEvents);
     if (_queue.length >= batchSize) flush();
@@ -54,7 +57,7 @@ class EventLogger {
   /// Sends everything waiting. Logging is best effort and never bothers the person: a batch that fails for lack of
   /// internet waits for the next flush, and a batch the server refuses is dropped.
   Future<void> flush() async {
-    if (_sending || _queue.isEmpty) return;
+    if (_closed || _sending || _queue.isEmpty) return;
     _sending = true;
     try {
       if (!await isAllowed()) {
@@ -62,8 +65,9 @@ class EventLogger {
         return;
       }
       final batch = [..._queue];
+      if (_closed) return;
       await send(batch);
-      _queue.removeRange(0, batch.length);
+      if (!_closed) _queue.removeRange(0, batch.length); // Closed while sending: the queue is already empty.
     } on PostgrestException {
       // Refused by the server (consent turned off on another phone, or a bad row): retrying would fail again.
       _queue.clear();
@@ -72,5 +76,12 @@ class EventLogger {
     } finally {
       _sending = false;
     }
+  }
+
+  /// Drops what is waiting and ignores anything logged later. Called when the person signs out, so their events can
+  /// never be sent with the next person's sign-in.
+  void close() {
+    _closed = true;
+    _queue.clear();
   }
 }

@@ -49,16 +49,25 @@ class FeedController extends AsyncNotifier<FeedState> {
     state = AsyncData(FeedState(posts: current.posts, hasMore: true));
     try {
       final next = await ref.read(feedRepositoryProvider).fetchPage(after: current.posts.last, tag: tag);
-      final latest = state.value;
-      if (generation != _generation || latest == null) return;
+      final latest = _stillContinues(current, generation);
+      if (latest == null) return;
       state = AsyncData(FeedState(posts: [...latest.posts, ...next], hasMore: next.length == feedPageSize));
     } catch (error) {
-      final latest = state.value;
-      if (generation != _generation || latest == null) return;
+      final latest = _stillContinues(current, generation);
+      if (latest == null) return;
       state = AsyncData(FeedState(posts: latest.posts, hasMore: true, loadMoreError: error));
     } finally {
       _loadingMore = false;
     }
+  }
+
+  /// The latest posts, if a page fetched after [pagedFrom] still belongs at their end: the screen is still open and
+  /// no refresh replaced the list meanwhile (a like during a refresh can end its loading state early).
+  FeedState? _stillContinues(FeedState pagedFrom, int generation) {
+    if (!ref.mounted || generation != _generation) return null;
+    final latest = state.value;
+    if (latest == null || latest.posts.lastOrNull?.id != pagedFrom.posts.last.id) return null;
+    return latest;
   }
 
   /// Likes or unlikes the post. The screen changes at once; if saving fails, it changes back and the error is
@@ -68,13 +77,13 @@ class FeedController extends AsyncNotifier<FeedState> {
     if (post == null || !_likesInFlight.add(postId)) return;
     final liked = !post.likedByMe;
     final generation = _generation;
-    _updatePost(postId, (post) => post.withLike(liked));
+    _updateEverywhere(postId, (post) => post.withLike(liked));
     try {
       final repository = ref.read(feedRepositoryProvider);
       await (liked ? repository.like(postId) : repository.unlike(postId));
       if (liked && ref.mounted) ref.read(eventLoggerProvider).log('like', subjectType: 'post', subjectId: postId);
     } catch (_) {
-      if (generation == _generation) _updatePost(postId, (post) => post.withLike(!liked));
+      if (ref.mounted && generation == _generation) _updateEverywhere(postId, (post) => post.withLike(!liked));
       rethrow;
     } finally {
       _likesInFlight.remove(postId);
@@ -82,9 +91,17 @@ class FeedController extends AsyncNotifier<FeedState> {
   }
 
   /// Called after the reader commented on the post, so its count is right without reloading the feed.
-  void commentAdded(String postId) => _updatePost(postId, (post) => post.withCommentAdded());
+  void commentAdded(String postId) => _updateEverywhere(postId, (post) => post.withCommentAdded());
+
+  /// Updates the post in this list and, for a tag page, in the Home feed under it, so both show the same counts.
+  void _updateEverywhere(String postId, Post Function(Post post) update) {
+    _updatePost(postId, update);
+    // exists: only a Home feed that is already loaded; reading it otherwise would fetch it.
+    if (tag != null && ref.read(feedProvider(null).exists)) ref.read(feedProvider(null).notifier)._updatePost(postId, update);
+  }
 
   void _updatePost(String postId, Post Function(Post post) update) {
+    if (!ref.mounted) return;
     final current = state.value;
     if (current == null) return;
     state = AsyncData(FeedState(

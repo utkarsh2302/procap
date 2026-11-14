@@ -49,6 +49,7 @@ class CommentsController extends AsyncNotifier<CommentsState> {
     state = AsyncData(CommentsState(loaded: current.loaded, hasMore: true, added: current.added));
     try {
       final next = await ref.read(commentsRepositoryProvider).fetchPage(thread, after: current.loaded.last);
+      if (!ref.mounted) return; // The screen was closed while the page loaded.
       final latest = state.value ?? current;
       state = AsyncData(CommentsState(
         loaded: [...latest.loaded, ...next],
@@ -56,6 +57,7 @@ class CommentsController extends AsyncNotifier<CommentsState> {
         added: latest.added,
       ));
     } catch (error) {
+      if (!ref.mounted) return;
       final latest = state.value ?? current;
       state = AsyncData(CommentsState(loaded: latest.loaded, hasMore: true, added: latest.added, loadMoreError: error));
     } finally {

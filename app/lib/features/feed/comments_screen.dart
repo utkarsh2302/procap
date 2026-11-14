@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/code_point_limit_formatter.dart';
 import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/button_spinner.dart';
@@ -18,9 +18,12 @@ const _maxCommentLength = 1000;
 /// A post's comments, oldest first, with replies under each comment, and a box at the bottom to write one,
 /// like Facebook. Tapping Reply on a comment makes the next comment a reply to it.
 class CommentsScreen extends ConsumerStatefulWidget {
-  const CommentsScreen({super.key, required this.postId});
+  const CommentsScreen({super.key, required this.postId, this.feedTag});
 
   final String postId;
+
+  /// The tag page the comments were opened from (null for Home), whose comment count goes up with each comment.
+  final String? feedTag;
 
   @override
   ConsumerState<CommentsScreen> createState() => _CommentsScreenState();
@@ -54,13 +57,16 @@ class _CommentsScreenState extends ConsumerState<CommentsScreen> {
     final l10n = AppLocalizations.of(context);
     final replyingTo = _replyingTo;
     final thread = (postId: widget.postId, parentId: replyingTo?.id);
+    // Taken now: if the person leaves while the comment saves, ref can no longer be used.
+    final feed = ref.read(feedProvider(widget.feedTag).notifier);
     setState(() {
       _sending = true;
       _error = null;
     });
     try {
       await ref.read(commentsProvider(thread).notifier).add(body);
-      ref.read(feedProvider(null).notifier).commentAdded(widget.postId);
+      feed.commentAdded(widget.postId);
+      if (!mounted) return;
       _bodyController.clear();
       setState(() {
         _replyingTo = null;
@@ -179,7 +185,7 @@ class _CommentsScreenState extends ConsumerState<CommentsScreen> {
                     minLines: 1,
                     maxLines: 4,
                     textCapitalization: TextCapitalization.sentences,
-                    inputFormatters: [LengthLimitingTextInputFormatter(_maxCommentLength)],
+                    inputFormatters: [CodePointLimitFormatter(_maxCommentLength)],
                     decoration: InputDecoration(hintText: l10n.writeComment),
                     onChanged: (_) => setState(() => _error = null),
                   ),

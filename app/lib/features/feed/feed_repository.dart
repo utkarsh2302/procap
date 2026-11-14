@@ -33,12 +33,12 @@ class FeedRepository {
     if (tag != null) {
       // Read from the tag's index (newest first) rather than scanning every post for the tag.
       var query = _client.from('post_hashtags').select('post:posts!inner(${Post.columns})').eq('tag', tag);
-      if (after != null) query = query.or(_olderThan(after, 'post_created_at', 'post_id'));
+      if (after != null) query = _olderThan(query, after, 'post_created_at', 'post_id');
       final rows = await query.order('post_created_at', ascending: false).order('post_id', ascending: false).limit(feedPageSize);
       return [for (final row in rows) Post.fromRow(row['post'] as Map<String, dynamic>, photoUrl: photoUrl)];
     }
     var query = _client.from('posts').select(Post.columns);
-    if (after != null) query = query.or(_olderThan(after, 'created_at', 'id'));
+    if (after != null) query = _olderThan(query, after, 'created_at', 'id');
     final rows = await query.order('created_at', ascending: false).order('id', ascending: false).limit(feedPageSize);
     return [for (final row in rows) Post.fromRow(row, photoUrl: photoUrl)];
   }
@@ -49,11 +49,19 @@ class FeedRepository {
     return [for (final row in rows) row['tag'] as String];
   }
 
-  /// Filter for posts older than [after]. Cursor on (time, id), so posts made at the same instant are neither
-  /// skipped nor repeated.
-  String _olderThan(Post after, String timeColumn, String idColumn) {
+  /// Only posts older than [after]. Cursor on (time, id), so posts made at the same instant are neither skipped nor
+  /// repeated. The extra `lte` changes no result; it lets Postgres start the index scan at the cursor instead of at
+  /// the newest post, which an `or` alone does not.
+  PostgrestFilterBuilder<PostgrestList> _olderThan(
+    PostgrestFilterBuilder<PostgrestList> query,
+    Post after,
+    String timeColumn,
+    String idColumn,
+  ) {
     final createdAt = after.createdAt.toUtc().toIso8601String();
-    return '$timeColumn.lt.$createdAt,and($timeColumn.eq.$createdAt,$idColumn.lt.${after.id})';
+    return query
+        .lte(timeColumn, createdAt)
+        .or('$timeColumn.lt.$createdAt,and($timeColumn.eq.$createdAt,$idColumn.lt.${after.id})');
   }
 
   /// Likes the post. Liking it twice (for example, a retry after a dropped connection) is not an error.

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/code_point_limit_formatter.dart';
 import '../../core/friendly_error_message.dart';
 import '../../core/photo_picker.dart';
 import '../../core/theme/app_theme.dart';
@@ -56,6 +57,8 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     if (!_canSend || userId == null) return;
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    // Taken now: if the person leaves while photos upload, ref can no longer be used, but the post still saves.
+    final providers = ProviderScope.containerOf(context, listen: false);
     final body = _bodyController.text.trim();
     setState(() {
       _sending = true;
@@ -63,7 +66,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     });
     try {
       await ref.read(feedRepositoryProvider).createPost(userId: userId, body: body.isEmpty ? null : body, photos: _photos);
-      ref.invalidate(feedProvider);
+      providers.invalidate(feedProvider);
       messenger.showSnackBar(SnackBar(content: Text(l10n.posted)));
       if (mounted) context.pop();
     } catch (error) {
@@ -114,7 +117,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
             minLines: 5,
             keyboardType: TextInputType.multiline,
             textCapitalization: TextCapitalization.sentences,
-            inputFormatters: [LengthLimitingTextInputFormatter(_maxPostLength)],
+            inputFormatters: [CodePointLimitFormatter(_maxPostLength)],
             decoration: InputDecoration(hintText: l10n.newPostHint),
             onChanged: (_) => setState(() => _error = null),
           ),

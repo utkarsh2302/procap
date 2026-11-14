@@ -224,21 +224,22 @@ class _PostTextState extends State<_PostText> {
 /// Only the tag itself is a link: in "#jaipur's", "'s" stays plain, as the server stops the tag there.
 List<({String text, String? tag})> hashtagSegments(String body, List<String> tags) {
   if (tags.isEmpty) return [(text: body, tag: null)];
-  final longestFirst = [...tags]..sort((a, b) => b.length.compareTo(a.length));
   final segments = <({String text, String? tag})>[];
   var plainStart = 0;
-  for (final match in RegExp(r'#[^\s#]+').allMatches(body)) {
-    final word = match[0]!.substring(1).toLowerCase();
-    final tag = longestFirst.where(word.startsWith).firstOrNull;
-    if (tag == null) continue;
-    final tagEnd = match.start + 1 + tag.length;
+  for (final match in _hashtag.allMatches(body)) {
+    final tag = match[1]!.toLowerCase();
+    if (!tags.contains(tag)) continue;
     if (match.start > plainStart) segments.add((text: body.substring(plainStart, match.start), tag: null));
-    segments.add((text: body.substring(match.start, tagEnd), tag: tag));
-    plainStart = tagEnd;
+    segments.add((text: match[0]!, tag: tag));
+    plainStart = match.end;
   }
   if (plainStart < body.length) segments.add((text: body.substring(plainStart), tag: null));
   return segments;
 }
+
+/// '#' and the letters, digits, marks and underscores after it: the same rule as private.extract_hashtags on the
+/// server (no spaces, no punctuation or symbols except _), so the app links exactly the tags the server saved.
+final _hashtag = RegExp(r'#((?:[^\s\p{P}\p{S}]|_)+)', unicode: true);
 
 /// Opens the page of posts with [tag].
 void openTag(BuildContext context, String tag) => context.push('/home/tags/${Uri.encodeComponent(tag)}');
@@ -254,7 +255,11 @@ class _PostActions extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    void openComments() => context.push('/home/posts/${post.id}/comments');
+    void openComments() {
+      final path = '/home/posts/${post.id}/comments';
+      final tag = feedTag;
+      context.push(tag == null ? path : '$path?tag=${Uri.encodeQueryComponent(tag)}');
+    }
     Future<void> toggleLike() async {
       final messenger = ScaffoldMessenger.of(context);
       try {

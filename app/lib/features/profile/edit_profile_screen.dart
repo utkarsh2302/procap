@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/code_point_limit_formatter.dart';
 import '../../core/friendly_error_message.dart';
 import '../../core/photo_picker.dart';
 import '../../core/theme/app_theme.dart';
@@ -152,7 +153,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           TextField(
             controller: _nameController,
             textCapitalization: TextCapitalization.words,
-            inputFormatters: [LengthLimitingTextInputFormatter(80)],
+            inputFormatters: [CodePointLimitFormatter(80)],
             decoration: InputDecoration(labelText: l10n.fullNameLabel),
             onChanged: (_) => setState(() {}),
           ),
@@ -162,7 +163,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           TextField(
             controller: _companyController,
             textCapitalization: TextCapitalization.words,
-            inputFormatters: [LengthLimitingTextInputFormatter(120)],
+            inputFormatters: [CodePointLimitFormatter(120)],
             decoration: InputDecoration(labelText: l10n.companyLabel),
           ),
           const SizedBox(height: Spacing.x4),
@@ -176,7 +177,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           TextField(
             controller: _educationController,
             textCapitalization: TextCapitalization.sentences,
-            inputFormatters: [LengthLimitingTextInputFormatter(200)],
+            inputFormatters: [CodePointLimitFormatter(200)],
             decoration: InputDecoration(labelText: l10n.educationLabel),
           ),
           const SizedBox(height: Spacing.x6),
@@ -199,7 +200,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             TextField(
               controller: _skillController,
               textCapitalization: TextCapitalization.sentences,
-              inputFormatters: [LengthLimitingTextInputFormatter(40)],
+              inputFormatters: [CodePointLimitFormatter(40)],
               decoration: InputDecoration(
                 labelText: l10n.addSkillLabel,
                 suffixIcon: TextButton(onPressed: _addSkill, child: Text(l10n.addSkill)),

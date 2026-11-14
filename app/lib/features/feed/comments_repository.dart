@@ -21,8 +21,9 @@ class CommentsRepository {
     query = parentId == null ? query.isFilter('parent_id', null) : query.eq('parent_id', parentId);
     if (after != null) {
       // Cursor on (created_at, id), so comments made at the same instant are neither skipped nor repeated.
+      // The extra gte changes no result; it lets the index scan start at the cursor.
       final createdAt = after.createdAt.toUtc().toIso8601String();
-      query = query.or('created_at.gt.$createdAt,and(created_at.eq.$createdAt,id.gt.${after.id})');
+      query = query.gte('created_at', createdAt).or('created_at.gt.$createdAt,and(created_at.eq.$createdAt,id.gt.${after.id})');
     }
     final rows = await query.order('created_at').order('id').limit(commentsPageSize);
     return rows.map(Comment.fromRow).toList();

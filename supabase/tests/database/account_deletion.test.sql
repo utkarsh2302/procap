@@ -2,7 +2,7 @@
 -- are gone, while groups they created live on with a new admin. Data export holds the person's own rows only.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(17);
+select plan(19);
 
 insert into auth.users (id, phone, aud, role) values
   ('a0000000-0000-0000-0000-000000000001', '910000000001', 'authenticated', 'authenticated'),
@@ -54,6 +54,9 @@ select is((select count(*) from public.posts), 1::bigint, '... with everything b
 
 -- Deleted 31 days ago: the daily job removes it for good.
 reset role;
+insert into storage.objects (bucket_id, name) values
+  ('avatars', 'a0000000-0000-0000-0000-000000000001/photo.jpg'),
+  ('avatars', 'b0000000-0000-0000-0000-000000000002/photo.jpg');
 update public.profiles set deleted_at = now() - interval '31 days' where id = 'a0000000-0000-0000-0000-000000000001';
 select is(private.purge_deleted_accounts(), 1, 'accounts deleted over 30 days ago are removed');
 select is((select count(*) from public.posts where author_id = 'a0000000-0000-0000-0000-000000000001'), 0::bigint,
@@ -70,6 +73,12 @@ select is((select count(*) from public.notifications where actor_id = 'a0000000-
   'and nobody is notified about them any more');
 reset role;
 select is((select count(*) from cron.job where jobname = 'purge-deleted-accounts'), 1::bigint, 'the removal runs every day');
+select results_eq($$select bucket_id, object_name from public.storage_cleanup_queue$$,
+  $$values ('avatars', 'a0000000-0000-0000-0000-000000000001/photo.jpg')$$,
+  'their stored files (and nobody else''s) are queued for deletion through the storage API');
+set local role authenticated;
+select throws_ok($$select * from public.storage_cleanup_queue$$, '42501', null, 'the queue is server only');
+reset role;
 
 select * from finish();
 rollback;

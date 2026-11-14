@@ -22,3 +22,15 @@
 | Migrations | Apply `supabase/migrations/` in order with `supabase db push` | Same schema as tested locally |
 | `avatars` bucket | Created by migration `onboarding` | Private, 2 MB, JPEG/PNG/WebP |
 | `pg_cron` job `create-event-partitions` | Created by migration `shared_tables`; check it ran on the 1st of each month | A failed run lets events pile into the default partition |
+| `pg_cron` jobs `purge-deleted-accounts` and `remove-stored-files` | Created by migrations `account_deletion_and_export` and `stored_file_removal` | Accounts deleted over 30 days ago are removed nightly, then their files |
+| Vault secrets `project_url` and `service_role_key` | Add both in the dashboard (Project Settings → Vault): the project's API URL and service role key | Without them `remove-stored-files` never runs and removed people's photos stay in storage (DPDP) |
+| Edge Function `remove-stored-files` | `supabase functions deploy remove-stored-files` | Deletes queued files through the storage API |
+| Database tests on the live project | `supabase test db --linked` after each `db push` | Access rules proven on the real database too |
+
+## Web (Vercel)
+
+| Setting | Production value | Why |
+|---|---|---|
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | The live project's values, as server environment variables | Public profile pages read through `public_profile()` |
+| `SUPABASE_SERVICE_ROLE_KEY` | The live project's service role key, server only (never a `NEXT_PUBLIC_` variable) | Signs public profile photos; visitors cannot read photo storage |
+| Domain | `procap.brickbytes.in` | Share links, QR codes and the app's `PUBLIC_WEB_URL` point here |

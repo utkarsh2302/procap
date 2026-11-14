@@ -2,7 +2,7 @@
 -- Ticks: delivered and read times move forward only, never past the newest message, and are pushed to the chat.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(22);
+select plan(23);
 
 insert into auth.users (id, phone, aud, role)
   select ('a0000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid, '9100000000' || n, 'authenticated', 'authenticated'
@@ -22,6 +22,11 @@ create temporary table grp on commit drop as select public.create_group('Jaipur 
   'a0000000-0000-0000-0000-000000000005']::uuid[]) as id;
 grant select on grp to authenticated;
 
+create temporary table empty_chat on commit drop as
+  select public.create_group('Empty', array['a0000000-0000-0000-0000-000000000002']::uuid[]) as id;
+select public.mark_chat_seen((select id from empty_chat), now() + interval '1 year', true);
+select is((select read_up_to from public.conversation_members where conversation_id = (select id from empty_chat)
+  and user_id = 'a0000000-0000-0000-0000-000000000001'), null, 'a chat with no messages cannot be marked read into the future');
 select is((select count(*) from public.conversation_members where conversation_id = (select id from grp)), 5::bigint,
   'a group of five: the creator and four connections');
 select is((select role from public.conversation_members where conversation_id = (select id from grp)

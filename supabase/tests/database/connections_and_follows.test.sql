@@ -2,7 +2,7 @@
 -- anyone already linked. Follows: only as yourself.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(28);
+select plan(29);
 
 insert into auth.users (id, phone, aud, role) values
   ('a0000000-0000-0000-0000-000000000001', '910000000001', 'authenticated', 'authenticated'),
@@ -73,6 +73,11 @@ select is(public.request_connection('a0000000-0000-0000-0000-000000000001'), 're
 select is((select count(*) from public.connections), 1::bigint, 'after asking again he sees one request, as usual');
 set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000001", "role": "authenticated"}';
 select is((select count(*) from public.connection_requests()), 0::bigint, '... so the declined request never comes back');
+
+-- Asha, who declined Vikram, changes her mind and asks him: they connect (he had asked first).
+set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000001", "role": "authenticated"}';
+select is(public.request_connection('d0000000-0000-0000-0000-000000000004'), 'connected',
+  'someone who declined a request can still connect later, by asking themselves');
 
 -- Someone outside the pair sees nothing of it.
 set local request.jwt.claims = '{"sub": "e0000000-0000-0000-0000-000000000005", "role": "authenticated"}';

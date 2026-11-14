@@ -2,7 +2,7 @@
 -- removed member cannot rejoin; sub-groups need the group first; counts stay right.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(21);
+select plan(25);
 
 insert into auth.users (id, phone, aud, role)
   select ('a0000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid, '9100000000' || n, 'authenticated', 'authenticated'
@@ -54,6 +54,14 @@ set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000003", 
 select throws_ok($$select public.join_community_group((select id from public.community_groups where name = 'Rentals'))$$,
   'P0001', 'not_a_member', 'joining a sub-group needs its group first');
 
+-- Person 2 joins the Rentals sub-group; being removed from the main group must end that too (checked below).
+set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000002", "role": "authenticated"}';
+select public.join_community_group((select id from public.community_groups where name = 'Rentals'));
+insert into public.group_threads (group_id, title) select id, 'Rent in Mansarovar?' from public.community_groups where name = 'Rentals';
+set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000001", "role": "authenticated"}';
+select throws_ok($$select public.create_community_group('Third level', null, (select id from public.community_groups where name = 'Rentals'))$$,
+  'P0001', 'sub_group_of_sub_group', 'sub-groups go one level deep only');
+
 -- Admin removes a thread and a member.
 set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000002", "role": "authenticated"}';
 select throws_ok($$select public.remove_group_thread((select id from public.group_threads limit 1))$$, 'P0001', 'not_admin',
@@ -70,6 +78,13 @@ set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000002", 
 select is((select count(*) from public.group_threads), 0::bigint, 'a removed member cannot read the group');
 select throws_ok($$select public.join_community_group((select id from grp))$$, 'P0001', 'removed_from_group',
   '... or join again');
+select is((select count(*) from public.group_threads where group_id = (select id from public.community_groups where name = 'Rentals')),
+  0::bigint, '... or read the sub-groups they had joined');
+select throws_ok(
+  $$insert into public.group_threads (group_id, title) select id, 'Still here' from public.community_groups where name = 'Rentals'$$,
+  '42501', null, '... or post in them');
+select is(private.community_role((select id from public.community_groups where name = 'Rentals')), 'removed',
+  'removal from a group counts as removal from its sub-groups');
 
 -- The admin leaves: someone else becomes admin.
 set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000004", "role": "authenticated"}';

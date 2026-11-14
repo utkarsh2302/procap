@@ -64,6 +64,12 @@ class ProfileScreen extends ConsumerWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/profile/verify'),
             ),
+            ListTile(
+              leading: const Icon(Icons.people_alt_outlined),
+              title: Text(l10n.myNetwork),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/profile/network'),
+            ),
             const Divider(height: Spacing.x8),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: Spacing.x4),

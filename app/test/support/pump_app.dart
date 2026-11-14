@@ -11,6 +11,7 @@ import 'package:procap/features/consent/consent_repository.dart';
 import 'package:procap/features/feed/comments_repository.dart';
 import 'package:procap/features/feed/feed_repository.dart';
 import 'package:procap/features/moderation/report_repository.dart';
+import 'package:procap/features/network/connections_repository.dart';
 import 'package:procap/features/profile/profile_repository.dart';
 import 'package:procap/features/verification/verification_repository.dart';
 import 'package:procap/main.dart';
@@ -20,6 +21,7 @@ import 'package:visibility_detector/visibility_detector.dart';
 import 'fake_auth_service.dart';
 import 'fake_chat_repository.dart';
 import 'fake_comments_repository.dart';
+import 'fake_connections_repository.dart';
 import 'fake_consent_repository.dart';
 import 'fake_device_repository.dart';
 import 'fake_event_logger.dart';
@@ -42,7 +44,7 @@ const finishedSetupSettings = <String, Object>{'language': 'en'};
 /// language chosen, signed in, core consent given, profile created.
 /// Pass [savedSettings], [auth], [devices], [consents] or [profiles] to start at an earlier step,
 /// [verifications] to preset a RERA verification request, [feeds] to preset the Home feed (empty by default),
-/// [comments] to preset comments, [events] to see logged events, [reports] to see reports, and [chats] to preset chats.
+/// [comments] to preset comments, [events] to see logged events, [reports] to see reports, [chats] to preset chats, and [connections] to preset connections.
 Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileRepository profiles})> pumpProCapApp(
   WidgetTester tester, {
   Map<String, Object> savedSettings = finishedSetupSettings,
@@ -56,6 +58,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
   EventLogger? events,
   FakeReportRepository? reports,
   FakeChatRepository? chats,
+  FakeConnectionsRepository? connections,
 }) async {
   // Report post visibility every frame instead of on a timer the test would have to wait for.
   VisibilityDetectorController.instance.updateInterval = Duration.zero;
@@ -78,6 +81,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
         eventLoggerProvider.overrideWithValue(events ?? recordingEventLogger([])),
         reportRepositoryProvider.overrideWithValue(reports ?? FakeReportRepository()),
         chatRepositoryProvider.overrideWithValue(chats ?? FakeChatRepository()),
+        connectionsRepositoryProvider.overrideWithValue(connections ?? FakeConnectionsRepository()),
       ],
       child: const ProCapApp(),
     ),

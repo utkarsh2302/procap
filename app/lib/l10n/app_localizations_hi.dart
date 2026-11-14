@@ -535,4 +535,53 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get chatPartnerGone => 'This account was deleted.';
+
+  @override
+  String get connectButton => 'Connect';
+
+  @override
+  String get requestedButton => 'Requested';
+
+  @override
+  String get acceptButton => 'Accept';
+
+  @override
+  String get connectedButton => 'Connected';
+
+  @override
+  String get declineButton => 'Delete';
+
+  @override
+  String get followButton => 'Follow';
+
+  @override
+  String get followingButton => 'Following';
+
+  @override
+  String get removeConnection => 'Remove connection';
+
+  @override
+  String get requestCancelled => 'Request cancelled';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get myNetwork => 'My network';
+
+  @override
+  String get connectionRequests => 'Requests';
+
+  @override
+  String get peopleYouMayKnow => 'People you may know';
+
+  @override
+  String get myConnections => 'My connections';
+
+  @override
+  String get noConnections =>
+      'No connections yet. Connect with people you may know.';
+
+  @override
+  String get noSuggestions => 'No suggestions right now.';
 }

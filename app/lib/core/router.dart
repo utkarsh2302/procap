@@ -10,6 +10,7 @@ import '../features/consent/privacy_choices_screen.dart';
 import '../features/chat/chat_screen.dart';
 import '../features/chat/chats_screen.dart';
 import '../features/feed/comments_screen.dart';
+import '../features/network/network_screen.dart';
 import '../features/feed/feed_screen.dart';
 import '../features/feed/new_post_screen.dart';
 import '../features/onboarding/device_in_use_screen.dart';
@@ -135,6 +136,8 @@ List<RouteBase> _subRoutesFor(AppTab tab) => switch (tab) {
           GoRoute(path: 'appearance', builder: (context, state) => const AppearanceScreen()),
           GoRoute(path: 'privacy', builder: (context, state) => const PrivacyChoicesScreen()),
           GoRoute(path: 'verify', builder: (context, state) => const VerificationScreen()),
+          GoRoute(path: 'network', builder: (context, state) => const NetworkScreen()),
+          GoRoute(path: 'people/:userId', builder: (context, state) => PersonScreen(userId: state.pathParameters['userId']!)),
         ],
       _ => [],
     };

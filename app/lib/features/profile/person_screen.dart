@@ -8,10 +8,12 @@ import '../../core/widgets/button_spinner.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_service.dart';
 import '../chat/chat_repository.dart';
+import '../network/connect_button.dart';
 import 'profile_providers.dart';
 import 'profile_view.dart';
 
-/// Someone else's profile: what they chose to show, nothing private, and no editing. Its main action is Message.
+/// Someone else's profile: what they chose to show, nothing private, and no editing. Connect and Message at the
+/// bottom, like Facebook's Add friend and Message.
 class PersonScreen extends ConsumerWidget {
   const PersonScreen({super.key, required this.userId});
 
@@ -24,11 +26,27 @@ class PersonScreen extends ConsumerWidget {
     final isMe = userId == ref.watch(authServiceProvider).currentUserId;
     return Scaffold(
       appBar: AppBar(),
-      bottomNavigationBar: profile.value != null && !isMe ? _MessageButton(userId: userId) : null,
+      bottomNavigationBar: profile.value != null && !isMe
+          ? SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(Spacing.x4, Spacing.x2, Spacing.x4, Spacing.x4),
+                child: Row(
+                  children: [
+                    Expanded(child: ConnectButton(personId: userId)),
+                    const SizedBox(width: Spacing.x2),
+                    Expanded(child: _MessageButton(userId: userId)),
+                  ],
+                ),
+              ),
+            )
+          : null,
       body: switch (profile) {
         AsyncData(value: final profile?) => ListView(
             padding: const EdgeInsets.all(Spacing.x6),
-            children: [ProfileView(profile: profile)],
+            children: [
+              ProfileView(profile: profile),
+              if (!isMe) ...[const SizedBox(height: Spacing.x4), Align(alignment: Alignment.centerLeft, child: FollowButton(personId: userId))],
+            ],
           ),
         AsyncData() => Center(child: Text(l10n.profileNotFound)),
         AsyncError(:final error) => Center(child: Text(friendlyErrorMessage(error, l10n))),
@@ -66,14 +84,9 @@ class _MessageButtonState extends ConsumerState<_MessageButton> {
   }
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(Spacing.x6, Spacing.x2, Spacing.x6, Spacing.x4),
-          child: FilledButton.icon(
-            onPressed: _opening ? null : _openChat,
-            icon: _opening ? const ButtonSpinner() : const Icon(Icons.chat_bubble_outline),
-            label: Text(AppLocalizations.of(context).messageButton),
-          ),
-        ),
+  Widget build(BuildContext context) => OutlinedButton.icon(
+        onPressed: _opening ? null : _openChat,
+        icon: _opening ? const ButtonSpinner() : const Icon(Icons.chat_bubble_outline),
+        label: Text(AppLocalizations.of(context).messageButton),
       );
 }

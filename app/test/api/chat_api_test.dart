@@ -24,14 +24,32 @@ void main() {
     expect((await raviChats.fetchPartner(conversationId, ravi.id))?.name, 'AshaChat');
 
     final connected = Completer<void>();
-    final received = Completer<ChatMessage>();
+    final live = <ChatMessage>[];
     final close = raviChats.openLiveChat(
       conversationId,
-      onMessage: received.complete,
+      onMessage: live.add,
       onConnected: () => connected.isCompleted ? null : connected.complete(),
     );
     addTearDown(close);
     await connected.future.timeout(const Duration(seconds: 20));
+
+    // Local Realtime stops its database connection when idle and misses messages while it starts again (the app
+    // fetches those on reconnect). Send warm-up messages until one comes through, then check delivery properly.
+    Future<ChatMessage?> waitForLive(String id, Duration limit) async {
+      final deadline = DateTime.now().add(limit);
+      while (DateTime.now().isBefore(deadline)) {
+        final match = live.where((message) => message.id == id).firstOrNull;
+        if (match != null) return match;
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+      return null;
+    }
+
+    for (var attempt = 0; attempt < 15; attempt++) {
+      final warmUp = ChatMessage(id: randomUuid(), conversationId: conversationId, senderId: asha.id, body: 'warm-up', createdAt: DateTime.now());
+      await ashaChats.send(warmUp);
+      if (await waitForLive(warmUp.id, const Duration(seconds: 2)) != null) break;
+    }
 
     final message = ChatMessage(
       id: randomUuid(),
@@ -43,9 +61,12 @@ void main() {
     await ashaChats.send(message);
     await ashaChats.send(message); // a retry after a dropped connection
 
-    final live = await received.future.timeout(const Duration(seconds: 20));
-    expect((live.id, live.body, live.senderId), (message.id, message.body, asha.id));
-    expect((await raviChats.fetchMessages(conversationId)).map((saved) => saved.id), [message.id]);
+    final delivered = await waitForLive(message.id, const Duration(seconds: 10));
+    expect((delivered?.body, delivered?.senderId), (message.body, asha.id));
+    await Future<void>.delayed(const Duration(seconds: 1));
+    expect(live.where((message) => message.body != 'warm-up'), hasLength(1), reason: 'the retry is not delivered again');
+    final saved = await raviChats.fetchMessages(conversationId);
+    expect(saved.where((saved) => saved.id == message.id), hasLength(1), reason: 'the retry is not saved again');
     expect((await raviChats.fetchChats()).single.lastMessagePreview, 'Is plot 42 still available?');
     expect((await ashaChats.fetchChats()).single.otherName, 'RaviChat');
   });

@@ -278,5 +278,21 @@
   "messageSending": "Sending",
   "messageSentLabel": "Sent",
   "messageNotSent": "Not sent. Tap to try again.",
-  "chatPartnerGone": "This account was deleted."
+  "chatPartnerGone": "This account was deleted.",
+  "connectButton": "Connect",
+  "requestedButton": "Requested",
+  "acceptButton": "Accept",
+  "connectedButton": "Connected",
+  "declineButton": "Delete",
+  "followButton": "Follow",
+  "followingButton": "Following",
+  "removeConnection": "Remove connection",
+  "requestCancelled": "Request cancelled",
+  "undo": "Undo",
+  "myNetwork": "My network",
+  "connectionRequests": "Requests",
+  "peopleYouMayKnow": "People you may know",
+  "myConnections": "My connections",
+  "noConnections": "No connections yet. Connect with people you may know.",
+  "noSuggestions": "No suggestions right now."
 }

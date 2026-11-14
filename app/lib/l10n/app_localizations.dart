@@ -967,6 +967,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This account was deleted.'**
   String get chatPartnerGone;
+
+  /// No description provided for @connectButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get connectButton;
+
+  /// No description provided for @requestedButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested'**
+  String get requestedButton;
+
+  /// No description provided for @acceptButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get acceptButton;
+
+  /// No description provided for @connectedButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get connectedButton;
+
+  /// No description provided for @declineButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get declineButton;
+
+  /// No description provided for @followButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow'**
+  String get followButton;
+
+  /// No description provided for @followingButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Following'**
+  String get followingButton;
+
+  /// No description provided for @removeConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove connection'**
+  String get removeConnection;
+
+  /// No description provided for @requestCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Request cancelled'**
+  String get requestCancelled;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @myNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'My network'**
+  String get myNetwork;
+
+  /// No description provided for @connectionRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get connectionRequests;
+
+  /// No description provided for @peopleYouMayKnow.
+  ///
+  /// In en, this message translates to:
+  /// **'People you may know'**
+  String get peopleYouMayKnow;
+
+  /// No description provided for @myConnections.
+  ///
+  /// In en, this message translates to:
+  /// **'My connections'**
+  String get myConnections;
+
+  /// No description provided for @noConnections.
+  ///
+  /// In en, this message translates to:
+  /// **'No connections yet. Connect with people you may know.'**
+  String get noConnections;
+
+  /// No description provided for @noSuggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'No suggestions right now.'**
+  String get noSuggestions;
 }
 
 class _AppLocalizationsDelegate

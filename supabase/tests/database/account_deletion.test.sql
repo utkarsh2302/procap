@@ -2,7 +2,7 @@
 -- are gone, while groups they created live on with a new admin. Data export holds the person's own rows only.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(12);
+select plan(17);
 
 insert into auth.users (id, phone, aud, role) values
   ('a0000000-0000-0000-0000-000000000001', '910000000001', 'authenticated', 'authenticated'),
@@ -20,6 +20,7 @@ create temporary table grp on commit drop as
   select public.create_group('Asha''s team', array['b0000000-0000-0000-0000-000000000002']::uuid[]) as id;
 grant select on grp to authenticated;
 insert into public.messages (conversation_id, body) select id, 'Welcome' from grp;
+select public.create_community_group('Asha only', 'My phone is 98xxxxxxxx');
 
 select results_eq(
   $$select jsonb_array_length(d -> 'posts'), d -> 'profile' ->> 'full_name', jsonb_array_length(d -> 'messages_sent'),
@@ -29,8 +30,17 @@ select results_eq(
 );
 select ok((select (public.export_my_data() -> 'profile') ? 'share_code'), '... with their own profile fields');
 
+reset role;
+insert into auth.sessions (id, user_id) values ('f0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001');
+set local role authenticated;
 select public.delete_my_account();
 select isnt(public.my_account_deleted_at(), null, 'the person knows their account is deleted (to offer Restore)');
+select throws_ok($$insert into public.messages (conversation_id, body) select id, 'Still here' from grp$$, '42501', null,
+  'a deleted account cannot send chat messages (from another phone or the API)');
+reset role;
+select is((select count(*) from auth.sessions where user_id = 'a0000000-0000-0000-0000-000000000001'), 0::bigint,
+  'deleting signs the account out on every phone');
+set local role authenticated;
 set local request.jwt.claims = '{"sub": "b0000000-0000-0000-0000-000000000002", "role": "authenticated"}';
 select is((select count(*) from public.posts), 0::bigint, 'a deleted account''s posts disappear at once');
 select is((select count(*) from public.profiles where full_name = 'Asha'), 0::bigint, '... and so does the profile');
@@ -50,6 +60,15 @@ select is((select count(*) from public.posts where author_id = 'a0000000-0000-00
   'their rows are gone');
 select is((select role from public.conversation_members where conversation_id = (select id from grp)), 'admin',
   'a group they created lives on, with its remaining member as admin');
+select is((select last_message_preview from public.conversations where id = (select id from grp)), '',
+  'their last message does not stay behind in the chat list');
+select is((select count(*) from public.community_groups where name = 'Asha only'), 0::bigint,
+  'a group left with no members is removed with its text');
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "b0000000-0000-0000-0000-000000000002", "role": "authenticated"}';
+select is((select count(*) from public.notifications where actor_id = 'a0000000-0000-0000-0000-000000000001'), 0::bigint,
+  'and nobody is notified about them any more');
+reset role;
 select is((select count(*) from cron.job where jobname = 'purge-deleted-accounts'), 1::bigint, 'the removal runs every day');
 
 select * from finish();

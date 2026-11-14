@@ -1,7 +1,7 @@
 -- Access rules for the shared tables, checked as real signed-in people (Asha and Bilal) and as an anonymous visitor.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(33);
+select plan(34);
 
 insert into auth.users (id, phone, aud, role) values
   ('a0000000-0000-0000-0000-000000000001', '910000000001', 'authenticated', 'authenticated'),
@@ -183,6 +183,11 @@ select is(
   0::bigint,
   'a deleted account disappears from everyone''s view at once'
 );
+
+select is(
+  (select count(*) from information_schema.role_table_grants
+   where table_schema = 'public' and privilege_type = 'TRUNCATE' and grantee in ('anon', 'authenticated')),
+  0::bigint, 'nobody outside the server can empty a table (no TRUNCATE right)');
 
 select * from finish();
 rollback;

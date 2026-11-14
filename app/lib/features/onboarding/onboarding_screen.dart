@@ -10,6 +10,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/button_spinner.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_service.dart';
+import '../invites/invite_repository.dart';
 import '../profile/city.dart';
 import '../profile/city_field.dart';
 import '../profile/profile_photo.dart';
@@ -77,6 +78,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           confirmedAdult: _confirmedAdult,
         ),
       );
+      // Who invited them, from the install link. Best effort: an invite that cannot be read never stops sign-up.
+      ref.read(inviteRepositoryProvider).recordFromInstall().catchError((Object _) {});
       await ref.read(setupStatusProvider.notifier).markComplete();
     } on UnsupportedPhotoException {
       if (mounted) setState(() => _error = l10n.photoNotSupported);

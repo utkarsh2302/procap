@@ -10,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../support/fake_auth_service.dart';
 import '../../support/fake_image_picker.dart';
+import '../../support/fake_invite_repository.dart';
 import '../../support/fake_profile_repository.dart';
 import '../../support/pump_app.dart';
 
@@ -90,6 +91,17 @@ void main() {
       expect(created.preferredLanguage, 'en');
       expect(created.confirmedAdult, isTrue);
       expect(onTabBar('Home'), findsOneWidget);
+    });
+
+    testWidgets('finishing setup records who invited the person (from the install link)', (tester) async {
+      final invites = FakeInviteRepository();
+      await pumpProCapApp(tester, profiles: FakeProfileRepository(), invites: invites);
+
+      await fillIn(tester);
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+
+      expect(invites.recordCalls, 1);
     });
 
     testWidgets('a chosen photo is resized, uploaded and saved with the profile', (tester) async {

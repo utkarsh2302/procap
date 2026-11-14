@@ -12,6 +12,7 @@ import 'package:procap/features/consent/consent_repository.dart';
 import 'package:procap/features/feed/comments_repository.dart';
 import 'package:procap/features/feed/feed_repository.dart';
 import 'package:procap/features/groups/groups_repository.dart';
+import 'package:procap/features/invites/invite_repository.dart';
 import 'package:procap/features/moderation/report_repository.dart';
 import 'package:procap/features/network/connections_repository.dart';
 import 'package:procap/features/notifications/notifications_repository.dart';
@@ -32,6 +33,7 @@ import 'fake_device_repository.dart';
 import 'fake_event_logger.dart';
 import 'fake_feed_repository.dart';
 import 'fake_groups_repository.dart';
+import 'fake_invite_repository.dart';
 import 'fake_notifications_repository.dart';
 import 'fake_profile_repository.dart';
 import 'fake_report_repository.dart';
@@ -52,7 +54,7 @@ const finishedSetupSettings = <String, Object>{'language': 'en'};
 /// language chosen, signed in, core consent given, profile created.
 /// Pass [savedSettings], [auth], [devices], [consents] or [profiles] to start at an earlier step,
 /// [verifications] to preset a RERA verification request, [feeds] to preset the Home feed (empty by default),
-/// [comments] to preset comments, [events] to see logged events, [reports] to see reports, [chats] to preset chats, [connections] to preset connections, [notifications] to preset notifications, [voiceRecorder] to play recording voice notes, [groups] to preset groups, and [cardSharer] to see shared cards.
+/// [comments] to preset comments, [events] to see logged events, [reports] to see reports, [chats] to preset chats, [connections] to preset connections, [notifications] to preset notifications, [voiceRecorder] to play recording voice notes, [groups] to preset groups, [cardSharer] to see shared cards, and [invites] to see invites recorded.
 Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileRepository profiles})> pumpProCapApp(
   WidgetTester tester, {
   Map<String, Object> savedSettings = finishedSetupSettings,
@@ -71,6 +73,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
   FakeVoiceRecorder? voiceRecorder,
   FakeGroupsRepository? groups,
   FakeCardSharer? cardSharer,
+  FakeInviteRepository? invites,
 }) async {
   // Report post visibility every frame instead of on a timer the test would have to wait for.
   VisibilityDetectorController.instance.updateInterval = Duration.zero;
@@ -98,6 +101,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
         voiceRecorderProvider.overrideWithValue(voiceRecorder ?? FakeVoiceRecorder()),
         groupsRepositoryProvider.overrideWithValue(groups ?? FakeGroupsRepository()),
         cardSharerProvider.overrideWithValue(cardSharer ?? FakeCardSharer()),
+        inviteRepositoryProvider.overrideWithValue(invites ?? FakeInviteRepository()),
       ],
       child: const ProCapApp(),
     ),

@@ -96,7 +96,10 @@ class FeedList extends ConsumerWidget {
       itemBuilder: (context, index) {
         if (index < header.length) return header[index];
         final postIndex = index - header.length;
-        if (postIndex < posts.length) return PostCard(post: posts[postIndex], feedTag: tag);
+        if (postIndex < posts.length) {
+          final post = posts[postIndex];
+          return PostViewTracker(post: post, feedTag: tag, child: PostCard(post: post, feedTag: tag));
+        }
         if (posts.isEmpty) {
           return Padding(
             padding: const EdgeInsets.all(Spacing.x6),

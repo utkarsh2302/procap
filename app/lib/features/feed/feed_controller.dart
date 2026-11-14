@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/event_logger.dart';
 import '../auth/auth_service.dart';
 import 'feed_repository.dart';
 import 'post.dart';
@@ -71,6 +72,7 @@ class FeedController extends AsyncNotifier<FeedState> {
     try {
       final repository = ref.read(feedRepositoryProvider);
       await (liked ? repository.like(postId) : repository.unlike(postId));
+      if (liked && ref.mounted) ref.read(eventLoggerProvider).log('like', subjectType: 'post', subjectId: postId);
     } catch (_) {
       if (generation == _generation) _updatePost(postId, (post) => post.withLike(!liked));
       rethrow;

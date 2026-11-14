@@ -29,6 +29,7 @@ Both clients talk to Supabase directly. Access is controlled by row-level securi
 | `lib/core/home_shell.dart` | The frame around every tab: screen plus bottom navigation bar |
 | `lib/core/theme/` | Colours, spacing, radii and text styles (ported from Astryx neutral), and the light/dark setting |
 | `lib/core/preferences.dart` | Device-local settings |
+| `lib/core/event_logger.dart` | Sends view, like, share and skip events to `events` in batches, only while the person allows a personalised feed. Feed posts log views and skips through `PostViewTracker` |
 | `lib/l10n/` | Translation files (`app_en.arb`, `app_hi.arb`) and the code Flutter generates from them |
 | `lib/features/<feature>/` | One folder per feature, holding its screens, state and data access. So far: `auth` (phone and OTP sign-in), `consent` (first-run screen and Privacy choices), `onboarding` (language, setup steps, profile form), `profile` (Profile tab, edit, someone else's profile at `/home/people/:id`, Appearance), `verification` (RERA verification request), `feed` (Home feed and hashtag pages, writing a post with photos, likes, comments and replies, trending tags). Shared photo picking is in `lib/core/photo_picker.dart` |
 | `test/` | Unit and widget tests |

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:procap/core/event_logger.dart';
 import 'package:procap/core/preferences.dart';
 import 'package:procap/features/auth/auth_service.dart';
 import 'package:procap/features/auth/device_repository.dart';
@@ -12,11 +13,13 @@ import 'package:procap/features/profile/profile_repository.dart';
 import 'package:procap/features/verification/verification_repository.dart';
 import 'package:procap/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:visibility_detector/visibility_detector.dart';
 
 import 'fake_auth_service.dart';
 import 'fake_comments_repository.dart';
 import 'fake_consent_repository.dart';
 import 'fake_device_repository.dart';
+import 'fake_event_logger.dart';
 import 'fake_feed_repository.dart';
 import 'fake_profile_repository.dart';
 import 'fake_verification_repository.dart';
@@ -35,7 +38,7 @@ const finishedSetupSettings = <String, Object>{'language': 'en'};
 /// language chosen, signed in, core consent given, profile created.
 /// Pass [savedSettings], [auth], [devices], [consents] or [profiles] to start at an earlier step,
 /// [verifications] to preset a RERA verification request, [feeds] to preset the Home feed (empty by default),
-/// and [comments] to preset comments.
+/// [comments] to preset comments, and [events] to see logged events.
 Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileRepository profiles})> pumpProCapApp(
   WidgetTester tester, {
   Map<String, Object> savedSettings = finishedSetupSettings,
@@ -46,7 +49,10 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
   FakeVerificationRepository? verifications,
   FakeFeedRepository? feeds,
   FakeCommentsRepository? comments,
+  EventLogger? events,
 }) async {
+  // Report post visibility every frame instead of on a timer the test would have to wait for.
+  VisibilityDetectorController.instance.updateInterval = Duration.zero;
   SharedPreferences.setMockInitialValues(savedSettings);
   final preferences = await SharedPreferences.getInstance();
   final authService = auth ?? FakeAuthService(isSignedIn: true);
@@ -63,6 +69,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
         verificationRepositoryProvider.overrideWithValue(verifications ?? FakeVerificationRepository()),
         feedRepositoryProvider.overrideWithValue(feeds ?? FakeFeedRepository()),
         commentsRepositoryProvider.overrideWithValue(comments ?? FakeCommentsRepository()),
+        eventLoggerProvider.overrideWithValue(events ?? recordingEventLogger([])),
       ],
       child: const ProCapApp(),
     ),

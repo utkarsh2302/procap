@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:visibility_detector/visibility_detector.dart';
 
+import '../../core/event_logger.dart';
 import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/skeleton.dart';
@@ -74,6 +76,59 @@ class PostCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// How long a post must stay on screen to count as viewed rather than skipped.
+const viewDwell = Duration(seconds: 1);
+
+/// Logs a "view" when at least half of the post stayed on screen for [viewDwell] or longer, and a "skip" when it
+/// was scrolled past sooner. Feed ranking (Task 3.4) learns from both.
+class PostViewTracker extends ConsumerStatefulWidget {
+  const PostViewTracker({super.key, required this.post, required this.feedTag, required this.child});
+
+  final Post post;
+  final String? feedTag;
+  final Widget child;
+
+  @override
+  ConsumerState<PostViewTracker> createState() => _PostViewTrackerState();
+}
+
+class _PostViewTrackerState extends ConsumerState<PostViewTracker> {
+  // Read up front: visibility is also reported after the card leaves the screen, when ref can no longer be used.
+  late final EventLogger _events;
+  final Stopwatch _onScreen = Stopwatch();
+
+  @override
+  void initState() {
+    super.initState();
+    _events = ref.read(eventLoggerProvider);
+  }
+
+  void _visibilityChanged(VisibilityInfo info) {
+    final visible = info.visibleFraction >= 0.5;
+    if (visible && !_onScreen.isRunning) {
+      _onScreen
+        ..reset()
+        ..start();
+      return;
+    }
+    if (visible || !_onScreen.isRunning) return;
+    _onScreen.stop();
+    _events.log(
+      _onScreen.elapsed >= viewDwell ? 'view' : 'skip',
+      subjectType: 'post',
+      subjectId: widget.post.id,
+      properties: {'dwell_ms': _onScreen.elapsedMilliseconds},
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => VisibilityDetector(
+        key: ValueKey('post-view-${widget.feedTag}-${widget.post.id}'),
+        onVisibilityChanged: _visibilityChanged,
+        child: widget.child,
+      );
 }
 
 /// The post's text, with its hashtags tappable, like Facebook and Instagram.

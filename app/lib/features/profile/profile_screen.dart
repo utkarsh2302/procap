@@ -1,7 +1,11 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/file_sharer.dart';
 import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
@@ -11,6 +15,7 @@ import '../sharing/share_card_screen.dart';
 import '../verification/verification_repository.dart';
 import '../verification/verification_screen.dart';
 import 'profile_providers.dart';
+import 'profile_repository.dart';
 import 'profile_view.dart';
 
 /// The Profile tab: your profile as others see it, a way to edit it, and settings.
@@ -114,13 +119,40 @@ class ProfileScreen extends ConsumerWidget {
               onTap: () => context.push('/profile/privacy'),
             ),
             ListTile(
+              leading: const Icon(Icons.download_outlined),
+              title: Text(l10n.downloadMyData),
+              onTap: () => _downloadMyData(context, ref),
+            ),
+            ListTile(
               leading: const Icon(Icons.logout),
               title: Text(l10n.signOut),
               onTap: () => ref.read(authServiceProvider).signOut(),
+            ),
+            ListTile(
+              leading: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
+              title: Text(l10n.deleteAccount, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              onTap: () => context.push('/profile/delete-account'),
             ),
           ],
         ),
       ),
     );
+  }
+}
+
+/// Gets everything the person has given ProCap as a JSON file and opens the share sheet to save or send it.
+Future<void> _downloadMyData(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    final json = await ref.read(profileRepositoryProvider).exportMyData();
+    await ref.read(fileSharerProvider).share(
+          bytes: Uint8List.fromList(utf8.encode(json)),
+          fileName: 'procap-my-data.json',
+          mimeType: 'application/json',
+          text: l10n.dataExportMessage,
+        );
+  } catch (error) {
+    messenger.showSnackBar(SnackBar(content: Text(friendlyErrorMessage(error, l10n))));
   }
 }

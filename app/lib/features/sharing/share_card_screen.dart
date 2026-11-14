@@ -1,14 +1,11 @@
-import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../core/event_logger.dart';
+import '../../core/file_sharer.dart';
 import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/button_spinner.dart';
@@ -19,18 +16,6 @@ import 'share_card.dart';
 /// sheet). The way every feature shares a card.
 Future<void> showShareCard(BuildContext context, ShareCard card) =>
     Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(builder: (context) => ShareCardScreen(card: card)));
-
-final cardSharerProvider = Provider<CardSharer>((ref) => CardSharer());
-
-/// Hands a card image and its link to the phone's share sheet.
-class CardSharer {
-  Future<void> share(Uint8List png, String text) async {
-    final folder = await getTemporaryDirectory();
-    final file = File('${folder.path}/procap-card-${DateTime.now().millisecondsSinceEpoch}.png');
-    await file.writeAsBytes(png);
-    await SharePlus.instance.share(ShareParams(files: [XFile(file.path, mimeType: 'image/png')], text: text));
-  }
-}
 
 class ShareCardScreen extends ConsumerStatefulWidget {
   const ShareCardScreen({super.key, required this.card});
@@ -57,7 +42,12 @@ class _ShareCardScreenState extends ConsumerState<ShareCardScreen> {
       image.dispose();
       final card = widget.card;
       ref.read(eventLoggerProvider).log('share', subjectType: card.kind.name, subjectId: card.subjectId ?? card.shareCode);
-      await ref.read(cardSharerProvider).share(png, '${l10n.shareCardMessage} ${card.url}');
+      await ref.read(fileSharerProvider).share(
+        bytes: png,
+        fileName: 'procap-card-${DateTime.now().millisecondsSinceEpoch}.png',
+        mimeType: 'image/png',
+        text: '${l10n.shareCardMessage} ${card.url}',
+      );
     } catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(friendlyErrorMessage(error, l10n))));
     } finally {

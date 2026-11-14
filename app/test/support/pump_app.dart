@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:procap/core/event_logger.dart';
+import 'package:procap/core/file_sharer.dart';
 import 'package:procap/core/preferences.dart';
 import 'package:procap/features/auth/auth_service.dart';
 import 'package:procap/features/auth/device_repository.dart';
@@ -17,14 +18,13 @@ import 'package:procap/features/moderation/report_repository.dart';
 import 'package:procap/features/network/connections_repository.dart';
 import 'package:procap/features/notifications/notifications_repository.dart';
 import 'package:procap/features/profile/profile_repository.dart';
-import 'package:procap/features/sharing/share_card_screen.dart';
 import 'package:procap/features/verification/verification_repository.dart';
 import 'package:procap/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 import 'fake_auth_service.dart';
-import 'fake_card_sharer.dart';
+import 'fake_file_sharer.dart';
 import 'fake_chat_repository.dart';
 import 'fake_comments_repository.dart';
 import 'fake_connections_repository.dart';
@@ -54,7 +54,7 @@ const finishedSetupSettings = <String, Object>{'language': 'en'};
 /// language chosen, signed in, core consent given, profile created.
 /// Pass [savedSettings], [auth], [devices], [consents] or [profiles] to start at an earlier step,
 /// [verifications] to preset a RERA verification request, [feeds] to preset the Home feed (empty by default),
-/// [comments] to preset comments, [events] to see logged events, [reports] to see reports, [chats] to preset chats, [connections] to preset connections, [notifications] to preset notifications, [voiceRecorder] to play recording voice notes, [groups] to preset groups, [cardSharer] to see shared cards, and [invites] to see invites recorded.
+/// [comments] to preset comments, [events] to see logged events, [reports] to see reports, [chats] to preset chats, [connections] to preset connections, [notifications] to preset notifications, [voiceRecorder] to play recording voice notes, [groups] to preset groups, [fileSharer] to see shared files, and [invites] to see invites recorded.
 Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileRepository profiles})> pumpProCapApp(
   WidgetTester tester, {
   Map<String, Object> savedSettings = finishedSetupSettings,
@@ -72,7 +72,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
   FakeNotificationsRepository? notifications,
   FakeVoiceRecorder? voiceRecorder,
   FakeGroupsRepository? groups,
-  FakeCardSharer? cardSharer,
+  FakeFileSharer? fileSharer,
   FakeInviteRepository? invites,
 }) async {
   // Report post visibility every frame instead of on a timer the test would have to wait for.
@@ -100,7 +100,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
         notificationsRepositoryProvider.overrideWithValue(notifications ?? FakeNotificationsRepository()),
         voiceRecorderProvider.overrideWithValue(voiceRecorder ?? FakeVoiceRecorder()),
         groupsRepositoryProvider.overrideWithValue(groups ?? FakeGroupsRepository()),
-        cardSharerProvider.overrideWithValue(cardSharer ?? FakeCardSharer()),
+        fileSharerProvider.overrideWithValue(fileSharer ?? FakeFileSharer()),
         inviteRepositoryProvider.overrideWithValue(invites ?? FakeInviteRepository()),
       ],
       child: const ProCapApp(),

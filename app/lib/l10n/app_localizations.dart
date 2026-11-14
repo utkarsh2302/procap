@@ -1465,6 +1465,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Anyone with your link sees your name, photo, city, company, skills and verified tick. Never your phone number.'**
   String get showOnWebDetail;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile, posts, comments, messages and connections disappear from ProCap at once.'**
+  String get deleteAccountWhat;
+
+  /// No description provided for @deleteAccountUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed your mind? Sign in again within 30 days and restore everything. After 30 days it is gone for good.'**
+  String get deleteAccountUndo;
+
+  /// No description provided for @accountDeletedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You deleted your account'**
+  String get accountDeletedTitle;
+
+  /// No description provided for @accountDeletedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'It will be removed for good on {day}. Restore it to carry on where you left off.'**
+  String accountDeletedDetail(String day);
+
+  /// No description provided for @restoreAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore my account'**
+  String get restoreAccount;
+
+  /// No description provided for @downloadMyData.
+  ///
+  /// In en, this message translates to:
+  /// **'Download my data'**
+  String get downloadMyData;
+
+  /// No description provided for @dataExportMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'My ProCap data'**
+  String get dataExportMessage;
 }
 
 class _AppLocalizationsDelegate

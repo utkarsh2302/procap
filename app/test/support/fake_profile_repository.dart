@@ -61,6 +61,24 @@ class FakeProfileRepository implements ProfileRepository {
   @override
   Future<void> updateProfile(Profile profile) async => profiles[profile.id] = profile;
 
+  /// Set when the person deleted their account (or to play an account deleted on another phone).
+  DateTime? deletedAt;
+
+  @override
+  Future<void> deleteMyAccount() async => deletedAt = DateTime.now();
+
+  @override
+  Future<DateTime?> myAccountDeletedAt() async => deletedAt;
+
+  @override
+  Future<void> restoreMyAccount() async {
+    deletedAt = null;
+    profiles[FakeAuthService.userId] ??= defaultProfile;
+  }
+
+  @override
+  Future<String> exportMyData() async => '{"profile":{"full_name":"Asha Sharma"}}';
+
   @override
   Future<String> uploadPhoto(String userId, Uint8List bytes) async {
     uploadedPhoto = bytes;

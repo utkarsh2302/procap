@@ -12,7 +12,8 @@ import '../profile/profile_repository.dart';
 /// Which first-run step a signed-in person is on. Consent comes before the profile:
 /// no profile data is stored until the person agrees to the core notice (DPDP).
 /// [deviceInUse]: the phone already belongs to another account (one phone, one account).
-enum SetupStatus { signedOut, deviceInUse, needsConsent, needsProfile, complete }
+/// [accountDeleted]: the person deleted their account less than 30 days ago and can restore it.
+enum SetupStatus { signedOut, deviceInUse, needsConsent, accountDeleted, needsProfile, complete }
 
 final setupStatusProvider = AsyncNotifierProvider<SetupStatusController, SetupStatus>(SetupStatusController.new);
 
@@ -38,7 +39,10 @@ class SetupStatusController extends AsyncNotifier<SetupStatus> {
     }
     final choices = await ref.read(consentRepositoryProvider).currentChoices();
     if (choices[ConsentKind.core] != true) return SetupStatus.needsConsent;
-    if (!await ref.read(profileRepositoryProvider).hasProfile(userId)) return SetupStatus.needsProfile;
+    final profiles = ref.read(profileRepositoryProvider);
+    if (!await profiles.hasProfile(userId)) {
+      return await profiles.myAccountDeletedAt() != null ? SetupStatus.accountDeleted : SetupStatus.needsProfile;
+    }
     await _remember(userId);
     return SetupStatus.complete;
   }
@@ -53,6 +57,12 @@ class SetupStatusController extends AsyncNotifier<SetupStatus> {
     await _remember(userId);
     state = const AsyncData(SetupStatus.complete);
   }
+
+  /// Called once the person deleted their account: the next sign-in checks again (and offers Restore).
+  Future<void> forgetCompletion() => ref.read(sharedPreferencesProvider).remove(_completeForUserKey);
+
+  /// Called once the person restored their account.
+  void markRestored() => ref.invalidateSelf();
 
   Future<void> _remember(String userId) => ref.read(sharedPreferencesProvider).setString(_completeForUserKey, userId);
 }

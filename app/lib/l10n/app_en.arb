@@ -424,5 +424,20 @@
   "shareCardFooter": "Scan to see my profile. Get your own on ProCap.",
   "shareCardMessage": "See my ProCap profile:",
   "showOnWebTitle": "Show my profile on the web",
-  "showOnWebDetail": "Anyone with your link sees your name, photo, city, company, skills and verified tick. Never your phone number."
+  "showOnWebDetail": "Anyone with your link sees your name, photo, city, company, skills and verified tick. Never your phone number.",
+  "deleteAccount": "Delete my account",
+  "deleteAccountWhat": "Your profile, posts, comments, messages and connections disappear from ProCap at once.",
+  "deleteAccountUndo": "Changed your mind? Sign in again within 30 days and restore everything. After 30 days it is gone for good.",
+  "accountDeletedTitle": "You deleted your account",
+  "accountDeletedDetail": "It will be removed for good on {day}. Restore it to carry on where you left off.",
+  "@accountDeletedDetail": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreAccount": "Restore my account",
+  "downloadMyData": "Download my data",
+  "dataExportMessage": "My ProCap data"
 }

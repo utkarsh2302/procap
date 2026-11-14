@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -56,6 +57,20 @@ class ProfileRepository {
         'education': profile.education,
         'experience_years': profile.experienceYears,
       }).eq('id', profile.id);
+
+  /// Deletes the signed-in person's account: hidden everywhere at once, restorable for 30 days, then removed for good.
+  Future<void> deleteMyAccount() => _client.rpc<void>('delete_my_account');
+
+  /// When the signed-in person's account was deleted (still restorable), or null.
+  Future<DateTime?> myAccountDeletedAt() async {
+    final deletedAt = await _client.rpc<String?>('my_account_deleted_at');
+    return deletedAt == null ? null : DateTime.parse(deletedAt);
+  }
+
+  Future<void> restoreMyAccount() => _client.rpc<void>('restore_my_account');
+
+  /// Everything the person has given ProCap, as JSON text (Download my data).
+  Future<String> exportMyData() async => jsonEncode(await _client.rpc<Map<String, dynamic>>('export_my_data'));
 
   /// A short-lived link to a profile photo (the bucket is private). Valid for [photoLinkLifetime].
   Future<String> photoUrl(String photoPath) =>

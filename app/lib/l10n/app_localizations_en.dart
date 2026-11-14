@@ -828,4 +828,32 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get showOnWebDetail =>
       'Anyone with your link sees your name, photo, city, company, skills and verified tick. Never your phone number.';
+
+  @override
+  String get deleteAccount => 'Delete my account';
+
+  @override
+  String get deleteAccountWhat =>
+      'Your profile, posts, comments, messages and connections disappear from ProCap at once.';
+
+  @override
+  String get deleteAccountUndo =>
+      'Changed your mind? Sign in again within 30 days and restore everything. After 30 days it is gone for good.';
+
+  @override
+  String get accountDeletedTitle => 'You deleted your account';
+
+  @override
+  String accountDeletedDetail(String day) {
+    return 'It will be removed for good on $day. Restore it to carry on where you left off.';
+  }
+
+  @override
+  String get restoreAccount => 'Restore my account';
+
+  @override
+  String get downloadMyData => 'Download my data';
+
+  @override
+  String get dataExportMessage => 'My ProCap data';
 }

@@ -4,16 +4,16 @@ import 'package:procap/features/sharing/share_card.dart';
 import 'package:procap/l10n/app_localizations.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
-import '../../support/fake_card_sharer.dart';
+import '../../support/fake_file_sharer.dart';
 import '../../support/fake_event_logger.dart';
 import '../../support/pump_app.dart';
 
 void main() {
   testWidgets('Share my profile shares a Story-sized card whose link and QR carry the person\'s invite code', (tester) async {
     usePhoneScreen(tester);
-    final sharer = FakeCardSharer();
+    final sharer = FakeFileSharer();
     final events = <Map<String, Object?>>[];
-    await pumpProCapApp(tester, cardSharer: sharer, events: recordingEventLogger(events));
+    await pumpProCapApp(tester, fileSharer: sharer, events: recordingEventLogger(events));
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
 
@@ -30,7 +30,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(sharer.shared.single.text, 'See my ProCap profile: https://procap.brickbytes.in/u/ab3cd4ef');
-    final image = await tester.runAsync(() => decodeImageFromList(sharer.shared.single.png));
+    final image = await tester.runAsync(() => decodeImageFromList(sharer.shared.single.bytes));
     expect((image!.width, image.height), (1080, 1920));
     expect(events.single, containsPair('name', 'share'));
   });

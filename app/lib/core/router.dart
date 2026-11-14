@@ -7,6 +7,7 @@ import '../features/auth/code_screen.dart';
 import '../features/auth/phone_screen.dart';
 import '../features/consent/consent_screen.dart';
 import '../features/consent/privacy_choices_screen.dart';
+import '../features/account/account_screens.dart';
 import '../features/chat/chat_screen.dart';
 import '../features/chat/chats_screen.dart';
 import '../features/chat/group_info_screen.dart';
@@ -48,8 +49,9 @@ abstract final class SetupPath {
   static const deviceInUse = '/device-in-use';
   static const consent = '/consent';
   static const onboarding = '/onboarding';
+  static const restoreAccount = '/restore-account';
 
-  static const all = [language, login, starting, deviceInUse, consent, onboarding];
+  static const all = [language, login, starting, deviceInUse, consent, onboarding, restoreAccount];
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -81,6 +83,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: SetupPath.deviceInUse, builder: (context, state) => const DeviceInUseScreen()),
       GoRoute(path: SetupPath.consent, builder: (context, state) => const ConsentScreen()),
       GoRoute(path: SetupPath.onboarding, builder: (context, state) => const OnboardingScreen()),
+      GoRoute(path: SetupPath.restoreAccount, builder: (context, state) => const RestoreAccountScreen()),
       // A chat covers the tabs, like WhatsApp, and Back returns to wherever it was opened from.
       // Someone's profile opened from a chat (which covers the tabs) also covers the tabs: pushing a tab's route from
       // outside the tab shell would clash with the shell's own pages.
@@ -128,6 +131,7 @@ String? _redirect(Ref ref, String location) {
   if (setupStatus.isLoading || setupStatus.hasError) return stayOn(SetupPath.starting);
   if (setupStatus.value == SetupStatus.deviceInUse) return stayOn(SetupPath.deviceInUse);
   if (setupStatus.value == SetupStatus.needsConsent) return stayOn(SetupPath.consent);
+  if (setupStatus.value == SetupStatus.accountDeleted) return stayOn(SetupPath.restoreAccount);
   if (setupStatus.value == SetupStatus.needsProfile) return stayOn(SetupPath.onboarding);
 
   // Setup finished: setup screens are no longer reachable.
@@ -154,6 +158,7 @@ List<RouteBase> _subRoutesFor(AppTab tab) => switch (tab) {
           GoRoute(path: 'privacy', builder: (context, state) => const PrivacyChoicesScreen()),
           GoRoute(path: 'verify', builder: (context, state) => const VerificationScreen()),
           GoRoute(path: 'network', builder: (context, state) => const NetworkScreen()),
+          GoRoute(path: 'delete-account', builder: (context, state) => const DeleteAccountScreen()),
           GoRoute(path: 'notifications', builder: (context, state) => const NotificationSettingsScreen()),
           GoRoute(
             path: 'groups',

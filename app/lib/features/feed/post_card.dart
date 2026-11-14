@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,9 +16,12 @@ import 'post_photos.dart';
 /// One post in the feed: author photo and name (tap to open their profile), when it was posted, the text and photos,
 /// then the like and comment counts and the Like and Comment buttons.
 class PostCard extends StatelessWidget {
-  const PostCard({super.key, required this.post});
+  const PostCard({super.key, required this.post, required this.feedTag});
 
   final Post post;
+
+  /// Which list the post is in (see [feedProvider]), so a like updates that list.
+  final String? feedTag;
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +61,7 @@ class PostCard extends StatelessWidget {
             const SizedBox(height: Spacing.x2),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: Spacing.x4),
-              child: Text(body, style: theme.textTheme.bodyLarge),
+              child: _PostText(body: body, tags: post.tags),
             ),
           ],
           // Edge to edge, like Facebook.
@@ -65,18 +69,110 @@ class PostCard extends StatelessWidget {
             const SizedBox(height: Spacing.x2),
             PostPhotoGrid(photos: post.photos),
           ],
-          _PostActions(post: post),
+          _PostActions(post: post, feedTag: feedTag),
         ],
       ),
     );
   }
 }
 
+/// The post's text, with its hashtags tappable, like Facebook and Instagram.
+class _PostText extends StatefulWidget {
+  const _PostText({required this.body, required this.tags});
+
+  final String body;
+  final List<String> tags;
+
+  @override
+  State<_PostText> createState() => _PostTextState();
+}
+
+class _PostTextState extends State<_PostText> {
+  List<({String text, String? tag})> _segments = [];
+  final List<TapGestureRecognizer> _recognizers = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _split();
+  }
+
+  @override
+  void didUpdateWidget(_PostText oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.body != widget.body || oldWidget.tags != widget.tags) _split();
+  }
+
+  @override
+  void dispose() {
+    _disposeRecognizers();
+    super.dispose();
+  }
+
+  void _split() {
+    _disposeRecognizers();
+    _segments = hashtagSegments(widget.body, widget.tags);
+    for (final segment in _segments) {
+      final tag = segment.tag;
+      if (tag != null) _recognizers.add(TapGestureRecognizer()..onTap = () => openTag(context, tag));
+    }
+  }
+
+  void _disposeRecognizers() {
+    for (final recognizer in _recognizers) {
+      recognizer.dispose();
+    }
+    _recognizers.clear();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final tagStyle = TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.w600);
+    final recognizers = _recognizers.iterator;
+    return Text.rich(
+      TextSpan(
+        children: [
+          for (final segment in _segments)
+            segment.tag == null
+                ? TextSpan(text: segment.text)
+                : TextSpan(text: segment.text, style: tagStyle, recognizer: (recognizers..moveNext()).current),
+        ],
+      ),
+      style: theme.textTheme.bodyLarge,
+    );
+  }
+}
+
+/// [body] split into plain text and the hashtags the server found in it ([tags]: lower case, without #).
+/// Only the tag itself is a link: in "#jaipur's", "'s" stays plain, as the server stops the tag there.
+List<({String text, String? tag})> hashtagSegments(String body, List<String> tags) {
+  if (tags.isEmpty) return [(text: body, tag: null)];
+  final longestFirst = [...tags]..sort((a, b) => b.length.compareTo(a.length));
+  final segments = <({String text, String? tag})>[];
+  var plainStart = 0;
+  for (final match in RegExp(r'#[^\s#]+').allMatches(body)) {
+    final word = match[0]!.substring(1).toLowerCase();
+    final tag = longestFirst.where(word.startsWith).firstOrNull;
+    if (tag == null) continue;
+    final tagEnd = match.start + 1 + tag.length;
+    if (match.start > plainStart) segments.add((text: body.substring(plainStart, match.start), tag: null));
+    segments.add((text: body.substring(match.start, tagEnd), tag: tag));
+    plainStart = tagEnd;
+  }
+  if (plainStart < body.length) segments.add((text: body.substring(plainStart), tag: null));
+  return segments;
+}
+
+/// Opens the page of posts with [tag].
+void openTag(BuildContext context, String tag) => context.push('/home/tags/${Uri.encodeComponent(tag)}');
+
 /// "12 likes · 3 comments", then Like and Comment buttons, like Facebook.
 class _PostActions extends ConsumerWidget {
-  const _PostActions({required this.post});
+  const _PostActions({required this.post, required this.feedTag});
 
   final Post post;
+  final String? feedTag;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -86,7 +182,7 @@ class _PostActions extends ConsumerWidget {
     Future<void> toggleLike() async {
       final messenger = ScaffoldMessenger.of(context);
       try {
-        await ref.read(feedProvider.notifier).toggleLike(post.id);
+        await ref.read(feedProvider(feedTag).notifier).toggleLike(post.id);
       } catch (error) {
         messenger.showSnackBar(SnackBar(content: Text(friendlyErrorMessage(error, l10n))));
       }

@@ -419,6 +419,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get viewMoreReplies => 'View more replies';
 
   @override
+  String get tagEmpty => 'No posts with this tag yet.';
+
+  @override
+  String trendingIn(String city) {
+    return 'Trending in $city';
+  }
+
+  @override
   String get addPhotos => 'Add photos';
 
   @override

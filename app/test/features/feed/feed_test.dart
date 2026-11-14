@@ -11,7 +11,9 @@ import '../../support/fake_profile_repository.dart';
 import '../../support/pump_app.dart';
 
 void main() {
-  Finder postBodies() => find.descendant(of: find.byType(PostCard), matching: find.textContaining('Post p'));
+  Finder postBodies() => find.descendant(of: find.byType(PostCard), matching: find.textContaining('Post p', findRichText: true));
+  // Post text is rich text (hashtags are links).
+  String textOf(RichText text) => text.text.toPlainText();
 
   testWidgets('Home shows other people\'s posts, newest first, with the author and when it was posted', (tester) async {
     await pumpProCapApp(
@@ -97,14 +99,14 @@ void main() {
 
     final seen = <String>{};
     for (var scroll = 0; scroll < 30 && !seen.contains('Post p24'); scroll++) {
-      for (final text in tester.widgetList<Text>(postBodies())) {
-        seen.add(text.data!);
+      for (final text in tester.widgetList<RichText>(postBodies())) {
+        seen.add(textOf(text));
       }
       await tester.drag(find.byType(ListView), const Offset(0, -400));
       await tester.pumpAndSettle();
     }
-    for (final text in tester.widgetList<Text>(postBodies())) {
-      seen.add(text.data!);
+    for (final text in tester.widgetList<RichText>(postBodies())) {
+      seen.add(textOf(text));
     }
 
     expect(seen, {for (var i = 0; i < 25; i++) 'Post p$i'});

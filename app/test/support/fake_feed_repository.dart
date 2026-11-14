@@ -44,14 +44,21 @@ class FakeFeedRepository implements FeedRepository {
     likedPostIds.remove(postId);
   }
 
+  /// Trending hashtags by city name.
+  final Map<String, List<String>> trending = {};
+
   @override
-  Future<List<Post>> fetchPage({Post? after}) async {
+  Future<List<Post>> fetchPage({Post? after, String? tag}) async {
     fetchCalls++;
     final error = fetchError;
     if (error != null) throw error;
-    final start = after == null ? 0 : posts.indexWhere((post) => post.id == after.id) + 1;
-    return posts.skip(start).take(feedPageSize).toList();
+    final matching = tag == null ? posts : posts.where((post) => post.tags.contains(tag)).toList();
+    final start = after == null ? 0 : matching.indexWhere((post) => post.id == after.id) + 1;
+    return matching.skip(start).take(feedPageSize).toList();
   }
+
+  @override
+  Future<List<String>> trendingTags(String city) async => trending[city] ?? const [];
 
   @override
   Future<void> createPost({required String userId, String? body, List<Uint8List> photos = const []}) async {
@@ -85,6 +92,7 @@ Post samplePost({
   int likeCount = 0,
   int commentCount = 0,
   bool likedByMe = false,
+  List<String> tags = const [],
 }) =>
     Post(
       id: id,
@@ -99,4 +107,5 @@ Post samplePost({
       likeCount: likeCount,
       commentCount: commentCount,
       likedByMe: likedByMe,
+      tags: tags,
     );

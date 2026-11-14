@@ -60,7 +60,7 @@ class _CommentsScreenState extends ConsumerState<CommentsScreen> {
     });
     try {
       await ref.read(commentsProvider(thread).notifier).add(body);
-      ref.read(feedProvider.notifier).commentAdded(widget.postId);
+      ref.read(feedProvider(null).notifier).commentAdded(widget.postId);
       _bodyController.clear();
       setState(() {
         _replyingTo = null;

@@ -15,10 +15,16 @@ class FeedState {
   final Object? loadMoreError;
 }
 
-final feedProvider = AsyncNotifierProvider<FeedController, FeedState>(FeedController.new);
+/// A list of posts: the Home feed (tag null), or one hashtag's posts.
+final feedProvider = AsyncNotifierProvider.autoDispose.family<FeedController, FeedState, String?>(FeedController.new);
 
-/// The Home feed: newest posts first, [feedPageSize] at a time. Refreshing reloads from the top.
+/// A feed: newest posts first, [feedPageSize] at a time. Refreshing reloads from the top.
 class FeedController extends AsyncNotifier<FeedState> {
+  FeedController(this.tag);
+
+  /// Only posts with this hashtag; null for the Home feed.
+  final String? tag;
+
   bool _loadingMore = false;
   final Set<String> _likesInFlight = {};
 
@@ -29,7 +35,7 @@ class FeedController extends AsyncNotifier<FeedState> {
   Future<FeedState> build() async {
     _generation++;
     ref.watch(authChangesProvider);
-    final posts = await ref.watch(feedRepositoryProvider).fetchPage();
+    final posts = await ref.watch(feedRepositoryProvider).fetchPage(tag: tag);
     return FeedState(posts: posts, hasMore: posts.length == feedPageSize);
   }
 
@@ -41,7 +47,7 @@ class FeedController extends AsyncNotifier<FeedState> {
     _loadingMore = true;
     state = AsyncData(FeedState(posts: current.posts, hasMore: true));
     try {
-      final next = await ref.read(feedRepositoryProvider).fetchPage(after: current.posts.last);
+      final next = await ref.read(feedRepositoryProvider).fetchPage(after: current.posts.last, tag: tag);
       final latest = state.value;
       if (generation != _generation || latest == null) return;
       state = AsyncData(FeedState(posts: [...latest.posts, ...next], hasMore: next.length == feedPageSize));

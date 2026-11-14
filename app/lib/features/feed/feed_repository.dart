@@ -27,15 +27,33 @@ class FeedRepository {
   final _random = Random.secure();
 
   /// The next [feedPageSize] posts, newest first, that come after [after] (or the newest, without it).
-  Future<List<Post>> fetchPage({Post? after}) async {
-    var query = _client.from('posts').select(Post.columns);
-    if (after != null) {
-      // Cursor on (created_at, id), so posts made at the same instant are neither skipped nor repeated.
-      final createdAt = after.createdAt.toUtc().toIso8601String();
-      query = query.or('created_at.lt.$createdAt,and(created_at.eq.$createdAt,id.lt.${after.id})');
+  /// With a [tag], only posts with that hashtag.
+  Future<List<Post>> fetchPage({Post? after, String? tag}) async {
+    final photoUrl = _client.storage.from('post-photos').getPublicUrl;
+    if (tag != null) {
+      // Read from the tag's index (newest first) rather than scanning every post for the tag.
+      var query = _client.from('post_hashtags').select('post:posts!inner(${Post.columns})').eq('tag', tag);
+      if (after != null) query = query.or(_olderThan(after, 'post_created_at', 'post_id'));
+      final rows = await query.order('post_created_at', ascending: false).order('post_id', ascending: false).limit(feedPageSize);
+      return [for (final row in rows) Post.fromRow(row['post'] as Map<String, dynamic>, photoUrl: photoUrl)];
     }
+    var query = _client.from('posts').select(Post.columns);
+    if (after != null) query = query.or(_olderThan(after, 'created_at', 'id'));
     final rows = await query.order('created_at', ascending: false).order('id', ascending: false).limit(feedPageSize);
-    return [for (final row in rows) Post.fromRow(row, photoUrl: _client.storage.from('post-photos').getPublicUrl)];
+    return [for (final row in rows) Post.fromRow(row, photoUrl: photoUrl)];
+  }
+
+  /// Up to 10 hashtags trending in [city] this week, most popular first. Rebuilt by the server every hour.
+  Future<List<String>> trendingTags(String city) async {
+    final rows = await _client.from('trending_hashtags').select('tag').eq('city', city).order('rank');
+    return [for (final row in rows) row['tag'] as String];
+  }
+
+  /// Filter for posts older than [after]. Cursor on (time, id), so posts made at the same instant are neither
+  /// skipped nor repeated.
+  String _olderThan(Post after, String timeColumn, String idColumn) {
+    final createdAt = after.createdAt.toUtc().toIso8601String();
+    return '$timeColumn.lt.$createdAt,and($timeColumn.eq.$createdAt,$idColumn.lt.${after.id})';
   }
 
   /// Likes the post. Liking it twice (for example, a retry after a dropped connection) is not an error.

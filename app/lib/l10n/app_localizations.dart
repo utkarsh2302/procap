@@ -788,6 +788,18 @@ abstract class AppLocalizations {
   /// **'View more replies'**
   String get viewMoreReplies;
 
+  /// No description provided for @tagEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No posts with this tag yet.'**
+  String get tagEmpty;
+
+  /// No description provided for @trendingIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Trending in {city}'**
+  String trendingIn(String city);
+
   /// No description provided for @addPhotos.
   ///
   /// In en, this message translates to:

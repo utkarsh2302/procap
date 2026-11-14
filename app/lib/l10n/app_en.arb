@@ -195,6 +195,16 @@
     }
   },
   "viewMoreReplies": "View more replies",
+  "tagEmpty": "No posts with this tag yet.",
+  "trendingIn": "Trending in {city}",
+  "@trendingIn": {
+    "placeholders": {
+      "city": {
+        "type": "String",
+        "example": "Jaipur"
+      }
+    }
+  },
   "addPhotos": "Add photos",
   "removePhoto": "Remove photo",
   "photoLimitReached": "{count} photos added (the most)",

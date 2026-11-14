@@ -57,7 +57,12 @@ flutter test integration_test --dart-define-from-file=env/device.json   # full f
 
 Emulators and simulators work too, but they slow most laptops down a lot.
 
-**Web** (`web/`):
+**Web** (`web/`): the public pages read Supabase with its public key on the server. Put the local values in `web/.env.local` (git-ignored); the service key is only for the Playwright tests, which create and delete test people:
+
+```bash
+eval "$(cd .. && supabase status -o env | grep -E '^(API_URL|ANON_KEY|SERVICE_ROLE_KEY)=')"
+printf 'SUPABASE_URL=%s\nSUPABASE_ANON_KEY=%s\nSUPABASE_SERVICE_ROLE_KEY=%s\n' "$API_URL" "$ANON_KEY" "$SERVICE_ROLE_KEY" > .env.local
+```
 
 ```bash
 npm install

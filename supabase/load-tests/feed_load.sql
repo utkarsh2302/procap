@@ -1,7 +1,7 @@
 -- Feed load test (plan Checkpoint 2): 10 lakh posts, read as a signed-in person through row-level security.
 -- Run against the LOCAL database only; everything is rolled back:
---   psql postgresql://postgres:postgres@127.0.0.1:57322/postgres -f supabase/tests/load/feed_load.sql
--- Not part of `supabase test db` (it takes about a minute).
+--   psql postgresql://postgres:postgres@127.0.0.1:57322/postgres -f supabase/load-tests/feed_load.sql
+-- Kept outside supabase/tests so `supabase test db` does not run it (it takes about a minute).
 --
 -- Results on 14 Nov 2026 (MacBook, local Supabase), budget 300 ms:
 --   first page 6.6 ms; a page 5 lakh posts deep 4.3 ms; a tag page that deep 4 ms.

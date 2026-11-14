@@ -182,6 +182,22 @@ void main() {
     expect(shown, hasLength(50));
   });
 
+  testWidgets('a new message reusing an old message\'s id cannot hide the old one', (tester) async {
+    usePhoneScreen(tester);
+    final chats = chatWithRavi(messages: [
+      sampleMessage(id: 'm1', body: 'My price is 40 lakh', senderId: FakeAuthService.userId, minutesAgo: 2000),
+    ]);
+    await pumpProCapApp(tester, chats: chats);
+    await openChatWithRavi(tester);
+
+    // More than a day later the server accepts the same id again (its key is id and time); the app must keep both.
+    chats.deliverLive(sampleMessage(id: 'm1', body: 'Never mind'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('My price is 40 lakh'), findsOneWidget);
+    expect(find.text('Never mind'), findsOneWidget);
+  });
+
   test('one person\'s saved chats are deleted when someone else signs in on the phone', () async {
     SharedPreferences.setMockInitialValues({});
     final preferences = await SharedPreferences.getInstance();

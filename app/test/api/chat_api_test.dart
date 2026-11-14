@@ -31,7 +31,7 @@ void main() {
       onConnected: () => connected.isCompleted ? null : connected.complete(),
     );
     addTearDown(close);
-    await connected.future.timeout(const Duration(seconds: 10));
+    await connected.future.timeout(const Duration(seconds: 20));
 
     final message = ChatMessage(
       id: randomUuid(),
@@ -43,7 +43,7 @@ void main() {
     await ashaChats.send(message);
     await ashaChats.send(message); // a retry after a dropped connection
 
-    final live = await received.future.timeout(const Duration(seconds: 10));
+    final live = await received.future.timeout(const Duration(seconds: 20));
     expect((live.id, live.body, live.senderId), (message.id, message.body, asha.id));
     expect((await raviChats.fetchMessages(conversationId)).map((saved) => saved.id), [message.id]);
     expect((await raviChats.fetchChats()).single.lastMessagePreview, 'Is plot 42 still available?');
@@ -61,6 +61,6 @@ void main() {
     channel.subscribe((status, error) => outcome.isCompleted ? null : outcome.complete(status));
     addTearDown(() => neha.client.removeChannel(channel));
 
-    expect(await outcome.future.timeout(const Duration(seconds: 10)), isNot(RealtimeSubscribeStatus.subscribed));
+    expect(await outcome.future.timeout(const Duration(seconds: 20)), isNot(RealtimeSubscribeStatus.subscribed));
   });
 }

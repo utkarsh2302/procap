@@ -45,10 +45,16 @@ class FakeChatRepository implements ChatRepository {
   }
 
   @override
-  Future<void> send(ChatMessage message) async {
+  Future<DateTime?> send(ChatMessage message) async {
     if (sendError case final error?) throw error;
+    if (sent.any((saved) => saved.id == message.id)) return null; // A retry: the server keeps one copy.
+    final savedAt = DateTime.now().toUtc();
     sent.add(message);
-    (messages[message.conversationId] ??= []).insert(0, message.withStatus(MessageStatus.sent));
+    (messages[message.conversationId] ??= []).insert(
+      0,
+      ChatMessage(id: message.id, conversationId: message.conversationId, senderId: message.senderId, body: message.body, createdAt: savedAt),
+    );
+    return savedAt;
   }
 
   @override

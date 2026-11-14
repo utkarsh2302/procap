@@ -61,9 +61,15 @@ class ChatRepository {
     return rows.map(ChatMessage.fromRow).toList();
   }
 
-  /// Saves the message. Sending the same message again (a retry) is safe: the server keeps one copy.
-  Future<void> send(ChatMessage message) =>
-      _client.from('messages').insert({'id': message.id, 'conversation_id': message.conversationId, 'body': message.body});
+  /// Saves the message and returns the server's time for it. Sending the same message again (a retry) is safe:
+  /// the server keeps one copy and returns null for the repeat.
+  Future<DateTime?> send(ChatMessage message) async {
+    final rows = await _client
+        .from('messages')
+        .insert({'id': message.id, 'conversation_id': message.conversationId, 'body': message.body})
+        .select('created_at');
+    return rows.isEmpty ? null : DateTime.parse(rows.single['created_at'] as String);
+  }
 
   /// Listens to the chat live: [onMessage] for each new message, [onConnected] each time the connection starts or
   /// comes back (fetch what was missed then). Returns a function that stops listening.

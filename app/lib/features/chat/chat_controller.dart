@@ -87,9 +87,14 @@ class ChatController extends AsyncNotifier<ChatState> {
 
   Future<void> _deliver(ChatMessage message) async {
     try {
-      await ref.read(chatRepositoryProvider).send(message);
-      // The live copy may have arrived first, with the server's time: only mark it sent if it is still sending.
-      if (ref.mounted && _find(message.id)?.status == MessageStatus.sending) _put(message.withStatus(MessageStatus.sent));
+      final savedAt = await ref.read(chatRepositoryProvider).send(message);
+      if (!ref.mounted || _find(message.id)?.status != MessageStatus.sending) return; // The live copy came first.
+      if (savedAt == null) {
+        // A retry of a message the server already had: fetch its saved copy.
+        await _catchUp();
+        return;
+      }
+      _put(ChatMessage(id: message.id, conversationId: conversationId, senderId: message.senderId, body: message.body, createdAt: savedAt));
     } catch (_) {
       // Shown on the message itself ("Not sent. Tap to try again."), so nothing is lost.
       if (ref.mounted) _put(message.withStatus(MessageStatus.failed));
@@ -133,13 +138,22 @@ class ChatController extends AsyncNotifier<ChatState> {
   void _save(List<ChatMessage> messages) => ref.read(chatCacheProvider).saveMessages(conversationId, messages);
 }
 
-/// [existing] and [incoming] together, newest first; an incoming message replaces the one with the same id.
+/// [existing] and [incoming] together, newest first. A message the server confirmed is identified by its id and
+/// time, as in the database, so a later message reusing an old id (the server allows that after a day) cannot replace
+/// it. Only the phone's own unconfirmed copy is replaced by id alone, by its server copy or a retry.
 List<ChatMessage> _merged(Iterable<ChatMessage> existing, Iterable<ChatMessage> incoming) {
-  final byId = {for (final message in existing) message.id: message};
+  String key(ChatMessage message) => '${message.id}/${message.createdAt.microsecondsSinceEpoch}';
+  final byKey = {for (final message in existing) key(message): message};
+  final unconfirmed = {
+    for (final message in existing)
+      if (message.status != MessageStatus.sent) message.id: key(message),
+  };
   for (final message in incoming) {
-    byId[message.id] = message;
+    if (unconfirmed.remove(message.id) case final oldKey?) byKey.remove(oldKey);
+    if (message.status != MessageStatus.sent) unconfirmed[message.id] = key(message);
+    byKey[key(message)] = message;
   }
-  return byId.values.toList()
+  return byKey.values.toList()
     ..sort((a, b) {
       final byTime = b.createdAt.compareTo(a.createdAt);
       return byTime != 0 ? byTime : b.id.compareTo(a.id);

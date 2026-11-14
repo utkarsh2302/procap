@@ -1,3 +1,4 @@
+import "server-only";
 import { cacheLife } from "next/cache";
 
 /** What a public profile page shows: only the fields the person agreed to show on the web. */
@@ -32,12 +33,12 @@ type PublicProfileRow = {
   share_code: string;
 };
 
-/** The public profile behind a share code, or null when there is none, it is not shown on the web, or the account was
- * deleted (all look the same, so a page never reveals whether a code exists). Cached for about a minute, so turning
- * the page off takes effect within minutes. */
+/** The public profile behind a share code, or null when there is none, the person has not agreed to show it on the
+ * web, or the account was deleted (all look the same, so a page never reveals whether a code exists). Cached for at
+ * most two minutes, so turning the page off or deleting the account takes effect within two minutes. */
 export async function getPublicProfile(code: string): Promise<PublicProfile | null> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife({ stale: 60, revalidate: 60, expire: 120 });
   if (!shareCodePattern.test(code)) return null;
   const { url, headers } = supabase();
   const response = await fetch(`${url}/rest/v1/rpc/public_profile`, {
@@ -61,14 +62,18 @@ export async function getPublicProfile(code: string): Promise<PublicProfile | nu
   };
 }
 
-/** A link to the profile photo that works for an hour (longer than the page is cached). The bucket is private; the
- * database lets anyone open the photo only while its profile is shown on the web. No photo rather than a broken page. */
+/** A link to the profile photo that works for 5 minutes (a little longer than the page is cached). Visitors cannot
+ * read the private photo store at all, so this server signs the one photo public_profile() named, with the service
+ * key, which never leaves the server. No photo rather than a broken page. */
 async function signedPhotoUrl(path: string): Promise<string | null> {
-  const { url, headers } = supabase();
-  const response = await fetch(`${url}/storage/v1/object/sign/avatars/${path}`, {
+  const { url } = supabase();
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!serviceKey) throw new Error("SUPABASE_SERVICE_ROLE_KEY must be set on the server (see README).");
+  const objectPath = path.split("/").map(encodeURIComponent).join("/");
+  const response = await fetch(`${url}/storage/v1/object/sign/avatars/${objectPath}`, {
     method: "POST",
-    headers,
-    body: JSON.stringify({ expiresIn: 3600 }),
+    headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ expiresIn: 300 }),
     signal: AbortSignal.timeout(5000),
   });
   if (!response.ok) return null;

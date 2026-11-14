@@ -6,7 +6,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../support/fake_consent_repository.dart';
 import '../../support/fake_profile_repository.dart';
-import '../../support/fake_auth_service.dart';
 import '../../support/pump_app.dart';
 
 void main() {
@@ -31,6 +30,10 @@ void main() {
     });
 
     testWidgets('every optional choice starts off, and Continue needs the core agreement', (tester) async {
+      // Tall enough that the list builds every switch at once, so they can be counted.
+      tester.view.physicalSize = const Size(1080, 6000);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
       await pumpBeforeConsent(tester);
 
       final switches = tester.widgetList<SwitchListTile>(find.byType(SwitchListTile, skipOffstage: false));
@@ -59,6 +62,7 @@ void main() {
           ConsentKind.location: false,
           ConsentKind.chatAnalysis: false,
           ConsentKind.recruiterVisibility: true,
+          ConsentKind.publicWebProfile: false,
         },
       ]);
       expect(find.text('Tell us about you'), findsOneWidget);
@@ -79,12 +83,8 @@ void main() {
   });
 
   group('privacy choices in Profile', () {
-    Future<FakeConsentRepository> openPrivacyChoices(
-      WidgetTester tester,
-      Map<ConsentKind, bool> current, {
-      FakeProfileRepository? profiles,
-    }) async {
-      final consents = (await pumpProCapApp(tester, consents: FakeConsentRepository(current: current), profiles: profiles)).consents;
+    Future<FakeConsentRepository> openPrivacyChoices(WidgetTester tester, Map<ConsentKind, bool> current) async {
+      final consents = (await pumpProCapApp(tester, consents: FakeConsentRepository(current: current))).consents;
       await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Profile')));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(find.text('Privacy choices'), 200,
@@ -107,9 +107,8 @@ void main() {
       expect(find.byType(NavigationBar), findsOneWidget);
     });
 
-    testWidgets('the public web profile is off until turned on, and the switch saves at once', (tester) async {
-      final profiles = FakeProfileRepository(profileExists: true);
-      await openPrivacyChoices(tester, {ConsentKind.core: true}, profiles: profiles);
+    testWidgets('the public web profile is off until turned on, and turning it on is saved as a consent', (tester) async {
+      final consents = await openPrivacyChoices(tester, {ConsentKind.core: true});
 
       await tester.scrollUntilVisible(find.text('Show my profile on the web'), 200, scrollable: find.byType(Scrollable).last);
       await tester.ensureVisible(find.text('Show my profile on the web'));
@@ -118,7 +117,7 @@ void main() {
       await tester.tap(find.text('Show my profile on the web'));
       await tester.pumpAndSettle();
 
-      expect(profiles.shownOnWeb, {FakeAuthService.userId: true});
+      expect(consents.recorded, [{ConsentKind.publicWebProfile: true}]);
     });
 
     testWidgets('changing a choice saves just that choice at once', (tester) async {

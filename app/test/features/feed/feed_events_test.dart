@@ -25,8 +25,7 @@ void main() {
       feeds: FakeFeedRepository(posts: [for (var i = 0; i < 25; i++) samplePost(id: 'p$i', minutesAgo: i)]),
     );
 
-    // The view time is measured on the real clock.
-    await tester.runAsync(() => Future<void>.delayed(viewDwell + const Duration(milliseconds: 100)));
+    await tester.pump(viewDwell + const Duration(milliseconds: 100));
     await scrollPostsAway(tester);
 
     expect(eventsFor('p0'), ['view']);

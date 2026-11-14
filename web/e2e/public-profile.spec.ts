@@ -8,7 +8,8 @@ const admin = { apikey: process.env.SUPABASE_SERVICE_ROLE_KEY!, Authorization: `
 type TestPerson = { id: string; shareCode: string };
 const people: TestPerson[] = [];
 
-async function makePerson(name: string, profile: Record<string, unknown>): Promise<TestPerson> {
+/** A test person with a profile; [shownOnWeb] gives the consent to show it on the web. */
+async function makePerson(name: string, profile: Record<string, unknown>, shownOnWeb = false): Promise<TestPerson> {
   const run = Math.random().toString(36).slice(2, 8);
   const user = await fetch(`${supabaseUrl}/auth/v1/admin/users`, {
     method: "POST",
@@ -20,6 +21,13 @@ async function makePerson(name: string, profile: Record<string, unknown>): Promi
     headers: { ...admin, "Content-Type": "application/json", Prefer: "return=representation" },
     body: JSON.stringify({ id: user.id, full_name: name, city: "jaipur", confirmed_adult: true, ...profile }),
   }).then((response) => response.json() as Promise<{ share_code: string }[]>);
+  if (shownOnWeb) {
+    await fetch(`${supabaseUrl}/rest/v1/consents`, {
+      method: "POST",
+      headers: { ...admin, "Content-Type": "application/json" },
+      body: JSON.stringify({ user_id: user.id, kind: "public_web_profile", granted: true, notice_version: "2026-11-15" }),
+    });
+  }
   const person = { id: user.id, shareCode: row.share_code };
   people.push(person);
   return person;
@@ -42,7 +50,16 @@ async function openPage(page: import("@playwright/test").Page, path: string) {
 }
 
 test("a public profile shows what the person chose, with Get your own carrying their invite code", async ({ page }) => {
-  const asha = await makePerson("Asha Sharma", { show_on_web: true, company_name: "Shree Homes", skills: ["Plots", "Resale"] });
+  const asha = await makePerson("Asha Sharma", { company_name: "Shree Homes", skills: ["Plots", "Resale"] }, true);
+  // A profile photo in her own folder (a 1×1 PNG).
+  const photoPath = `${asha.id}/photo.png`;
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64");
+  await fetch(`${supabaseUrl}/storage/v1/object/avatars/${photoPath}`, { method: "POST", headers: { ...admin, "Content-Type": "image/png" }, body: png });
+  await fetch(`${supabaseUrl}/rest/v1/profiles?id=eq.${asha.id}`, {
+    method: "PATCH",
+    headers: { ...admin, "Content-Type": "application/json" },
+    body: JSON.stringify({ avatar_path: photoPath }),
+  });
 
   const problems = await openPage(page, `/u/${asha.shareCode}`);
 
@@ -50,6 +67,7 @@ test("a public profile shows what the person chose, with Get your own carrying t
   await expect(page.getByText("Jaipur · Shree Homes")).toBeVisible();
   await expect(page.getByText("Resale")).toBeVisible();
   await expect(page.getByText("RERA verified")).toHaveCount(0);
+  await expect(page.locator(`img[src*="/storage/v1/object/sign/avatars/${asha.id}/photo.png"]`)).toHaveCount(1);
   const getYourOwn = page.getByRole("link", { name: "Get your own on ProCap" });
   await expect(getYourOwn).toHaveAttribute("href", new RegExp(`referrer=ref%3D${asha.shareCode}$`));
   expect(problems).toEqual([]);
@@ -68,7 +86,7 @@ test("a profile not shown on the web, and a made-up link, look the same and show
 });
 
 test("the public profile follows the device's light and dark mode", async ({ browser }) => {
-  const asha = await makePerson("Neha Jain", { show_on_web: true });
+  const asha = await makePerson("Neha Jain", {}, true);
   const colours = async (colorScheme: "light" | "dark") => {
     const page = await browser.newPage({ colorScheme });
     await page.goto(`/u/${asha.shareCode}`);

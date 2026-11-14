@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -118,7 +119,9 @@ class PostViewTracker extends ConsumerStatefulWidget {
 class _PostViewTrackerState extends ConsumerState<PostViewTracker> {
   // Read up front: visibility is also reported after the card leaves the screen, when ref can no longer be used.
   late final EventLogger _events;
-  final Stopwatch _onScreen = Stopwatch();
+
+  /// When at least half of the post came on screen, on the frame clock (real time on a phone, the test clock in tests).
+  Duration? _visibleSince;
 
   @override
   void initState() {
@@ -128,19 +131,20 @@ class _PostViewTrackerState extends ConsumerState<PostViewTracker> {
 
   void _visibilityChanged(VisibilityInfo info) {
     final visible = info.visibleFraction >= 0.5;
-    if (visible && !_onScreen.isRunning) {
-      _onScreen
-        ..reset()
-        ..start();
+    final now = SchedulerBinding.instance.currentSystemFrameTimeStamp;
+    final since = _visibleSince;
+    if (visible) {
+      _visibleSince ??= now;
       return;
     }
-    if (visible || !_onScreen.isRunning) return;
-    _onScreen.stop();
+    if (since == null) return;
+    _visibleSince = null;
+    final dwell = now - since;
     _events.log(
-      _onScreen.elapsed >= viewDwell ? 'view' : 'skip',
+      dwell >= viewDwell ? 'view' : 'skip',
       subjectType: 'post',
       subjectId: widget.post.id,
-      properties: {'dwell_ms': _onScreen.elapsedMilliseconds},
+      properties: {'dwell_ms': dwell.inMilliseconds},
     );
   }
 

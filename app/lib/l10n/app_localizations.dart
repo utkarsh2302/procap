@@ -1159,6 +1159,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can only add people you are connected with.'**
   String get errorNotConnected;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet.'**
+  String get notificationsEmpty;
+
+  /// No description provided for @someone.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone'**
+  String get someone;
+
+  /// No description provided for @notifyPostLiked.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} liked your post'**
+  String notifyPostLiked(String name);
+
+  /// No description provided for @notifyPostCommented.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} commented on your post'**
+  String notifyPostCommented(String name);
+
+  /// No description provided for @notifyCommentReplied.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} replied to your comment'**
+  String notifyCommentReplied(String name);
+
+  /// No description provided for @notifyConnectionRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants to connect with you'**
+  String notifyConnectionRequested(String name);
+
+  /// No description provided for @notifyConnectionAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} accepted your request'**
+  String notifyConnectionAccepted(String name);
+
+  /// No description provided for @notifyGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'You have a new update'**
+  String get notifyGeneral;
+
+  /// No description provided for @notifySettingLikes.
+  ///
+  /// In en, this message translates to:
+  /// **'Likes on my posts'**
+  String get notifySettingLikes;
+
+  /// No description provided for @notifySettingComments.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments on my posts'**
+  String get notifySettingComments;
+
+  /// No description provided for @notifySettingReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'Replies to my comments'**
+  String get notifySettingReplies;
+
+  /// No description provided for @notifySettingRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection requests'**
+  String get notifySettingRequests;
+
+  /// No description provided for @notifySettingAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted requests'**
+  String get notifySettingAccepted;
 }
 
 class _AppLocalizationsDelegate

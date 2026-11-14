@@ -634,4 +634,56 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorNotConnected =>
       'You can only add people you are connected with.';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get notificationsEmpty => 'No notifications yet.';
+
+  @override
+  String get someone => 'Someone';
+
+  @override
+  String notifyPostLiked(String name) {
+    return '$name liked your post';
+  }
+
+  @override
+  String notifyPostCommented(String name) {
+    return '$name commented on your post';
+  }
+
+  @override
+  String notifyCommentReplied(String name) {
+    return '$name replied to your comment';
+  }
+
+  @override
+  String notifyConnectionRequested(String name) {
+    return '$name wants to connect with you';
+  }
+
+  @override
+  String notifyConnectionAccepted(String name) {
+    return '$name accepted your request';
+  }
+
+  @override
+  String get notifyGeneral => 'You have a new update';
+
+  @override
+  String get notifySettingLikes => 'Likes on my posts';
+
+  @override
+  String get notifySettingComments => 'Comments on my posts';
+
+  @override
+  String get notifySettingReplies => 'Replies to my comments';
+
+  @override
+  String get notifySettingRequests => 'Connection requests';
+
+  @override
+  String get notifySettingAccepted => 'Accepted requests';
 }

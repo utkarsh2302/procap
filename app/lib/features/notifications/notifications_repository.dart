@@ -1,0 +1,52 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'app_notification.dart';
+
+final notificationsRepositoryProvider =
+    Provider<NotificationsRepository>((ref) => NotificationsRepository(Supabase.instance.client));
+
+const notificationsPageSize = 20;
+
+/// The badge shows up to this many, then "99+".
+const maxUnreadCounted = 100;
+
+/// The reader's notifications and their settings. Notifications are written only by the server (notify()).
+class NotificationsRepository {
+  NotificationsRepository(this._client);
+
+  final SupabaseClient _client;
+
+  /// Newest first, [notificationsPageSize] at a time, older than [after].
+  Future<List<AppNotification>> fetchPage({AppNotification? after}) async {
+    var query = _client.from('notifications').select(AppNotification.columns);
+    if (after != null) {
+      final createdAt = after.createdAt.toUtc().toIso8601String();
+      query = query.lte('created_at', createdAt).or('created_at.lt.$createdAt,and(created_at.eq.$createdAt,id.lt.${after.id})');
+    }
+    final rows = await query.order('created_at', ascending: false).order('id', ascending: false).limit(notificationsPageSize);
+    return rows.map(AppNotification.fromRow).toList();
+  }
+
+  /// How many are unread, up to [maxUnreadCounted].
+  Future<int> unreadCount() async =>
+      (await _client.from('notifications').select('id').isFilter('read_at', null).limit(maxUnreadCounted)).length;
+
+  Future<void> markAllRead() =>
+      _client.from('notifications').update({'read_at': DateTime.now().toUtc().toIso8601String()}).isFilter('read_at', null);
+
+  /// Kinds the reader turned off or back on; missing kinds are on.
+  Future<Map<String, bool>> settings() async {
+    final rows = await _client.from('notification_settings').select('kind, enabled');
+    return {for (final row in rows) row['kind'] as String: row['enabled'] as bool};
+  }
+
+  Future<void> setEnabled(NotificationKind kind, bool enabled) async {
+    try {
+      await _client.from('notification_settings').insert({'kind': kind.code, 'enabled': enabled});
+    } on PostgrestException catch (error) {
+      if (error.code != '23505') rethrow; // Set before: change it (only enabled may be updated).
+      await _client.from('notification_settings').update({'enabled': enabled}).eq('kind', kind.code);
+    }
+  }
+}

@@ -82,6 +82,12 @@ class ProfileScreen extends ConsumerWidget {
               onTap: () => context.push('/profile/appearance'),
             ),
             ListTile(
+              leading: const Icon(Icons.notifications_outlined),
+              title: Text(l10n.notifications),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/profile/notifications'),
+            ),
+            ListTile(
               leading: const Icon(Icons.shield_outlined),
               title: Text(l10n.privacyChoices),
               trailing: const Icon(Icons.chevron_right),

@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
+import '../notifications/notifications_providers.dart';
+import '../notifications/notifications_screen.dart';
 import '../profile/profile_photo.dart';
 import '../profile/profile_providers.dart';
 import 'feed_controller.dart';
@@ -18,11 +20,14 @@ class FeedScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-        appBar: AppBar(title: Text(AppLocalizations.of(context).tabHome)),
+        appBar: AppBar(title: Text(AppLocalizations.of(context).tabHome), actions: const [NotificationsBell()]),
         body: FeedList(
           tag: null,
           header: const [_WritePostBar(), _TrendingTags()],
-          onRefresh: () => ref.invalidate(trendingTagsProvider),
+          onRefresh: () {
+            ref.invalidate(trendingTagsProvider);
+            ref.invalidate(unreadNotificationsProvider);
+          },
         ),
       );
 }

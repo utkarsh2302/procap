@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:procap/features/profile/profile_screen.dart';
 import 'package:procap/features/network/connections_repository.dart';
 import 'package:procap/features/profile/city.dart';
 import 'package:procap/features/profile/profile.dart';
@@ -32,7 +33,9 @@ void main() {
     await pumpProCapApp(tester, connections: connections);
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('My network'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(find.text('My network'), 200, scrollable: find.descendant(of: find.byType(ProfileScreen), matching: find.byType(Scrollable)).first);
+    await tester.ensureVisible(find.text('My network'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('My network'));
     await tester.pumpAndSettle();
   }

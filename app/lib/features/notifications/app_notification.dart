@@ -1,0 +1,93 @@
+import 'package:flutter/material.dart';
+
+import '../../l10n/app_localizations.dart';
+
+/// The kinds people can turn on and off; [code] matches notifications.kind in the database. Other kinds (from
+/// Rashika's features) show a general line until they get their own.
+enum NotificationKind {
+  postLiked('post_liked', Icons.thumb_up_outlined),
+  postCommented('post_commented', Icons.mode_comment_outlined),
+  commentReplied('comment_replied', Icons.reply),
+  connectionRequested('connection_requested', Icons.person_add_alt_1),
+  connectionAccepted('connection_accepted', Icons.people_alt_outlined);
+
+  const NotificationKind(this.code, this.icon);
+
+  final String code;
+  final IconData icon;
+
+  static NotificationKind? fromCode(String code) => values.where((kind) => kind.code == code).firstOrNull;
+
+  /// The switch's label in notification settings.
+  String settingLabel(AppLocalizations l10n) => switch (this) {
+        NotificationKind.postLiked => l10n.notifySettingLikes,
+        NotificationKind.postCommented => l10n.notifySettingComments,
+        NotificationKind.commentReplied => l10n.notifySettingReplies,
+        NotificationKind.connectionRequested => l10n.notifySettingRequests,
+        NotificationKind.connectionAccepted => l10n.notifySettingAccepted,
+      };
+}
+
+/// One notification in the list.
+class AppNotification {
+  const AppNotification({
+    required this.id,
+    required this.kindCode,
+    required this.createdAt,
+    this.actorId,
+    this.actorName,
+    this.actorPhotoPath,
+    this.subjectId,
+    this.readAt,
+  });
+
+  final int id;
+  final String kindCode;
+  final DateTime createdAt;
+  final String? actorId;
+  final String? actorName;
+  final String? actorPhotoPath;
+  final String? subjectId;
+  final DateTime? readAt;
+
+  static const columns = 'id, kind, created_at, actor_id, subject_id, read_at, '
+      'actor:profiles!notifications_actor_id_fkey(full_name, avatar_path)';
+
+  NotificationKind? get kind => NotificationKind.fromCode(kindCode);
+
+  factory AppNotification.fromRow(Map<String, dynamic> row) {
+    final actor = row['actor'] as Map<String, dynamic>?;
+    return AppNotification(
+      id: row['id'] as int,
+      kindCode: row['kind'] as String,
+      createdAt: DateTime.parse(row['created_at'] as String),
+      actorId: row['actor_id'] as String?,
+      actorName: actor?['full_name'] as String?,
+      actorPhotoPath: actor?['avatar_path'] as String?,
+      subjectId: row['subject_id'] as String?,
+      readAt: row['read_at'] == null ? null : DateTime.parse(row['read_at'] as String),
+    );
+  }
+
+  /// "Ravi liked your post", in the reader's language.
+  String text(AppLocalizations l10n) {
+    final name = actorName ?? l10n.someone;
+    return switch (kind) {
+      NotificationKind.postLiked => l10n.notifyPostLiked(name),
+      NotificationKind.postCommented => l10n.notifyPostCommented(name),
+      NotificationKind.commentReplied => l10n.notifyCommentReplied(name),
+      NotificationKind.connectionRequested => l10n.notifyConnectionRequested(name),
+      NotificationKind.connectionAccepted => l10n.notifyConnectionAccepted(name),
+      null => l10n.notifyGeneral,
+    };
+  }
+
+  /// Where tapping it goes, or null if nowhere yet.
+  String? get route => switch (kind) {
+        NotificationKind.postLiked || NotificationKind.postCommented || NotificationKind.commentReplied =>
+          subjectId == null ? null : '/home/posts/$subjectId/comments',
+        NotificationKind.connectionRequested => '/profile/network',
+        NotificationKind.connectionAccepted => actorId == null ? null : '/home/people/$actorId',
+        null => null,
+      };
+}

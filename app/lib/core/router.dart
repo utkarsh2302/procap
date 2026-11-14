@@ -13,6 +13,8 @@ import '../features/chat/group_info_screen.dart';
 import '../features/chat/new_group_screen.dart';
 import '../features/feed/comments_screen.dart';
 import '../features/network/network_screen.dart';
+import '../features/notifications/notification_settings_screen.dart';
+import '../features/notifications/notifications_screen.dart';
 import '../features/feed/feed_screen.dart';
 import '../features/feed/new_post_screen.dart';
 import '../features/onboarding/device_in_use_screen.dart';
@@ -136,6 +138,7 @@ List<RouteBase> _subRoutesFor(AppTab tab) => switch (tab) {
                 CommentsScreen(postId: state.pathParameters['postId']!, feedTag: state.uri.queryParameters['tag']),
           ),
           GoRoute(path: 'people/:userId', builder: (context, state) => PersonScreen(userId: state.pathParameters['userId']!)),
+          GoRoute(path: 'notifications', builder: (context, state) => const NotificationsScreen()),
         ],
       AppTab.profile => [
           GoRoute(path: 'edit', builder: (context, state) => const _EditOwnProfileRoute()),
@@ -143,6 +146,7 @@ List<RouteBase> _subRoutesFor(AppTab tab) => switch (tab) {
           GoRoute(path: 'privacy', builder: (context, state) => const PrivacyChoicesScreen()),
           GoRoute(path: 'verify', builder: (context, state) => const VerificationScreen()),
           GoRoute(path: 'network', builder: (context, state) => const NetworkScreen()),
+          GoRoute(path: 'notifications', builder: (context, state) => const NotificationSettingsScreen()),
           GoRoute(path: 'people/:userId', builder: (context, state) => PersonScreen(userId: state.pathParameters['userId']!)),
         ],
       _ => [],

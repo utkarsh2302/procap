@@ -310,5 +310,54 @@
   "leaveGroup": "Leave group",
   "addButton": "Add",
   "groupNeedsPeople": "Choose at least one person.",
-  "errorNotConnected": "You can only add people you are connected with."
+  "errorNotConnected": "You can only add people you are connected with.",
+  "notifications": "Notifications",
+  "notificationsEmpty": "No notifications yet.",
+  "someone": "Someone",
+  "notifyPostLiked": "{name} liked your post",
+  "@notifyPostLiked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyPostCommented": "{name} commented on your post",
+  "@notifyPostCommented": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyCommentReplied": "{name} replied to your comment",
+  "@notifyCommentReplied": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyConnectionRequested": "{name} wants to connect with you",
+  "@notifyConnectionRequested": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyConnectionAccepted": "{name} accepted your request",
+  "@notifyConnectionAccepted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyGeneral": "You have a new update",
+  "notifySettingLikes": "Likes on my posts",
+  "notifySettingComments": "Comments on my posts",
+  "notifySettingReplies": "Replies to my comments",
+  "notifySettingRequests": "Connection requests",
+  "notifySettingAccepted": "Accepted requests"
 }

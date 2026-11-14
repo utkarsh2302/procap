@@ -262,5 +262,21 @@
   "reportReasonAbuse": "Abuse or hate",
   "reportReasonAdult": "Nudity or sexual",
   "reportReasonOther": "Something else",
-  "reportSent": "Thanks. Our team will check it within 24 hours."
+  "reportSent": "Thanks. Our team will check it within 24 hours.",
+  "chatsEmpty": "No chats yet. Open someone's profile and tap Message.",
+  "messageButton": "Message",
+  "chatHint": "Type a message",
+  "chatEmpty": "No messages yet. Say hello!",
+  "chatPreviewMine": "You: {message}",
+  "@chatPreviewMine": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "messageSending": "Sending",
+  "messageSentLabel": "Sent",
+  "messageNotSent": "Not sent. Tap to try again.",
+  "chatPartnerGone": "This account was deleted."
 }

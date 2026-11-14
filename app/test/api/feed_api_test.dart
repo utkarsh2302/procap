@@ -3,64 +3,25 @@
 @Tags(['api'])
 library;
 
-import 'dart:io';
-import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:procap/core/event_logger.dart';
-import 'package:procap/features/auth/device_repository.dart';
+import 'package:procap/core/random_uuid.dart';
 import 'package:procap/features/consent/consent_kind.dart';
 import 'package:procap/features/consent/consent_repository.dart';
 import 'package:procap/features/feed/comments_repository.dart';
 import 'package:procap/features/feed/feed_repository.dart';
 import 'package:procap/features/moderation/report_reason.dart';
 import 'package:procap/features/moderation/report_repository.dart';
-import 'package:procap/features/profile/city.dart';
-import 'package:procap/features/profile/profile_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// A signed-in test person with a profile, and their own client.
-typedef TestPerson = ({String id, SupabaseClient client});
+import 'test_people.dart';
 
 void main() {
-  final environment = Platform.environment;
-  final apiUrl = environment['API_URL'] ?? 'http://127.0.0.1:57321';
-  final admin = SupabaseClient(apiUrl, environment['SERVICE_ROLE_KEY'] ?? '');
-  final run = Random.secure().nextInt(1 << 32).toRadixString(16);
-  final people = <TestPerson>[];
-
-  Future<TestPerson> signUp(String name) async {
-    final email = 'api-$name-$run@example.test';
-    const password = 'api-test-password';
-    final user = (await admin.auth.admin.createUser(AdminUserAttributes(email: email, password: password, emailConfirm: true))).user!;
-    final client = SupabaseClient(
-      apiUrl,
-      environment['ANON_KEY'] ?? '',
-      authOptions: const AuthClientOptions(authFlowType: AuthFlowType.implicit),
-    );
-    await client.auth.signInWithPassword(email: email, password: password);
-    // DeviceRepository.register keeps its id in secure storage, which plain Dart tests do not have.
-    await client.rpc<void>('register_device', params: {'device_id': newDeviceId(), 'platform': 'android'});
-    await ConsentRepository(client).record({ConsentKind.core: true, ConsentKind.personalisedFeed: true});
-    await ProfileRepository(client).createProfile(
-      user.id,
-      NewProfile(fullName: name, city: City.jaipur, preferredLanguage: 'en', confirmedAdult: true),
-    );
-    final person = (id: user.id, client: client);
-    people.add(person);
-    return person;
-  }
-
-  tearDownAll(() async {
-    for (final person in people) {
-      await admin.auth.admin.deleteUser(person.id);
-    }
-  });
-
   test('posts, tags, likes and comments work end to end', () async {
     final asha = await signUp('Asha');
     final ravi = await signUp('Ravi');
-    final tag = 'apicheck$run';
+    final tag = 'apicheck${randomUuid().substring(0, 8)}';
 
     await FeedRepository(asha.client).createPost(userId: asha.id, body: 'Plots near Ajmer Road #$tag');
 

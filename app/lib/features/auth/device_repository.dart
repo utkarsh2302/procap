@@ -1,9 +1,10 @@
 import 'dart:io';
-import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../core/random_uuid.dart';
 
 final deviceRepositoryProvider = Provider<DeviceRepository>((ref) => DeviceRepository(Supabase.instance.client));
 
@@ -35,7 +36,7 @@ class DeviceRepository {
   Future<String> _deviceId() async {
     final saved = await _storage.read(key: _deviceIdKey);
     if (saved != null && isDeviceId(saved)) return saved;
-    final created = newDeviceId();
+    final created = randomUuid();
     await _storage.write(key: _deviceIdKey, value: created);
     return created;
   }
@@ -43,16 +44,6 @@ class DeviceRepository {
 
 class DeviceInUseException implements Exception {
   const DeviceInUseException();
-}
-
-/// A random version-4 UUID, the format the devices table accepts.
-String newDeviceId([Random? random]) {
-  final rng = random ?? Random.secure();
-  final bytes = List<int>.generate(16, (_) => rng.nextInt(256));
-  bytes[6] = (bytes[6] & 0x0f) | 0x40; // version 4
-  bytes[8] = (bytes[8] & 0x3f) | 0x80; // RFC 4122 variant
-  final hex = bytes.map((byte) => byte.toRadixString(16).padLeft(2, '0')).join();
-  return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
 }
 
 bool isDeviceId(String value) =>

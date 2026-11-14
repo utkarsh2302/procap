@@ -913,6 +913,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Thanks. Our team will check it within 24 hours.'**
   String get reportSent;
+
+  /// No description provided for @chatsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No chats yet. Open someone\'s profile and tap Message.'**
+  String get chatsEmpty;
+
+  /// No description provided for @messageButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get messageButton;
+
+  /// No description provided for @chatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a message'**
+  String get chatHint;
+
+  /// No description provided for @chatEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet. Say hello!'**
+  String get chatEmpty;
+
+  /// No description provided for @chatPreviewMine.
+  ///
+  /// In en, this message translates to:
+  /// **'You: {message}'**
+  String chatPreviewMine(String message);
+
+  /// No description provided for @messageSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending'**
+  String get messageSending;
+
+  /// No description provided for @messageSentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get messageSentLabel;
+
+  /// No description provided for @messageNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent. Tap to try again.'**
+  String get messageNotSent;
+
+  /// No description provided for @chatPartnerGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This account was deleted.'**
+  String get chatPartnerGone;
 }
 
 class _AppLocalizationsDelegate

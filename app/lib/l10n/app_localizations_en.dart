@@ -505,4 +505,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportSent => 'Thanks. Our team will check it within 24 hours.';
+
+  @override
+  String get chatsEmpty =>
+      'No chats yet. Open someone\'s profile and tap Message.';
+
+  @override
+  String get messageButton => 'Message';
+
+  @override
+  String get chatHint => 'Type a message';
+
+  @override
+  String get chatEmpty => 'No messages yet. Say hello!';
+
+  @override
+  String chatPreviewMine(String message) {
+    return 'You: $message';
+  }
+
+  @override
+  String get messageSending => 'Sending';
+
+  @override
+  String get messageSentLabel => 'Sent';
+
+  @override
+  String get messageNotSent => 'Not sent. Tap to try again.';
+
+  @override
+  String get chatPartnerGone => 'This account was deleted.';
 }

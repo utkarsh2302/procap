@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/button_spinner.dart';
 import '../../l10n/app_localizations.dart';
+import '../auth/auth_service.dart';
+import '../chat/chat_repository.dart';
 import 'profile_providers.dart';
 import 'profile_view.dart';
 
-/// Someone else's profile: what they chose to show, nothing private, and no editing.
+/// Someone else's profile: what they chose to show, nothing private, and no editing. Its main action is Message.
 class PersonScreen extends ConsumerWidget {
   const PersonScreen({super.key, required this.userId});
 
@@ -17,8 +21,10 @@ class PersonScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final profile = ref.watch(personProfileProvider(userId));
+    final isMe = userId == ref.watch(authServiceProvider).currentUserId;
     return Scaffold(
       appBar: AppBar(),
+      bottomNavigationBar: profile.value != null && !isMe ? _MessageButton(userId: userId) : null,
       body: switch (profile) {
         AsyncData(value: final profile?) => ListView(
             padding: const EdgeInsets.all(Spacing.x6),
@@ -30,4 +36,44 @@ class PersonScreen extends ConsumerWidget {
       },
     );
   }
+}
+
+/// Opens the chat with this person (creating it the first time).
+class _MessageButton extends ConsumerStatefulWidget {
+  const _MessageButton({required this.userId});
+
+  final String userId;
+
+  @override
+  ConsumerState<_MessageButton> createState() => _MessageButtonState();
+}
+
+class _MessageButtonState extends ConsumerState<_MessageButton> {
+  bool _opening = false;
+
+  Future<void> _openChat() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _opening = true);
+    try {
+      final conversationId = await ref.read(chatRepositoryProvider).startDirectChat(widget.userId);
+      if (mounted) await context.push('/chats/$conversationId');
+    } catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(friendlyErrorMessage(error, l10n))));
+    } finally {
+      if (mounted) setState(() => _opening = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Spacing.x6, Spacing.x2, Spacing.x6, Spacing.x4),
+          child: FilledButton.icon(
+            onPressed: _opening ? null : _openChat,
+            icon: _opening ? const ButtonSpinner() : const Icon(Icons.chat_bubble_outline),
+            label: Text(AppLocalizations.of(context).messageButton),
+          ),
+        ),
+      );
 }

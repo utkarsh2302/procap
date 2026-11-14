@@ -1,0 +1,78 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../../core/theme/app_theme.dart';
+import '../../l10n/app_localizations.dart';
+import 'chat_message.dart';
+
+/// One message as a bubble: the reader's own on the right, the other person's on the left, like WhatsApp.
+/// The reader's own show a clock while sending and a tick once sent; a failed one says so and retries on tap.
+class MessageBubble extends StatelessWidget {
+  const MessageBubble({super.key, required this.message, required this.mine, this.onRetry});
+
+  final ChatMessage message;
+  final bool mine;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final colors = theme.colorScheme;
+    final foreground = mine ? colors.onPrimaryContainer : colors.onSurface;
+    final time = DateFormat.jm(Localizations.localeOf(context).toLanguageTag()).format(message.createdAt.toLocal());
+    final failed = message.status == MessageStatus.failed;
+    final bubble = DecoratedBox(
+      decoration: BoxDecoration(
+        color: failed ? colors.errorContainer : (mine ? colors.primaryContainer : colors.surfaceContainerHighest),
+        borderRadius: BorderRadius.circular(Radii.container),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Spacing.x3, vertical: Spacing.x2),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(message.body, style: theme.textTheme.bodyLarge?.copyWith(color: failed ? colors.onErrorContainer : foreground)),
+            const SizedBox(height: Spacing.x1),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(time, style: theme.textTheme.bodySmall?.copyWith(color: failed ? colors.onErrorContainer : foreground)),
+                if (mine) ...[
+                  const SizedBox(width: Spacing.x1),
+                  switch (message.status) {
+                    MessageStatus.sending => Icon(Icons.schedule, size: 16, color: foreground, semanticLabel: l10n.messageSending),
+                    MessageStatus.sent => Icon(Icons.done, size: 16, color: foreground, semanticLabel: l10n.messageSentLabel),
+                    MessageStatus.failed => Icon(Icons.error_outline, size: 16, color: colors.onErrorContainer),
+                  },
+                ],
+              ],
+            ),
+            if (failed)
+              Text(l10n.messageNotSent, style: theme.textTheme.bodySmall?.copyWith(color: colors.onErrorContainer)),
+          ],
+        ),
+      ),
+    );
+    return Align(
+      alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: Spacing.x1),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.8),
+          child: onRetry == null
+              ? bubble
+              : Material(
+                  type: MaterialType.transparency,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(Radii.container),
+                    onTap: onRetry,
+                    child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 48), child: bubble),
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+}

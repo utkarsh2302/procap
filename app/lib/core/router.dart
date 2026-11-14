@@ -7,6 +7,8 @@ import '../features/auth/code_screen.dart';
 import '../features/auth/phone_screen.dart';
 import '../features/consent/consent_screen.dart';
 import '../features/consent/privacy_choices_screen.dart';
+import '../features/chat/chat_screen.dart';
+import '../features/chat/chats_screen.dart';
 import '../features/feed/comments_screen.dart';
 import '../features/feed/feed_screen.dart';
 import '../features/feed/new_post_screen.dart';
@@ -69,6 +71,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: SetupPath.deviceInUse, builder: (context, state) => const DeviceInUseScreen()),
       GoRoute(path: SetupPath.consent, builder: (context, state) => const ConsentScreen()),
       GoRoute(path: SetupPath.onboarding, builder: (context, state) => const OnboardingScreen()),
+      // A chat covers the tabs, like WhatsApp, and Back returns to wherever it was opened from.
+      GoRoute(
+        path: '/chats/:conversationId',
+        builder: (context, state) => ChatScreen(conversationId: state.pathParameters['conversationId']!),
+      ),
       // Each tab keeps its own navigation stack, like Instagram and WhatsApp.
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => HomeShell(shell: shell),
@@ -147,6 +154,7 @@ class _EditOwnProfileRoute extends ConsumerWidget {
 
 Widget _screenFor(AppTab tab) => switch (tab) {
       AppTab.home => const FeedScreen(),
+      AppTab.chat => const ChatsScreen(),
       AppTab.profile => const ProfileScreen(),
       _ => ComingSoonScreen(tab: tab),
     };

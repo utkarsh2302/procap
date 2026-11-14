@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:procap/core/random_uuid.dart';
 import 'package:procap/features/auth/device_repository.dart';
 
 import '../../support/fake_consent_repository.dart';
@@ -49,18 +50,18 @@ void main() {
   group('device id', () {
     test('is a version-4 UUID that the database accepts', () {
       for (var i = 0; i < 200; i++) {
-        expect(isDeviceId(newDeviceId()), isTrue);
+        expect(isDeviceId(randomUuid()), isTrue);
       }
     });
 
     test('ids do not repeat', () {
-      final ids = {for (var i = 0; i < 1000; i++) newDeviceId()};
+      final ids = {for (var i = 0; i < 1000; i++) randomUuid()};
       expect(ids, hasLength(1000));
     });
 
     test('version and variant bits are set even when the random bytes are all ones or all zeros', () {
-      expect(isDeviceId(newDeviceId(_FixedRandom(255))), isTrue);
-      expect(isDeviceId(newDeviceId(_FixedRandom(0))), isTrue);
+      expect(isDeviceId(randomUuid(_FixedRandom(255))), isTrue);
+      expect(isDeviceId(randomUuid(_FixedRandom(0))), isTrue);
     });
 
     test('rejects anything else', () {

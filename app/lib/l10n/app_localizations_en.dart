@@ -796,4 +796,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorRemovedFromGroup => 'An admin removed you from this group.';
+
+  @override
+  String get shareButton => 'Share';
+
+  @override
+  String get shareMyProfile => 'Share my profile';
+
+  @override
+  String get shareCardProfile => 'Real estate professional on ProCap';
+
+  @override
+  String get shareCardCertificate => 'Earned a certificate in';
+
+  @override
+  String get shareCardBadge => 'Unlocked the badge';
+
+  @override
+  String get shareCardScore => 'New score';
+
+  @override
+  String get shareCardFooter =>
+      'Scan to see my profile. Get your own on ProCap.';
+
+  @override
+  String get shareCardMessage => 'See my ProCap profile:';
 }

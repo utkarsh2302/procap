@@ -1405,6 +1405,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'An admin removed you from this group.'**
   String get errorRemovedFromGroup;
+
+  /// No description provided for @shareButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get shareButton;
+
+  /// No description provided for @shareMyProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Share my profile'**
+  String get shareMyProfile;
+
+  /// No description provided for @shareCardProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Real estate professional on ProCap'**
+  String get shareCardProfile;
+
+  /// No description provided for @shareCardCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Earned a certificate in'**
+  String get shareCardCertificate;
+
+  /// No description provided for @shareCardBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocked the badge'**
+  String get shareCardBadge;
+
+  /// No description provided for @shareCardScore.
+  ///
+  /// In en, this message translates to:
+  /// **'New score'**
+  String get shareCardScore;
+
+  /// No description provided for @shareCardFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan to see my profile. Get your own on ProCap.'**
+  String get shareCardFooter;
+
+  /// No description provided for @shareCardMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'See my ProCap profile:'**
+  String get shareCardMessage;
 }
 
 class _AppLocalizationsDelegate

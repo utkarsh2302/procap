@@ -12,10 +12,11 @@ class Profile {
     this.skills = const [],
     this.education,
     this.experienceYears,
+    this.shareCode,
   });
 
   /// The columns to select for a [Profile]; nothing private.
-  static const columns = 'id, full_name, city, company_name, avatar_path, skills, education, experience_years';
+  static const columns = 'id, full_name, city, company_name, avatar_path, skills, education, experience_years, share_code';
 
   factory Profile.fromRow(Map<String, dynamic> row) => Profile(
         id: row['id'] as String,
@@ -26,6 +27,7 @@ class Profile {
         skills: (row['skills'] as List<dynamic>).cast<String>(),
         education: row['education'] as String?,
         experienceYears: row['experience_years'] as int?,
+        shareCode: row['share_code'] as String?,
       );
 
   final String id;
@@ -36,4 +38,7 @@ class Profile {
   final List<String> skills;
   final String? education;
   final int? experienceYears;
+
+  /// Carried by the person's share links: opens their public profile and says who invited a new person.
+  final String? shareCode;
 }

@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:procap/features/network/connections_repository.dart';
+import 'package:procap/features/profile/profile_repository.dart';
 
 import 'test_people.dart';
 
@@ -30,5 +31,11 @@ void main() {
     expect(await ashaNetwork.isFollowing(ravi.id, asha.id), isTrue);
     await ashaNetwork.unfollow(ravi.id);
     expect(await ashaNetwork.isFollowing(ravi.id, asha.id), isFalse);
+  });
+
+  test('a profile comes with its share code, for share cards and invite links', () async {
+    final asha = await signUp('AshaShare');
+    final profile = await ProfileRepository(asha.client).fetchProfile(asha.id);
+    expect(profile?.shareCode, matches(RegExp(r'^[a-hj-km-np-z2-9]{8}$')));
   });
 }

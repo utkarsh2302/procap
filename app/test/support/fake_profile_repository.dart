@@ -13,7 +13,7 @@ class FakeProfileRepository implements ProfileRepository {
     if (profileExists) profiles[FakeAuthService.userId] = defaultProfile;
   }
 
-  static const defaultProfile = Profile(id: FakeAuthService.userId, fullName: 'Asha Sharma', city: City.jaipur);
+  static const defaultProfile = Profile(id: FakeAuthService.userId, fullName: 'Asha Sharma', city: City.jaipur, shareCode: 'ab3cd4ef');
 
   /// Profiles by person id, as the database would hold them.
   final Map<String, Profile> profiles = {};

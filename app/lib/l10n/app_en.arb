@@ -414,5 +414,13 @@
   "groupDescription": "About the group (optional)",
   "threadTitle": "Your question or topic",
   "threadDetails": "Details (optional)",
-  "errorRemovedFromGroup": "An admin removed you from this group."
+  "errorRemovedFromGroup": "An admin removed you from this group.",
+  "shareButton": "Share",
+  "shareMyProfile": "Share my profile",
+  "shareCardProfile": "Real estate professional on ProCap",
+  "shareCardCertificate": "Earned a certificate in",
+  "shareCardBadge": "Unlocked the badge",
+  "shareCardScore": "New score",
+  "shareCardFooter": "Scan to see my profile. Get your own on ProCap.",
+  "shareCardMessage": "See my ProCap profile:"
 }

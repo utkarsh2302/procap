@@ -6,6 +6,8 @@ import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_service.dart';
+import '../sharing/share_card.dart';
+import '../sharing/share_card_screen.dart';
 import '../verification/verification_repository.dart';
 import '../verification/verification_screen.dart';
 import 'profile_providers.dart';
@@ -34,6 +36,18 @@ class ProfileScreen extends ConsumerWidget {
                     children: [
                       ProfileView(profile: profile),
                       const SizedBox(height: Spacing.x6),
+                      // The sharing loop starts here: a card for WhatsApp Status with the person's invite link.
+                      if (profile.shareCode case final shareCode?) ...[
+                        FilledButton.icon(
+                          onPressed: () => showShareCard(
+                            context,
+                            ShareCard.profile(name: profile.fullName, photoPath: profile.photoPath, shareCode: shareCode),
+                          ),
+                          icon: const Icon(Icons.share),
+                          label: Text(l10n.shareMyProfile),
+                        ),
+                        const SizedBox(height: Spacing.x3),
+                      ],
                       OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
                         onPressed: () => context.push('/profile/edit'),

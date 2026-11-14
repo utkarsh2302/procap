@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:procap/features/chat/chat_cache.dart';
 import 'package:procap/features/chat/chat_controller.dart';
 import 'package:procap/features/chat/chat_message.dart';
+import 'package:procap/features/chat/chat_repository.dart';
 import 'package:procap/features/chat/chat_screen.dart';
 import 'package:procap/features/moderation/report_reason.dart';
 import 'package:procap/features/moderation/report_repository.dart';
@@ -42,7 +43,7 @@ void main() {
   }
 
   FakeChatRepository chatWithRavi({List<ChatMessage> messages = const []}) => FakeChatRepository(chats: [sampleChat()])
-    ..partners[chatId] = (id: ravi, name: 'Ravi Meena', photoPath: null)
+    ..infos[chatId] = const ChatInfo(members: [me, ChatMember(id: ravi, name: 'Ravi Meena')])
     ..messages[chatId] = [...messages];
 
   testWidgets('the Chat tab lists chats newest first, with the last message', (tester) async {

@@ -9,6 +9,8 @@ import '../features/consent/consent_screen.dart';
 import '../features/consent/privacy_choices_screen.dart';
 import '../features/chat/chat_screen.dart';
 import '../features/chat/chats_screen.dart';
+import '../features/chat/group_info_screen.dart';
+import '../features/chat/new_group_screen.dart';
 import '../features/feed/comments_screen.dart';
 import '../features/network/network_screen.dart';
 import '../features/feed/feed_screen.dart';
@@ -73,9 +75,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: SetupPath.consent, builder: (context, state) => const ConsentScreen()),
       GoRoute(path: SetupPath.onboarding, builder: (context, state) => const OnboardingScreen()),
       // A chat covers the tabs, like WhatsApp, and Back returns to wherever it was opened from.
+      GoRoute(path: '/chats/new-group', builder: (context, state) => const NewGroupScreen()),
       GoRoute(
         path: '/chats/:conversationId',
         builder: (context, state) => ChatScreen(conversationId: state.pathParameters['conversationId']!),
+        routes: [
+          GoRoute(path: 'info', builder: (context, state) => GroupInfoScreen(conversationId: state.pathParameters['conversationId']!)),
+        ],
       ),
       // Each tab keeps its own navigation stack, like Instagram and WhatsApp.
       StatefulShellRoute.indexedStack(

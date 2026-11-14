@@ -13,8 +13,42 @@ const chatPageSize = 50;
 /// Chats per page of the chat list; matches my_chats() in the database.
 const chatListPageSize = 20;
 
-/// The person a direct chat is with, for the chat screen's title.
-typedef ChatPartner = ({String id, String name, String? photoPath});
+/// Someone in a chat, with how far their phone has received and shown its messages (for the ticks).
+class ChatMember {
+  const ChatMember({required this.id, required this.name, this.photoPath, this.isAdmin = false, this.deliveredUpTo, this.readUpTo});
+
+  final String id;
+  final String name;
+  final String? photoPath;
+  final bool isAdmin;
+  final DateTime? deliveredUpTo;
+  final DateTime? readUpTo;
+
+  ChatMember withReceipt({DateTime? deliveredUpTo, DateTime? readUpTo}) => ChatMember(
+        id: id,
+        name: name,
+        photoPath: photoPath,
+        isAdmin: isAdmin,
+        deliveredUpTo: deliveredUpTo ?? this.deliveredUpTo,
+        readUpTo: readUpTo ?? this.readUpTo,
+      );
+}
+
+/// A chat's name and members: for its title, the sender names in a group, and the ticks.
+class ChatInfo {
+  const ChatInfo({this.groupTitle, required this.members});
+
+  /// Set for groups.
+  final String? groupTitle;
+
+  /// Everyone in the chat whose account still exists, the reader included.
+  final List<ChatMember> members;
+
+  bool get isGroup => groupTitle != null;
+}
+
+/// A live change to someone's ticks.
+typedef ChatReceipt = ({String userId, DateTime? deliveredUpTo, DateTime? readUpTo});
 
 /// Chats and messages. Messages are saved through the database, which then pushes them live to the chat's private
 /// Realtime channel; the app only listens on that channel.
@@ -36,18 +70,51 @@ class ChatRepository {
   Future<String> startDirectChat(String otherPersonId) =>
       _client.rpc<String>('start_direct_conversation', params: {'other_person': otherPersonId});
 
-  /// Who else is in the chat, or null if they deleted their account.
-  Future<ChatPartner?> fetchPartner(String conversationId, String myId) async {
+  /// The chat's name (groups) and its members.
+  Future<ChatInfo> fetchInfo(String conversationId) async {
     final row = await _client
-        .from('conversation_members')
-        .select('profile:profiles!conversation_members_user_id_fkey!inner(id, full_name, avatar_path)')
-        .eq('conversation_id', conversationId)
-        .neq('user_id', myId)
-        .maybeSingle();
-    final profile = row?['profile'] as Map<String, dynamic>?;
-    if (profile == null) return null;
-    return (id: profile['id'] as String, name: profile['full_name'] as String, photoPath: profile['avatar_path'] as String?);
+        .from('conversations')
+        .select('kind, title, members:conversation_members(user_id, role, delivered_up_to, read_up_to, '
+            'profile:profiles!conversation_members_user_id_fkey!inner(full_name, avatar_path))')
+        .eq('id', conversationId)
+        .single();
+    DateTime? time(Object? value) => value == null ? null : DateTime.parse(value as String);
+    return ChatInfo(
+      groupTitle: row['kind'] == 'group' ? row['title'] as String? : null,
+      members: [
+        for (final member in (row['members'] as List<dynamic>).cast<Map<String, dynamic>>())
+          ChatMember(
+            id: member['user_id'] as String,
+            name: (member['profile'] as Map<String, dynamic>)['full_name'] as String,
+            photoPath: (member['profile'] as Map<String, dynamic>)['avatar_path'] as String?,
+            isAdmin: member['role'] == 'admin',
+            deliveredUpTo: time(member['delivered_up_to']),
+            readUpTo: time(member['read_up_to']),
+          ),
+      ],
+    );
   }
+
+  /// Creates a group with the reader as admin and [people] (their connections) as members. Returns its id.
+  Future<String> createGroup(String title, List<String> people) =>
+      _client.rpc<String>('create_group', params: {'title': title, 'people': people});
+
+  /// Admins only: adds connections to the group.
+  Future<void> addGroupMembers(String conversationId, List<String> people) =>
+      _client.rpc<void>('add_group_members', params: {'conversation': conversationId, 'people': people});
+
+  /// Admins remove someone; anyone can remove themselves (leave).
+  Future<void> removeGroupMember(String conversationId, String personId) =>
+      _client.rpc<void>('remove_group_member', params: {'conversation': conversationId, 'person': personId});
+
+  /// The phone has received the chat's messages up to [upTo] and, with [shown], put them on screen.
+  Future<void> markSeen(String conversationId, DateTime upTo, {required bool shown}) => _client.rpc<void>(
+        'mark_chat_seen',
+        params: {'conversation': conversationId, 'up_to': upTo.toUtc().toIso8601String(), 'shown': shown},
+      );
+
+  /// Every chat's messages so far have reached the phone (called when the chat list loads).
+  Future<void> markAllDelivered() => _client.rpc<void>('mark_chats_delivered');
 
   /// The chat's messages, newest first, [chatPageSize] at a time, older than [before].
   Future<List<ChatMessage>> fetchMessages(String conversationId, {ChatMessage? before}) async {
@@ -71,18 +138,31 @@ class ChatRepository {
     return rows.isEmpty ? null : DateTime.parse(rows.single['created_at'] as String);
   }
 
-  /// Listens to the chat live: [onMessage] for each new message, [onConnected] each time the connection starts or
+  /// Listens to the chat live: [onMessage] for each new message, [onReceipt] when someone's ticks change, [onConnected] each time the connection starts or
   /// comes back (fetch what was missed then). Returns a function that stops listening.
   VoidCallback openLiveChat(
     String conversationId, {
     required void Function(ChatMessage message) onMessage,
+    required void Function(ChatReceipt receipt) onReceipt,
     required VoidCallback onConnected,
   }) {
+    DateTime? time(Object? value) => value == null ? null : DateTime.parse(value as String);
     final channel = _client.channel('conversation:$conversationId', opts: const RealtimeChannelConfig(private: true));
     channel
         .onBroadcast(
           event: 'message',
           callback: (broadcast) => onMessage(ChatMessage.fromRow(broadcast['payload'] as Map<String, dynamic>)),
+        )
+        .onBroadcast(
+          event: 'receipt',
+          callback: (broadcast) {
+            final receipt = broadcast['payload'] as Map<String, dynamic>;
+            onReceipt((
+              userId: receipt['user_id'] as String,
+              deliveredUpTo: time(receipt['delivered_up_to']),
+              readUpTo: time(receipt['read_up_to']),
+            ));
+          },
         )
         .subscribe((status, error) {
       if (status == RealtimeSubscribeStatus.subscribed) onConnected();

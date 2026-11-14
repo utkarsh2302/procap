@@ -52,8 +52,11 @@ class ChatsController extends AsyncNotifier<ChatsState> {
   }
 
   Future<ChatsState> _fetchFirstPage() async {
-    final chats = await ref.read(chatRepositoryProvider).fetchChats();
+    final repository = ref.read(chatRepositoryProvider);
+    final chats = await repository.fetchChats();
     ref.read(chatCacheProvider).saveChats(chats);
+    // The list's messages have reached this phone: the senders see two ticks. Best effort.
+    repository.markAllDelivered().catchError((Object _) {});
     return ChatsState(chats: chats, hasMore: chats.length == chatListPageSize);
   }
 }

@@ -1,18 +1,22 @@
-/// One row of the chat list: who the chat is with and its last message.
+/// One row of the chat list: a direct chat (who it is with) or a group (its name), and the last message.
 class ChatSummary {
   const ChatSummary({
     required this.conversationId,
-    required this.otherPersonId,
-    required this.otherName,
-    required this.otherPhotoPath,
+    this.groupTitle,
+    this.otherPersonId,
+    this.otherName,
+    this.otherPhotoPath,
     required this.lastMessageAt,
     required this.lastMessagePreview,
     required this.lastSenderId,
   });
 
   final String conversationId;
-  final String otherPersonId;
-  final String otherName;
+
+  /// Set for groups; direct chats have the other person instead.
+  final String? groupTitle;
+  final String? otherPersonId;
+  final String? otherName;
   final String? otherPhotoPath;
   final DateTime lastMessageAt;
 
@@ -20,11 +24,17 @@ class ChatSummary {
   final String lastMessagePreview;
   final String? lastSenderId;
 
+  bool get isGroup => groupTitle != null;
+
+  /// The group's name, or the other person's.
+  String get name => groupTitle ?? otherName ?? '';
+
   /// From a my_chats() row, or the copy saved on the phone (same shape).
   factory ChatSummary.fromRow(Map<String, dynamic> row) => ChatSummary(
         conversationId: row['conversation_id'] as String,
-        otherPersonId: row['other_person_id'] as String,
-        otherName: row['other_name'] as String,
+        groupTitle: row['kind'] == 'group' ? row['title'] as String? : null,
+        otherPersonId: row['other_person_id'] as String?,
+        otherName: row['other_name'] as String?,
         otherPhotoPath: row['other_photo_path'] as String?,
         lastMessageAt: DateTime.parse(row['last_message_at'] as String),
         lastMessagePreview: row['last_message_preview'] as String,
@@ -33,6 +43,8 @@ class ChatSummary {
 
   Map<String, Object?> toRow() => {
         'conversation_id': conversationId,
+        'kind': isGroup ? 'group' : 'direct',
+        'title': groupTitle,
         'other_person_id': otherPersonId,
         'other_name': otherName,
         'other_photo_path': otherPhotoPath,

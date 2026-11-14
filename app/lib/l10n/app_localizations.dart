@@ -1075,6 +1075,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Report message'**
   String get reportMessage;
+
+  /// No description provided for @messageDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get messageDelivered;
+
+  /// No description provided for @messageRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get messageRead;
+
+  /// No description provided for @newGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'New group'**
+  String get newGroup;
+
+  /// No description provided for @groupName.
+  ///
+  /// In en, this message translates to:
+  /// **'Group name'**
+  String get groupName;
+
+  /// No description provided for @createGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Create group'**
+  String get createGroup;
+
+  /// No description provided for @chooseMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose people'**
+  String get chooseMembers;
+
+  /// No description provided for @groupMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get groupMembers;
+
+  /// No description provided for @groupAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get groupAdmin;
+
+  /// No description provided for @addPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Add people'**
+  String get addPeople;
+
+  /// No description provided for @removeFromGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get removeFromGroup;
+
+  /// No description provided for @leaveGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave group'**
+  String get leaveGroup;
+
+  /// No description provided for @addButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addButton;
+
+  /// No description provided for @groupNeedsPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one person.'**
+  String get groupNeedsPeople;
+
+  /// No description provided for @errorNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'You can only add people you are connected with.'**
+  String get errorNotConnected;
 }
 
 class _AppLocalizationsDelegate

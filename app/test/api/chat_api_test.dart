@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:procap/core/random_uuid.dart';
 import 'package:procap/features/chat/chat_message.dart';
 import 'package:procap/features/chat/chat_repository.dart';
+import 'package:procap/features/network/connections_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'test_people.dart';
@@ -21,13 +22,14 @@ void main() {
 
     final conversationId = await ashaChats.startDirectChat(ravi.id);
     expect(await raviChats.startDirectChat(asha.id), conversationId);
-    expect((await raviChats.fetchPartner(conversationId, ravi.id))?.name, 'AshaChat');
+    expect((await raviChats.fetchInfo(conversationId)).members.map((member) => member.name), unorderedEquals(['AshaChat', 'RaviChat']));
 
     final connected = Completer<void>();
     final live = <ChatMessage>[];
     final close = raviChats.openLiveChat(
       conversationId,
       onMessage: live.add,
+      onReceipt: (_) {},
       onConnected: () => connected.isCompleted ? null : connected.complete(),
     );
     addTearDown(close);
@@ -95,6 +97,33 @@ void main() {
     await expectLater(
       chats.startDirectChat(others.last.id),
       throwsA(isA<PostgrestException>().having((error) => error.message, 'message', 'stranger_chat_limit')),
+    );
+  });
+
+  test('a group made from connections chats, lists by its name, and records who has read', () async {
+    final asha = await signUp('AshaGroup');
+    final ravi = await signUp('RaviGroup');
+    final neha = await signUp('NehaGroup');
+    for (final other in [ravi, neha]) {
+      await ConnectionsRepository(asha.client).request(other.id);
+      await ConnectionsRepository(other.client).accept(asha.id);
+    }
+    final ashaChats = ChatRepository(asha.client);
+    final groupId = await ashaChats.createGroup('Jaipur plots team', [ravi.id, neha.id]);
+
+    final message = ChatMessage(id: randomUuid(), conversationId: groupId, senderId: ravi.id, body: 'Site visit at 5', createdAt: DateTime.now());
+    final savedAt = await ChatRepository(ravi.client).send(message);
+    final nehaChats = ChatRepository(neha.client);
+    expect((await nehaChats.fetchChats()).single.name, 'Jaipur plots team');
+    await nehaChats.markSeen(groupId, savedAt!, shown: true);
+
+    final info = await ashaChats.fetchInfo(groupId);
+    expect(info.groupTitle, 'Jaipur plots team');
+    expect(info.members.singleWhere((member) => member.id == asha.id).isAdmin, isTrue);
+    expect(info.members.singleWhere((member) => member.id == neha.id).readUpTo, savedAt);
+    await expectLater(
+      ChatRepository(ravi.client).removeGroupMember(groupId, neha.id),
+      throwsA(isA<PostgrestException>().having((error) => error.message, 'message', 'not_admin')),
     );
   });
 }

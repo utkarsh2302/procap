@@ -591,4 +591,47 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get reportMessage => 'Report message';
+
+  @override
+  String get messageDelivered => 'Delivered';
+
+  @override
+  String get messageRead => 'Read';
+
+  @override
+  String get newGroup => 'New group';
+
+  @override
+  String get groupName => 'Group name';
+
+  @override
+  String get createGroup => 'Create group';
+
+  @override
+  String get chooseMembers => 'Choose people';
+
+  @override
+  String get groupMembers => 'Members';
+
+  @override
+  String get groupAdmin => 'Admin';
+
+  @override
+  String get addPeople => 'Add people';
+
+  @override
+  String get removeFromGroup => 'Remove';
+
+  @override
+  String get leaveGroup => 'Leave group';
+
+  @override
+  String get addButton => 'Add';
+
+  @override
+  String get groupNeedsPeople => 'Choose at least one person.';
+
+  @override
+  String get errorNotConnected =>
+      'You can only add people you are connected with.';
 }

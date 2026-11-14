@@ -3,15 +3,27 @@ import 'package:intl/intl.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
+import 'chat_controller.dart';
 import 'chat_message.dart';
 
 /// One message as a bubble: the reader's own on the right, the other person's on the left, like WhatsApp.
-/// The reader's own show a clock while sending and a tick once sent; a failed one says so and retries on tap.
+/// The reader's own show [tick] (a clock while sending, then one or two ticks); a failed one says so and retries on
+/// tap. In a group, others' messages show [senderName] on top.
 class MessageBubble extends StatelessWidget {
-  const MessageBubble({super.key, required this.message, required this.mine, this.onRetry, this.onLongPress});
+  const MessageBubble({
+    super.key,
+    required this.message,
+    required this.mine,
+    this.tick,
+    this.senderName,
+    this.onRetry,
+    this.onLongPress,
+  });
 
   final ChatMessage message;
   final bool mine;
+  final MessageTick? tick;
+  final String? senderName;
   final VoidCallback? onRetry;
 
   /// Long press on someone else's message reports it, like WhatsApp.
@@ -36,18 +48,26 @@ class MessageBubble extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (senderName case final name?)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(name, style: theme.textTheme.labelLarge?.copyWith(color: colors.primary)),
+              ),
             Text(message.body, style: theme.textTheme.bodyLarge?.copyWith(color: failed ? colors.onErrorContainer : foreground)),
             const SizedBox(height: Spacing.x1),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(time, style: theme.textTheme.bodySmall?.copyWith(color: failed ? colors.onErrorContainer : foreground)),
-                if (mine) ...[
+                if (tick case final tick?) ...[
                   const SizedBox(width: Spacing.x1),
-                  switch (message.status) {
-                    MessageStatus.sending => Icon(Icons.schedule, size: 16, color: foreground, semanticLabel: l10n.messageSending),
-                    MessageStatus.sent => Icon(Icons.done, size: 16, color: foreground, semanticLabel: l10n.messageSentLabel),
-                    MessageStatus.failed => Icon(Icons.error_outline, size: 16, color: colors.onErrorContainer),
+                  switch (tick) {
+                    MessageTick.sending => Icon(Icons.schedule, size: 16, color: foreground, semanticLabel: l10n.messageSending),
+                    MessageTick.sent => Icon(Icons.done, size: 16, color: foreground, semanticLabel: l10n.messageSentLabel),
+                    MessageTick.delivered =>
+                      Icon(Icons.done_all, size: 16, color: foreground, semanticLabel: l10n.messageDelivered),
+                    MessageTick.read => Icon(Icons.done_all, size: 16, color: colors.primary, semanticLabel: l10n.messageRead),
+                    MessageTick.failed => Icon(Icons.error_outline, size: 16, color: colors.onErrorContainer),
                   },
                 ],
               ],

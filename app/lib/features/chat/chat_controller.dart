@@ -6,14 +6,47 @@ import 'chat_cache.dart';
 import 'chat_message.dart';
 import 'chat_repository.dart';
 
-/// A chat's messages so far, newest first, and whether older ones can be loaded.
+/// A chat's messages so far, newest first, whether older ones can be loaded, and tick changes received live.
 class ChatState {
-  const ChatState({required this.messages, required this.hasOlder, this.loadOlderError});
+  const ChatState({required this.messages, required this.hasOlder, this.loadOlderError, this.liveReceipts = const {}});
 
   final List<ChatMessage> messages;
   final bool hasOlder;
   final Object? loadOlderError;
+
+  /// Tick changes since the chat opened, by member id; newer than what [chatInfoProvider] loaded.
+  final Map<String, ChatReceipt> liveReceipts;
+
+  ChatState copyWith({List<ChatMessage>? messages, bool? hasOlder, Object? loadOlderError, Map<String, ChatReceipt>? liveReceipts}) =>
+      ChatState(
+        messages: messages ?? this.messages,
+        hasOlder: hasOlder ?? this.hasOlder,
+        loadOlderError: loadOlderError,
+        liveReceipts: liveReceipts ?? this.liveReceipts,
+      );
 }
+
+/// The ticks on the reader's own message, like WhatsApp: one grey tick when saved, two when every other member's
+/// phone has it, two blue when everyone has seen it.
+enum MessageTick { sending, failed, sent, delivered, read }
+
+/// [message]'s tick, from the members' receipts ([info], updated by [live]).
+MessageTick tickFor(ChatMessage message, String myId, ChatInfo? info, Map<String, ChatReceipt> live) {
+  if (message.status == MessageStatus.sending) return MessageTick.sending;
+  if (message.status == MessageStatus.failed) return MessageTick.failed;
+  final others = info?.members.where((member) => member.id != myId).toList() ?? const [];
+  if (others.isEmpty) return MessageTick.sent;
+  bool reached(DateTime? upTo) => upTo != null && !upTo.isBefore(message.createdAt);
+  DateTime? latest(DateTime? loaded, DateTime? live) => live == null || (loaded != null && loaded.isAfter(live)) ? loaded : live;
+  final receipts = [for (final member in others) (member, live[member.id])];
+  if (receipts.every((pair) => reached(latest(pair.$1.readUpTo, pair.$2?.readUpTo)))) return MessageTick.read;
+  if (receipts.every((pair) => reached(latest(pair.$1.deliveredUpTo, pair.$2?.deliveredUpTo)))) return MessageTick.delivered;
+  return MessageTick.sent;
+}
+
+final chatInfoProvider = FutureProvider.autoDispose.family<ChatInfo, String>(
+  (ref, conversationId) => ref.watch(chatRepositoryProvider).fetchInfo(conversationId),
+);
 
 final chatProvider = AsyncNotifierProvider.autoDispose.family<ChatController, ChatState, String>(ChatController.new);
 
@@ -28,7 +61,7 @@ class ChatController extends AsyncNotifier<ChatState> {
   @override
   Future<ChatState> build() async {
     final repository = ref.watch(chatRepositoryProvider);
-    final closeLive = repository.openLiveChat(conversationId, onMessage: _received, onConnected: _catchUp);
+    final closeLive = repository.openLiveChat(conversationId, onMessage: _received, onReceipt: _receiptChanged, onConnected: _catchUp);
     ref.onDispose(closeLive);
     final saved = ref.watch(chatCacheProvider).messages(conversationId);
     if (saved.isNotEmpty) {
@@ -37,6 +70,7 @@ class ChatController extends AsyncNotifier<ChatState> {
     }
     final messages = await repository.fetchMessages(conversationId);
     _save(messages);
+    Future.microtask(_markRead);
     return ChatState(messages: messages, hasOlder: messages.length == chatPageSize);
   }
 
@@ -75,11 +109,11 @@ class ChatController extends AsyncNotifier<ChatState> {
       final older = await ref.read(chatRepositoryProvider).fetchMessages(conversationId, before: oldest);
       if (!ref.mounted) return;
       final latest = state.value ?? current;
-      state = AsyncData(ChatState(messages: _merged(latest.messages, older), hasOlder: older.length == chatPageSize));
+      state = AsyncData(latest.copyWith(messages: _merged(latest.messages, older), hasOlder: older.length == chatPageSize));
     } catch (error) {
       if (!ref.mounted) return;
       final latest = state.value ?? current;
-      state = AsyncData(ChatState(messages: latest.messages, hasOlder: true, loadOlderError: error));
+      state = AsyncData(latest.copyWith(hasOlder: true, loadOlderError: error));
     } finally {
       _loadingOlder = false;
     }
@@ -102,7 +136,22 @@ class ChatController extends AsyncNotifier<ChatState> {
   }
 
   void _received(ChatMessage message) {
-    if (ref.mounted && state.hasValue) _put(message);
+    if (!ref.mounted || !state.hasValue) return;
+    _put(message);
+    _markRead();
+  }
+
+  void _receiptChanged(ChatReceipt receipt) {
+    final current = state.value;
+    if (!ref.mounted || current == null) return;
+    state = AsyncData(current.copyWith(loadOlderError: current.loadOlderError, liveReceipts: {...current.liveReceipts, receipt.userId: receipt}));
+  }
+
+  /// The chat is open, so everything in it has been seen. Best effort: the next open marks it again.
+  Future<void> _markRead() async {
+    final newest = state.value?.messages.where((message) => message.status == MessageStatus.sent).firstOrNull;
+    if (!ref.mounted || newest == null) return;
+    await ref.read(chatRepositoryProvider).markSeen(conversationId, newest.createdAt, shown: true).catchError((Object _) {});
   }
 
   /// Fetches the newest page and merges it in. If more came in than one page holds, the newest page replaces the
@@ -117,8 +166,9 @@ class ChatController extends AsyncNotifier<ChatState> {
       final replace = !overlaps && newest.length == chatPageSize;
       final unsent = current.messages.where((message) => message.status != MessageStatus.sent);
       final messages = replace ? _merged(newest, unsent) : _merged(current.messages, newest);
-      state = AsyncData(ChatState(messages: messages, hasOlder: replace || current.hasOlder));
+      state = AsyncData(current.copyWith(messages: messages, hasOlder: replace || current.hasOlder));
       _save(messages);
+      await _markRead();
     } catch (_) {
       // Offline: the saved messages stay on screen, and the next reconnect tries again.
     }
@@ -131,7 +181,7 @@ class ChatController extends AsyncNotifier<ChatState> {
     final current = state.value;
     if (current == null) return;
     final messages = _merged(current.messages, [message]);
-    state = AsyncData(ChatState(messages: messages, hasOlder: current.hasOlder, loadOlderError: current.loadOlderError));
+    state = AsyncData(current.copyWith(messages: messages, loadOlderError: current.loadOlderError));
     _save(messages);
   }
 

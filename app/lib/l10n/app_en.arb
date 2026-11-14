@@ -296,5 +296,19 @@
   "noConnections": "No connections yet. Connect with people you may know.",
   "noSuggestions": "No suggestions right now.",
   "errorStrangerChatLimit": "You can start 5 chats with people you are not connected to. Connect with this person to chat.",
-  "reportMessage": "Report message"
+  "reportMessage": "Report message",
+  "messageDelivered": "Delivered",
+  "messageRead": "Read",
+  "newGroup": "New group",
+  "groupName": "Group name",
+  "createGroup": "Create group",
+  "chooseMembers": "Choose people",
+  "groupMembers": "Members",
+  "groupAdmin": "Admin",
+  "addPeople": "Add people",
+  "removeFromGroup": "Remove",
+  "leaveGroup": "Leave group",
+  "addButton": "Add",
+  "groupNeedsPeople": "Choose at least one person.",
+  "errorNotConnected": "You can only add people you are connected with."
 }

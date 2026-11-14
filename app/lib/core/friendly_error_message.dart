@@ -22,6 +22,9 @@ String friendlyErrorMessage(Object error, AppLocalizations l10n) {
       // Raised by start_direct_conversation() after the free chats with non-connections.
       case 'stranger_chat_limit':
         return l10n.errorStrangerChatLimit;
+      // Raised by create_group() and add_group_members().
+      case 'not_connected':
+        return l10n.errorNotConnected;
     }
   }
   return l10n.errorGeneric;

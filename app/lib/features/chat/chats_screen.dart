@@ -10,6 +10,7 @@ import '../auth/auth_service.dart';
 import '../feed/post_card.dart';
 import '../profile/profile_photo.dart';
 import 'chat_summary.dart';
+import 'group_avatar.dart';
 import 'chats_controller.dart';
 
 /// The Chat tab: every chat, newest message first, like WhatsApp's Chats screen.
@@ -23,6 +24,11 @@ class ChatsScreen extends ConsumerWidget {
     final chats = ref.watch(chatsProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.tabChat)),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => context.push('/chats/new-group'),
+        icon: const Icon(Icons.group_add),
+        label: Text(l10n.newGroup),
+      ),
       body: RefreshIndicator(
         onRefresh: () => ref.read(chatsProvider.notifier).refresh().catchError((Object error) {
           if (context.mounted) {
@@ -74,8 +80,8 @@ class _ChatRow extends ConsumerWidget {
     final mine = chat.lastSenderId == ref.watch(authServiceProvider).currentUserId;
     return ListTile(
       minVerticalPadding: Spacing.x3,
-      leading: ProfileAvatar(photoPath: chat.otherPhotoPath, radius: 24),
-      title: Text(chat.otherName, style: theme.textTheme.titleMedium),
+      leading: chat.isGroup ? const GroupAvatar() : ProfileAvatar(photoPath: chat.otherPhotoPath, radius: 24),
+      title: Text(chat.name, style: theme.textTheme.titleMedium),
       subtitle: Text(
         mine ? l10n.chatPreviewMine(chat.lastMessagePreview) : chat.lastMessagePreview,
         maxLines: 1,

@@ -5,6 +5,9 @@ import 'package:procap/features/chat/chat_summary.dart';
 
 import 'fake_auth_service.dart';
 
+/// The reader, as a chat member.
+const me = ChatMember(id: FakeAuthService.userId, name: 'Asha Sharma');
+
 /// Chats in memory, for tests. [deliverLive] and [reconnect] play the server's live connection.
 class FakeChatRepository implements ChatRepository {
   FakeChatRepository({List<ChatSummary>? chats}) : chats = chats ?? [];
@@ -13,9 +16,11 @@ class FakeChatRepository implements ChatRepository {
 
   /// Per conversation, newest first.
   final Map<String, List<ChatMessage>> messages = {};
-  final Map<String, ChatPartner> partners = {};
+  final Map<String, ChatInfo> infos = {};
   final List<ChatMessage> sent = [];
-  final Map<String, ({void Function(ChatMessage) onMessage, VoidCallback onConnected})> _live = {};
+  final List<({String conversationId, DateTime upTo, bool shown})> seenMarks = [];
+  int markAllDeliveredCalls = 0;
+  final Map<String, ({void Function(ChatMessage) onMessage, void Function(ChatReceipt) onReceipt, VoidCallback onConnected})> _live = {};
   Object? sendError;
   Object? startError;
   Object? fetchError;
@@ -31,12 +36,41 @@ class FakeChatRepository implements ChatRepository {
   Future<String> startDirectChat(String otherPersonId) async {
     if (startError case final error?) throw error;
     final conversationId = 'chat-with-$otherPersonId';
-    partners[conversationId] ??= (id: otherPersonId, name: 'Ravi Meena', photoPath: null);
+    infos[conversationId] ??= ChatInfo(members: [me, ChatMember(id: otherPersonId, name: 'Ravi Meena')]);
     return conversationId;
   }
 
   @override
-  Future<ChatPartner?> fetchPartner(String conversationId, String myId) async => partners[conversationId];
+  Future<ChatInfo> fetchInfo(String conversationId) async => infos[conversationId] ?? const ChatInfo(members: [me]);
+
+  @override
+  Future<String> createGroup(String title, List<String> people) async {
+    final conversationId = 'group-${infos.length}';
+    infos[conversationId] = ChatInfo(
+      groupTitle: title,
+      members: [const ChatMember(id: FakeAuthService.userId, name: 'Asha Sharma', isAdmin: true), for (final id in people) ChatMember(id: id, name: id)],
+    );
+    return conversationId;
+  }
+
+  @override
+  Future<void> addGroupMembers(String conversationId, List<String> people) async {
+    final info = infos[conversationId]!;
+    infos[conversationId] = ChatInfo(groupTitle: info.groupTitle, members: [...info.members, for (final id in people) ChatMember(id: id, name: id)]);
+  }
+
+  @override
+  Future<void> removeGroupMember(String conversationId, String personId) async {
+    final info = infos[conversationId]!;
+    infos[conversationId] = ChatInfo(groupTitle: info.groupTitle, members: info.members.where((member) => member.id != personId).toList());
+  }
+
+  @override
+  Future<void> markSeen(String conversationId, DateTime upTo, {required bool shown}) async =>
+      seenMarks.add((conversationId: conversationId, upTo: upTo, shown: shown));
+
+  @override
+  Future<void> markAllDelivered() async => markAllDeliveredCalls++;
 
   @override
   Future<List<ChatMessage>> fetchMessages(String conversationId, {ChatMessage? before}) async {
@@ -63,9 +97,10 @@ class FakeChatRepository implements ChatRepository {
   VoidCallback openLiveChat(
     String conversationId, {
     required void Function(ChatMessage message) onMessage,
+    required void Function(ChatReceipt receipt) onReceipt,
     required VoidCallback onConnected,
   }) {
-    _live[conversationId] = (onMessage: onMessage, onConnected: onConnected);
+    _live[conversationId] = (onMessage: onMessage, onReceipt: onReceipt, onConnected: onConnected);
     return () => _live.remove(conversationId);
   }
 
@@ -76,6 +111,9 @@ class FakeChatRepository implements ChatRepository {
     (messages[message.conversationId] ??= []).insert(0, message);
     _live[message.conversationId]?.onMessage(message);
   }
+
+  /// Someone's ticks changing, live.
+  void deliverReceipt(String conversationId, ChatReceipt receipt) => _live[conversationId]?.onReceipt(receipt);
 
   /// The live connection coming back after being offline.
   void reconnect(String conversationId) => _live[conversationId]?.onConnected();

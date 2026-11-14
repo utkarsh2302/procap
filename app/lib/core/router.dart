@@ -12,6 +12,11 @@ import '../features/chat/chats_screen.dart';
 import '../features/chat/group_info_screen.dart';
 import '../features/chat/new_group_screen.dart';
 import '../features/feed/comments_screen.dart';
+import '../features/groups/group_forms.dart';
+import '../features/groups/group_members_screen.dart';
+import '../features/groups/group_screen.dart';
+import '../features/groups/groups_screen.dart';
+import '../features/groups/thread_screen.dart';
 import '../features/network/network_screen.dart';
 import '../features/notifications/notification_settings_screen.dart';
 import '../features/notifications/notifications_screen.dart';
@@ -147,6 +152,26 @@ List<RouteBase> _subRoutesFor(AppTab tab) => switch (tab) {
           GoRoute(path: 'verify', builder: (context, state) => const VerificationScreen()),
           GoRoute(path: 'network', builder: (context, state) => const NetworkScreen()),
           GoRoute(path: 'notifications', builder: (context, state) => const NotificationSettingsScreen()),
+          GoRoute(
+            path: 'groups',
+            builder: (context, state) => const GroupsScreen(),
+            routes: [
+              GoRoute(path: 'new', builder: (context, state) => NewCommunityGroupScreen(parentId: state.uri.queryParameters['parent'])),
+              GoRoute(
+                path: ':groupId',
+                builder: (context, state) => GroupScreen(groupId: state.pathParameters['groupId']!),
+                routes: [
+                  GoRoute(path: 'members', builder: (context, state) => GroupMembersScreen(groupId: state.pathParameters['groupId']!)),
+                  GoRoute(path: 'new-thread', builder: (context, state) => NewThreadScreen(groupId: state.pathParameters['groupId']!)),
+                  GoRoute(
+                    path: 'threads/:threadId',
+                    builder: (context, state) =>
+                        ThreadScreen(groupId: state.pathParameters['groupId']!, threadId: state.pathParameters['threadId']!),
+                  ),
+                ],
+              ),
+            ],
+          ),
           GoRoute(path: 'people/:userId', builder: (context, state) => PersonScreen(userId: state.pathParameters['userId']!)),
         ],
       _ => [],

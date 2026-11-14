@@ -1,0 +1,64 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Items loaded so far, whether more can be loaded, and why the last attempt to load more failed.
+class PagedList<T> {
+  const PagedList({required this.items, required this.hasMore, this.loadMoreError});
+
+  final List<T> items;
+  final bool hasMore;
+  final Object? loadMoreError;
+}
+
+/// A list loaded [pageSize] items at a time with a cursor: the first page on build, the next on [loadMore].
+/// Subclasses say how to fetch a page after a given item.
+abstract class PagedListController<T> extends AsyncNotifier<PagedList<T>> {
+  bool _loadingMore = false;
+
+  int get pageSize;
+
+  /// The page after [after], or the first page when it is null.
+  Future<List<T>> fetchPage(T? after);
+
+  @override
+  Future<PagedList<T>> build() async {
+    final items = await fetchPage(null);
+    return PagedList(items: items, hasMore: items.length == pageSize);
+  }
+
+  /// Appends the next page. Does nothing while a page is loading, or when there is no more.
+  Future<void> loadMore() async {
+    final current = state.value;
+    if (current == null || !current.hasMore || _loadingMore || current.items.isEmpty) return;
+    _loadingMore = true;
+    try {
+      final next = await fetchPage(current.items.last);
+      if (!ref.mounted) return;
+      final latest = state.value ?? current;
+      state = AsyncData(PagedList(items: [...latest.items, ...next], hasMore: next.length == pageSize));
+    } catch (error) {
+      if (!ref.mounted) return;
+      final latest = state.value ?? current;
+      state = AsyncData(PagedList(items: latest.items, hasMore: true, loadMoreError: error));
+    } finally {
+      _loadingMore = false;
+    }
+  }
+
+  /// Changes the items that match, keeping the rest of the list as it is.
+  void updateWhere(bool Function(T item) matches, T Function(T item) update) {
+    final current = state.value;
+    if (!ref.mounted || current == null) return;
+    state = AsyncData(PagedList(
+      items: [for (final item in current.items) matches(item) ? update(item) : item],
+      hasMore: current.hasMore,
+      loadMoreError: current.loadMoreError,
+    ));
+  }
+
+  /// Adds [item] at the end (the reader's new reply), unless a page already brought it.
+  void append(T item, {required bool Function(T existing) isSame}) {
+    final current = state.value;
+    if (!ref.mounted || current == null || current.items.any(isSame)) return;
+    state = AsyncData(PagedList(items: [...current.items, item], hasMore: current.hasMore, loadMoreError: current.loadMoreError));
+  }
+}

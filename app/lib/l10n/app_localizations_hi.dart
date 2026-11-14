@@ -715,4 +715,85 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get pause => 'Pause';
+
+  @override
+  String get groups => 'Groups';
+
+  @override
+  String get myGroups => 'My groups';
+
+  @override
+  String get noGroupsYet =>
+      'You are not in any group yet. Join one below or create your own.';
+
+  @override
+  String groupsInCity(String city) {
+    return 'Groups in $city';
+  }
+
+  @override
+  String memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String upvoteCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count upvotes',
+      one: '1 upvote',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String replyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count replies',
+      one: '1 reply',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get newThread => 'New thread';
+
+  @override
+  String get addSubGroup => 'Add sub-group';
+
+  @override
+  String get joinGroup => 'Join group';
+
+  @override
+  String get joinToRead => 'Join the group to read and start threads.';
+
+  @override
+  String get noThreadsYet => 'No threads yet. Start the first one!';
+
+  @override
+  String get noRepliesYet => 'No replies yet.';
+
+  @override
+  String get writeReply => 'Write a reply';
+
+  @override
+  String get groupDescription => 'About the group (optional)';
+
+  @override
+  String get threadTitle => 'Your question or topic';
+
+  @override
+  String get threadDetails => 'Details (optional)';
+
+  @override
+  String get errorRemovedFromGroup => 'An admin removed you from this group.';
 }

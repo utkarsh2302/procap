@@ -70,6 +70,12 @@ class ProfileScreen extends ConsumerWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/profile/network'),
             ),
+            ListTile(
+              leading: const Icon(Icons.forum_outlined),
+              title: Text(l10n.groups),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/profile/groups'),
+            ),
             const Divider(height: Spacing.x8),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: Spacing.x4),

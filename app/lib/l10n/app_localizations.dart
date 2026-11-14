@@ -1297,6 +1297,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pause'**
   String get pause;
+
+  /// No description provided for @groups.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get groups;
+
+  /// No description provided for @myGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'My groups'**
+  String get myGroups;
+
+  /// No description provided for @noGroupsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not in any group yet. Join one below or create your own.'**
+  String get noGroupsYet;
+
+  /// No description provided for @groupsInCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups in {city}'**
+  String groupsInCity(String city);
+
+  /// No description provided for @memberCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 member} other{{count} members}}'**
+  String memberCount(int count);
+
+  /// No description provided for @upvoteCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 upvote} other{{count} upvotes}}'**
+  String upvoteCount(int count);
+
+  /// No description provided for @replyCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 reply} other{{count} replies}}'**
+  String replyCount(int count);
+
+  /// No description provided for @newThread.
+  ///
+  /// In en, this message translates to:
+  /// **'New thread'**
+  String get newThread;
+
+  /// No description provided for @addSubGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Add sub-group'**
+  String get addSubGroup;
+
+  /// No description provided for @joinGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Join group'**
+  String get joinGroup;
+
+  /// No description provided for @joinToRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Join the group to read and start threads.'**
+  String get joinToRead;
+
+  /// No description provided for @noThreadsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No threads yet. Start the first one!'**
+  String get noThreadsYet;
+
+  /// No description provided for @noRepliesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No replies yet.'**
+  String get noRepliesYet;
+
+  /// No description provided for @writeReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a reply'**
+  String get writeReply;
+
+  /// No description provided for @groupDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'About the group (optional)'**
+  String get groupDescription;
+
+  /// No description provided for @threadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your question or topic'**
+  String get threadTitle;
+
+  /// No description provided for @threadDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details (optional)'**
+  String get threadDetails;
+
+  /// No description provided for @errorRemovedFromGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'An admin removed you from this group.'**
+  String get errorRemovedFromGroup;
 }
 
 class _AppLocalizationsDelegate

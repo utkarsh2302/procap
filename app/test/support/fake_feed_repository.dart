@@ -15,6 +15,9 @@ class FakeFeedRepository implements FeedRepository {
   /// While set, every fetchPage call fails with this error.
   Object? fetchError;
 
+  /// When set, each next page repeats the post it continues after (as a ranked feed can when scores move).
+  bool repeatLastPostOnNextPage = false;
+
   /// While set, every createPost call fails with this error.
   Object? createError;
 
@@ -54,6 +57,8 @@ class FakeFeedRepository implements FeedRepository {
     if (error != null) throw error;
     final matching = tag == null ? posts : posts.where((post) => post.tags.contains(tag)).toList();
     final start = after == null ? 0 : matching.indexWhere((post) => post.id == after.id) + 1;
+    // Plays a ranked post moving across the cursor: the next page starts with the last post again.
+    if (after != null && repeatLastPostOnNextPage) return [after, ...matching.skip(start).take(feedPageSize - 1)];
     return matching.skip(start).take(feedPageSize).toList();
   }
 

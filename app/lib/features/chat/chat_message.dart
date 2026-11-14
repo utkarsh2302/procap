@@ -72,7 +72,7 @@ class ChatMessage {
         'media_duration_ms': mediaDurationMs,
       };
 
-  ChatMessage copyWith({MessageStatus? status, DateTime? createdAt, bool dropLocalMedia = false}) => ChatMessage(
+  ChatMessage copyWith({MessageStatus? status, DateTime? createdAt}) => ChatMessage(
         id: id,
         conversationId: conversationId,
         senderId: senderId,
@@ -84,7 +84,7 @@ class ChatMessage {
         mediaHeight: mediaHeight,
         mediaDurationMs: mediaDurationMs,
         status: status ?? this.status,
-        localMedia: dropLocalMedia ? null : localMedia,
+        localMedia: localMedia,
       );
 
   ChatMessage withStatus(MessageStatus status) => copyWith(status: status);

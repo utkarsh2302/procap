@@ -240,6 +240,63 @@ void main() {
     expect(find.text('Never mind'), findsOneWidget);
   });
 
+  testWidgets('tapping the person at the top of a chat opens their profile', (tester) async {
+    usePhoneScreen(tester);
+    final profiles = FakeProfileRepository(profileExists: true);
+    profiles.profiles[ravi] = const Profile(id: ravi, fullName: 'Ravi Meena', city: City.jaipur, companyName: 'Shree Homes');
+    await pumpProCapApp(tester, profiles: profiles, chats: chatWithRavi());
+    await openChatWithRavi(tester);
+
+    await tester.tap(find.descendant(of: find.byType(AppBar), matching: find.text('Ravi Meena')));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Jaipur · Shree Homes'), findsOneWidget);
+  });
+
+  testWidgets('while a chat cannot load, nothing can be typed into it (it would be lost)', (tester) async {
+    usePhoneScreen(tester);
+    final chats = chatWithRavi();
+    await pumpProCapApp(tester, chats: chats);
+    await openChatTab(tester);
+    chats.fetchError = AuthRetryableFetchException(message: 'offline');
+    await tester.tap(find.text('Ravi Meena'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No internet. Check your connection and try again.'), findsOneWidget);
+    expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
+  });
+
+  testWidgets('a message that did not send is still there after leaving the chat and coming back', (tester) async {
+    usePhoneScreen(tester);
+    final chats = chatWithRavi()..sendError = AuthRetryableFetchException(message: 'offline');
+    await pumpProCapApp(tester, chats: chats);
+    await openChatWithRavi(tester);
+    await sendMessage(tester, 'Call me at 5');
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ravi Meena'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Call me at 5'), findsOneWidget);
+    expect(find.text('Not sent. Tap to try again.'), findsOneWidget);
+  });
+
+  testWidgets('if the server saved a message but the answer was lost, it shows as sent, not failed', (tester) async {
+    usePhoneScreen(tester);
+    final chats = chatWithRavi();
+    await pumpProCapApp(tester, chats: chats);
+    await openChatWithRavi(tester);
+    chats.beforeSendFails = (message) => chats.deliverLive(message.withStatus(MessageStatus.sent));
+    chats.sendError = AuthRetryableFetchException(message: 'connection dropped');
+
+    await sendMessage(tester, 'See you there');
+
+    expect(find.text('See you there'), findsOneWidget);
+    expect(find.text('Not sent. Tap to try again.'), findsNothing);
+  });
+
   test('one person\'s saved chats are deleted when someone else signs in on the phone', () async {
     SharedPreferences.setMockInitialValues({});
     final preferences = await SharedPreferences.getInstance();

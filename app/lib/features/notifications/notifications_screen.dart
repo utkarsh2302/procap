@@ -44,14 +44,14 @@ class NotificationsScreen extends ConsumerWidget {
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(notificationsProvider.future).then((_) {}, onError: (_) {}),
         child: switch (ref.watch(notificationsProvider)) {
-          AsyncValue(:final value?) when value.notifications.isEmpty => ListView(
+          AsyncValue(:final value?) when value.items.isEmpty => ListView(
               padding: const EdgeInsets.all(Spacing.x6),
               children: [Text(l10n.notificationsEmpty, style: theme.textTheme.bodyLarge, textAlign: TextAlign.center)],
             ),
           AsyncValue(:final value?) => ListView.builder(
-              itemCount: value.notifications.length + 1,
+              itemCount: value.items.length + 1,
               itemBuilder: (context, index) {
-                if (index < value.notifications.length) return _NotificationRow(notification: value.notifications[index]);
+                if (index < value.items.length) return _NotificationRow(notification: value.items[index]);
                 if (value.loadMoreError case final error?) {
                   return TextButton(
                     onPressed: ref.read(notificationsProvider.notifier).loadMore,

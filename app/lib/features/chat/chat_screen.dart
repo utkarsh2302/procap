@@ -66,7 +66,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     return InkWell(
       onTap: () => groupTitle != null
           ? context.push('/chats/${widget.conversationId}/info')
-          : context.push('/home/people/${other?.id}'),
+          : context.push('/people/${other?.id}'),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
         child: Row(
@@ -86,8 +86,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final info = ref.watch(chatInfoProvider(widget.conversationId)).value;
     final names = {for (final member in info?.members ?? const <ChatMember>[]) member.id: member.name};
     final controller = ref.read(chatProvider(widget.conversationId).notifier);
+    final positions = {for (final (index, message) in state.messages.indexed) message.id: index};
     return ListView.builder(
       reverse: true,
+      // Each bubble keeps its own state (a playing voice note) when new messages shift the list.
+      findChildIndexCallback: (key) => key is ValueKey<String> ? positions[key.value] : null,
       padding: const EdgeInsets.symmetric(horizontal: Spacing.x3, vertical: Spacing.x2),
       itemCount: state.messages.length + 1,
       itemBuilder: (context, index) {
@@ -95,6 +98,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           final message = state.messages[index];
           final mine = message.senderId == me;
           return MessageBubble(
+            key: ValueKey(message.id),
             message: message,
             mine: mine,
             tick: mine ? tickFor(message, me, info, state.liveReceipts) : null,

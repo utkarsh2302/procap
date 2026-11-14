@@ -8,6 +8,9 @@ final voiceRecorderProvider = Provider<VoiceRecorder>((ref) {
   return recorder;
 });
 
+/// What happened when recording was asked to start.
+enum VoiceStart { started, justAllowed, notAllowed }
+
 /// Longest voice note; the database refuses longer ones.
 const maxVoiceNoteLength = Duration(minutes: 5);
 
@@ -16,16 +19,19 @@ class VoiceRecorder {
   final _recorder = AudioRecorder();
   DateTime? _startedAt;
 
-  /// Starts recording. Returns false if the person did not allow the microphone.
-  Future<bool> start() async {
-    if (!await _recorder.hasPermission()) return false;
+  /// Starts recording, if the microphone is allowed. When the phone has to ask first, it asks and does not start:
+  /// the dialog interrupts the press, so the person presses again once they have allowed it.
+  Future<VoiceStart> start() async {
+    if (!await _recorder.hasPermission(request: false)) {
+      return await _recorder.hasPermission() ? VoiceStart.justAllowed : VoiceStart.notAllowed;
+    }
     final folder = await getTemporaryDirectory();
     await _recorder.start(
       const RecordConfig(encoder: AudioEncoder.aacLc, bitRate: 32000, sampleRate: 22050, numChannels: 1),
       path: '${folder.path}/voice-${DateTime.now().microsecondsSinceEpoch}.m4a',
     );
     _startedAt = DateTime.now();
-    return true;
+    return VoiceStart.started;
   }
 
   /// Stops and returns the recording and its length, or null if nothing was recorded.

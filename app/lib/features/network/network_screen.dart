@@ -45,8 +45,8 @@ class NetworkScreen extends ConsumerWidget {
             },
             _Heading(l10n.myConnections),
             ...switch (connections) {
-              AsyncValue(:final value?) when value.people.isEmpty => [_Note(l10n.noConnections)],
-              AsyncValue(:final value?) => [for (final person in value.people) _PersonRow(person: person)],
+              AsyncValue(:final value?) when value.items.isEmpty => [_Note(l10n.noConnections)],
+              AsyncValue(:final value?) => [for (final person in value.items) _PersonRow(person: person)],
               AsyncValue(:final error?) => [
                   _Note(friendlyErrorMessage(error, l10n)),
                   TextButton(onPressed: () => ref.invalidate(myConnectionsProvider), child: Text(l10n.tryAgain)),

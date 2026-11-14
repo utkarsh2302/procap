@@ -51,7 +51,12 @@ class FeedController extends AsyncNotifier<FeedState> {
       final next = await ref.read(feedRepositoryProvider).fetchPage(after: current.posts.last, tag: tag);
       final latest = _stillContinues(current, generation);
       if (latest == null) return;
-      state = AsyncData(FeedState(posts: [...latest.posts, ...next], hasMore: next.length == feedPageSize));
+      // Ranked scores move with likes and comments between pages, so a post can come again: show it once.
+      final shown = {for (final post in latest.posts) post.id};
+      state = AsyncData(FeedState(
+        posts: [...latest.posts, ...next.where((post) => !shown.contains(post.id))],
+        hasMore: next.length == feedPageSize,
+      ));
     } catch (error) {
       final latest = _stillContinues(current, generation);
       if (latest == null) return;

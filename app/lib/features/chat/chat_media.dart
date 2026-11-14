@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 
+import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../feed/post.dart';
@@ -83,15 +84,28 @@ class _VoiceNotePlayerState extends ConsumerState<VoiceNotePlayer> {
     super.dispose();
   }
 
+  bool _loading = false;
+
   Future<void> _playOrPause() async {
     final path = widget.message.mediaPath;
-    if (path == null) return;
+    if (path == null || _loading) return;
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     final player = _player ??= AudioPlayer();
     setState(() {});
     if (player.playing) return player.pause();
-    if (player.audioSource == null) await player.setUrl(await ref.read(chatMediaUrlProvider(path).future));
-    if (player.processingState == ProcessingState.completed) await player.seek(Duration.zero);
-    await player.play();
+    try {
+      if (player.audioSource == null) {
+        _loading = true;
+        await player.setUrl(await ref.read(chatMediaUrlProvider(path).future));
+      }
+      if (player.processingState == ProcessingState.completed) await player.seek(Duration.zero);
+      await player.play();
+    } catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(friendlyErrorMessage(error, l10n))));
+    } finally {
+      _loading = false;
+    }
   }
 
   @override

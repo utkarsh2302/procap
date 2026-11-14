@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:procap/features/feed/feed_controller.dart';
+import 'package:procap/features/feed/feed_screen.dart';
 import 'package:procap/features/feed/post_card.dart';
 import 'package:procap/features/profile/city.dart';
 import 'package:procap/features/profile/profile.dart';
@@ -111,6 +114,19 @@ void main() {
 
     expect(seen, {for (var i = 0; i < 25; i++) 'Post p$i'});
     expect(feeds.fetchCalls, 3, reason: 'pages of 10, 10 and 5, and no request after the last page');
+  });
+
+  testWidgets('a post that comes again on the next page (its rank moved) shows once', (tester) async {
+    final feeds = FakeFeedRepository(posts: [for (var i = 0; i < 15; i++) samplePost(id: 'p$i', minutesAgo: i)])
+      ..repeatLastPostOnNextPage = true;
+    await pumpProCapApp(tester, feeds: feeds);
+
+    await tester.scrollUntilVisible(find.text('Post p14'), 400, scrollable: find.byType(Scrollable).first);
+
+    final container = ProviderScope.containerOf(tester.element(find.byType(FeedList)));
+    final ids = container.read(feedProvider(null)).value!.posts.map((post) => post.id).toList();
+    expect(ids.toSet().length, ids.length);
+    expect(ids, hasLength(15));
   });
 
   testWidgets('if more posts cannot load, the person can try again and carry on', (tester) async {

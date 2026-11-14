@@ -27,15 +27,6 @@ class ChatMember {
   final bool isAdmin;
   final DateTime? deliveredUpTo;
   final DateTime? readUpTo;
-
-  ChatMember withReceipt({DateTime? deliveredUpTo, DateTime? readUpTo}) => ChatMember(
-        id: id,
-        name: name,
-        photoPath: photoPath,
-        isAdmin: isAdmin,
-        deliveredUpTo: deliveredUpTo ?? this.deliveredUpTo,
-        readUpTo: readUpTo ?? this.readUpTo,
-      );
 }
 
 /// A chat's name and members: for its title, the sender names in a group, and the ticks.
@@ -82,7 +73,6 @@ class ChatRepository {
             'profile:profiles!conversation_members_user_id_fkey!inner(full_name, avatar_path))')
         .eq('id', conversationId)
         .single();
-    DateTime? time(Object? value) => value == null ? null : DateTime.parse(value as String);
     return ChatInfo(
       groupTitle: row['kind'] == 'group' ? row['title'] as String? : null,
       members: [
@@ -92,8 +82,8 @@ class ChatRepository {
             name: (member['profile'] as Map<String, dynamic>)['full_name'] as String,
             photoPath: (member['profile'] as Map<String, dynamic>)['avatar_path'] as String?,
             isAdmin: member['role'] == 'admin',
-            deliveredUpTo: time(member['delivered_up_to']),
-            readUpTo: time(member['read_up_to']),
+            deliveredUpTo: _time(member['delivered_up_to']),
+            readUpTo: _time(member['read_up_to']),
           ),
       ],
     );
@@ -130,6 +120,19 @@ class ChatRepository {
     }
     final rows = await query.order('created_at', ascending: false).order('id', ascending: false).limit(chatPageSize);
     return rows.map(ChatMessage.fromRow).toList();
+  }
+
+  /// The saved copy of one message (its newest, should an old id ever be reused), or null.
+  Future<ChatMessage?> fetchMessage(String conversationId, String messageId) async {
+    final row = await _client
+        .from('messages')
+        .select(ChatMessage.columns)
+        .eq('conversation_id', conversationId)
+        .eq('id', messageId)
+        .order('created_at', ascending: false)
+        .limit(1)
+        .maybeSingle();
+    return row == null ? null : ChatMessage.fromRow(row);
   }
 
   /// Saves the message (after uploading its photo or voice note, if any) and returns the server's time for it.
@@ -210,7 +213,6 @@ class ChatRepository {
     required void Function(ChatReceipt receipt) onReceipt,
     required VoidCallback onConnected,
   }) {
-    DateTime? time(Object? value) => value == null ? null : DateTime.parse(value as String);
     final channel = _client.channel('conversation:$conversationId', opts: const RealtimeChannelConfig(private: true));
     channel
         .onBroadcast(
@@ -223,8 +225,8 @@ class ChatRepository {
             final receipt = broadcast['payload'] as Map<String, dynamic>;
             onReceipt((
               userId: receipt['user_id'] as String,
-              deliveredUpTo: time(receipt['delivered_up_to']),
-              readUpTo: time(receipt['read_up_to']),
+              deliveredUpTo: _time(receipt['delivered_up_to']),
+              readUpTo: _time(receipt['read_up_to']),
             ));
           },
         )
@@ -234,3 +236,5 @@ class ChatRepository {
     return () => _client.removeChannel(channel);
   }
 }
+
+DateTime? _time(Object? value) => value == null ? null : DateTime.parse(value as String);

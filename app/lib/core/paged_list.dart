@@ -14,6 +14,10 @@ class PagedList<T> {
 abstract class PagedListController<T> extends AsyncNotifier<PagedList<T>> {
   bool _loadingMore = false;
 
+  /// Goes up on every (re)load, so a page that finishes after a refresh knows it belongs to the old list.
+  /// (Riverpod keeps the same notifier across a refresh, and ref.mounted stays true.)
+  int _generation = 0;
+
   int get pageSize;
 
   /// The page after [after], or the first page when it is null.
@@ -21,6 +25,7 @@ abstract class PagedListController<T> extends AsyncNotifier<PagedList<T>> {
 
   @override
   Future<PagedList<T>> build() async {
+    _generation++;
     final items = await fetchPage(null);
     return PagedList(items: items, hasMore: items.length == pageSize);
   }
@@ -30,13 +35,14 @@ abstract class PagedListController<T> extends AsyncNotifier<PagedList<T>> {
     final current = state.value;
     if (current == null || !current.hasMore || _loadingMore || current.items.isEmpty) return;
     _loadingMore = true;
+    final generation = _generation;
     try {
       final next = await fetchPage(current.items.last);
-      if (!ref.mounted) return;
+      if (!ref.mounted || generation != _generation) return;
       final latest = state.value ?? current;
       state = AsyncData(PagedList(items: [...latest.items, ...next], hasMore: next.length == pageSize));
     } catch (error) {
-      if (!ref.mounted) return;
+      if (!ref.mounted || generation != _generation) return;
       final latest = state.value ?? current;
       state = AsyncData(PagedList(items: latest.items, hasMore: true, loadMoreError: error));
     } finally {

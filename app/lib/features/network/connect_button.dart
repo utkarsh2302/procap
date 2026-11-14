@@ -64,8 +64,19 @@ class _ConnectButtonState extends ConsumerState<ConnectButton> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final status = ref.watch(connectionStatusProvider(widget.personId)).value;
-    if (status == null) return const OutlinedButton(onPressed: null, child: ButtonSpinner());
+    final statusValue = ref.watch(connectionStatusProvider(widget.personId));
+    final status = statusValue.value;
+    if (status == null) {
+      // Could not load (offline): offer to try again rather than spinning for ever.
+      if (statusValue.hasError) {
+        return OutlinedButton.icon(
+          onPressed: () => ref.invalidate(connectionStatusProvider(widget.personId)),
+          icon: const Icon(Icons.refresh),
+          label: Text(l10n.tryAgain),
+        );
+      }
+      return const OutlinedButton(onPressed: null, child: ButtonSpinner());
+    }
     final icon = _busy ? const ButtonSpinner() : null;
     return switch (status) {
       ConnectionStatus.none => FilledButton.icon(

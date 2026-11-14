@@ -19,8 +19,12 @@ final chatsProvider = AsyncNotifierProvider.autoDispose<ChatsController, ChatsSt
 class ChatsController extends AsyncNotifier<ChatsState> {
   bool _loadingMore = false;
 
+  /// Goes up on every (re)load and refresh, so a page that finishes after one is dropped (see PagedListController).
+  int _generation = 0;
+
   @override
   Future<ChatsState> build() async {
+    _generation++;
     final saved = ref.watch(chatCacheProvider).chats();
     if (saved.isNotEmpty) {
       // Offline is fine here: the saved list stays on screen, and pull-to-refresh says why if it fails.
@@ -32,20 +36,22 @@ class ChatsController extends AsyncNotifier<ChatsState> {
 
   /// Reloads the first page, keeping the list on screen meanwhile. Throws if it cannot load.
   Future<void> refresh() async {
+    final generation = ++_generation;
     final fresh = await _fetchFirstPage();
-    if (ref.mounted) state = AsyncData(fresh);
+    if (ref.mounted && generation == _generation) state = AsyncData(fresh);
   }
 
   Future<void> loadMore() async {
     final current = state.value;
     if (current == null || !current.hasMore || _loadingMore || current.chats.isEmpty) return;
     _loadingMore = true;
+    final generation = _generation;
     try {
       final next = await ref.read(chatRepositoryProvider).fetchChats(after: current.chats.last);
-      if (!ref.mounted) return;
+      if (!ref.mounted || generation != _generation) return;
       state = AsyncData(ChatsState(chats: [...current.chats, ...next], hasMore: next.length == chatListPageSize));
     } catch (error) {
-      if (ref.mounted) state = AsyncData(ChatsState(chats: current.chats, hasMore: true, loadMoreError: error));
+      if (ref.mounted && generation == _generation) state = AsyncData(ChatsState(chats: current.chats, hasMore: true, loadMoreError: error));
     } finally {
       _loadingMore = false;
     }

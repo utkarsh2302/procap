@@ -1,15 +1,30 @@
+import 'dart:async';
+
 import 'package:procap/features/chat/voice_recorder.dart';
 
-/// A recorder for tests: [allowed] plays the microphone permission, [length] how long the person spoke.
+/// A recorder for tests: [allowed] plays the microphone permission ([askedNow]: the phone asks during this press),
+/// [length] how long the person spoke, and [starting] can hold the start back to play a slow phone.
 class FakeVoiceRecorder implements VoiceRecorder {
-  FakeVoiceRecorder({this.allowed = true, this.length = const Duration(seconds: 4)});
+  FakeVoiceRecorder({this.allowed = true, this.askedNow = false, this.length = const Duration(seconds: 4)});
 
   bool allowed;
+  bool askedNow;
   Duration length;
+  Completer<void>? starting;
   bool recording = false;
+  int cancels = 0;
 
   @override
-  Future<bool> start() async => recording = allowed;
+  Future<VoiceStart> start() async {
+    if (!allowed) return VoiceStart.notAllowed;
+    if (askedNow) {
+      askedNow = false;
+      return VoiceStart.justAllowed;
+    }
+    await starting?.future;
+    recording = true;
+    return VoiceStart.started;
+  }
 
   @override
   Future<({String path, Duration length})?> stop() async {
@@ -19,7 +34,10 @@ class FakeVoiceRecorder implements VoiceRecorder {
   }
 
   @override
-  Future<void> cancel() async => recording = false;
+  Future<void> cancel() async {
+    recording = false;
+    cancels++;
+  }
 
   @override
   Future<void> dispose() async {}

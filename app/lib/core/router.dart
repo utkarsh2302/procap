@@ -82,6 +82,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: SetupPath.consent, builder: (context, state) => const ConsentScreen()),
       GoRoute(path: SetupPath.onboarding, builder: (context, state) => const OnboardingScreen()),
       // A chat covers the tabs, like WhatsApp, and Back returns to wherever it was opened from.
+      // Someone's profile opened from a chat (which covers the tabs) also covers the tabs: pushing a tab's route from
+      // outside the tab shell would clash with the shell's own pages.
+      GoRoute(path: '/people/:userId', builder: (context, state) => PersonScreen(userId: state.pathParameters['userId']!)),
       GoRoute(path: '/chats/new-group', builder: (context, state) => const NewGroupScreen()),
       GoRoute(
         path: '/chats/:conversationId',

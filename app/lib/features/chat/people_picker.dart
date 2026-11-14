@@ -19,16 +19,16 @@ class ConnectionsPicker extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     return switch (ref.watch(myConnectionsProvider)) {
-      AsyncValue(:final value?) when value.people.isEmpty =>
+      AsyncValue(:final value?) when value.items.isEmpty =>
         SliverToBoxAdapter(child: ListTile(title: Text(l10n.noConnections))),
       AsyncValue(:final value?) => SliverList.builder(
-          itemCount: value.people.length + 1,
+          itemCount: value.items.length + 1,
           itemBuilder: (context, index) {
-            if (index == value.people.length) {
+            if (index == value.items.length) {
               if (value.hasMore) WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(myConnectionsProvider.notifier).loadMore());
               return const SizedBox(height: 96);
             }
-            final person = value.people[index];
+            final person = value.items[index];
             if (exclude.contains(person.id)) return const SizedBox.shrink();
             return CheckboxListTile(
               value: selected.contains(person.id),

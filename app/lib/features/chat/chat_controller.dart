@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show KeepAliveLink;
 
 import '../../core/random_uuid.dart';
 import '../auth/auth_service.dart';
@@ -72,7 +74,8 @@ class ChatController extends AsyncNotifier<ChatState> {
     }
     final messages = await repository.fetchMessages(conversationId);
     _save(messages);
-    Future.microtask(_markRead);
+    // Messages that arrived while this first page loaded were not shown live: fetch them now.
+    Future.microtask(_catchUp);
     return ChatState(messages: messages, hasOlder: messages.length == chatPageSize);
   }
 
@@ -145,37 +148,41 @@ class ChatController extends AsyncNotifier<ChatState> {
 
   Future<void> _deliver(ChatMessage message) async {
     try {
-      final savedAt = await ref.read(chatRepositoryProvider).send(message);
+      final repository = ref.read(chatRepositoryProvider);
+      final savedAt = await repository.send(message);
       if (!ref.mounted || _find(message.id)?.status != MessageStatus.sending) return; // The live copy came first.
-      if (savedAt == null) {
-        // A retry of a message the server already had: fetch its saved copy.
-        await _catchUp();
-        return;
-      }
-      _put(message.copyWith(status: MessageStatus.sent, createdAt: savedAt));
+      if (savedAt != null) return _put(message.copyWith(status: MessageStatus.sent, createdAt: savedAt));
+      // A retry of a message the server already had: take its saved copy.
+      final saved = await repository.fetchMessage(conversationId, message.id);
+      if (ref.mounted && saved != null) _put(saved);
     } catch (_) {
-      // Shown on the message itself ("Not sent. Tap to try again."), so nothing is lost.
-      if (ref.mounted) _put(message.withStatus(MessageStatus.failed));
+      // Shown on the message itself ("Not sent. Tap to try again."), so nothing is lost. Unless the server copy
+      // arrived meanwhile (the save got through and only the answer was lost): then it is sent, not failed.
+      if (ref.mounted && _find(message.id)?.status == MessageStatus.sending) _put(message.withStatus(MessageStatus.failed));
     }
   }
 
   void _received(ChatMessage message) {
-    if (!ref.mounted || !state.hasValue) return;
+    if (!ref.mounted || !state.hasValue) return; // Before the first page, the catch-up after it brings this message.
     _put(message);
     _markRead();
   }
 
   void _receiptChanged(ChatReceipt receipt) {
+    if (!ref.mounted) return; // Broadcasts can still arrive just after the chat closed.
     final current = state.value;
-    if (!ref.mounted || current == null) return;
+    if (current == null) return;
     state = AsyncData(current.copyWith(loadOlderError: current.loadOlderError, liveReceipts: {...current.liveReceipts, receipt.userId: receipt}));
   }
 
-  /// The chat is open, so everything in it has been seen. Best effort: the next open marks it again.
+  /// The chat is open, so everything in it has been seen, if the app is on screen; in the background it has only
+  /// arrived. Best effort: the next open marks it again.
   Future<void> _markRead() async {
     final newest = state.value?.messages.where((message) => message.status == MessageStatus.sent).firstOrNull;
     if (!ref.mounted || newest == null) return;
-    await ref.read(chatRepositoryProvider).markSeen(conversationId, newest.createdAt, shown: true).catchError((Object _) {});
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    final onScreen = lifecycle == null || lifecycle == AppLifecycleState.resumed; // null: no lifecycle news yet
+    await ref.read(chatRepositoryProvider).markSeen(conversationId, newest.createdAt, shown: onScreen).catchError((Object _) {});
   }
 
   /// Fetches the newest page and merges it in. If more came in than one page holds, the newest page replaces the
@@ -189,7 +196,7 @@ class ChatController extends AsyncNotifier<ChatState> {
       final overlaps = newest.any((message) => known.contains(message.id));
       final replace = !overlaps && newest.length == chatPageSize;
       final unsent = current.messages.where((message) => message.status != MessageStatus.sent);
-      final messages = replace ? _merged(newest, unsent) : _merged(current.messages, newest);
+      final messages = replace ? _merged(unsent, newest) : _merged(current.messages, newest);
       state = AsyncData(current.copyWith(messages: messages, hasOlder: replace || current.hasOlder));
       _save(messages);
       await _markRead();
@@ -207,6 +214,22 @@ class ChatController extends AsyncNotifier<ChatState> {
     final messages = _merged(current.messages, [message]);
     state = AsyncData(current.copyWith(messages: messages, loadOlderError: current.loadOlderError));
     _save(messages);
+    _keepWhileUnsent(messages);
+  }
+
+  KeepAliveLink? _keepAlive;
+
+  /// While a message is sending or failed, the chat stays in memory after the screen closes, so "Not sent. Tap to try
+  /// again." (with its text, photo or voice note) is still there on return. ponytail: kept for this app session only;
+  /// save unsent messages on the phone if people lose them to app restarts.
+  void _keepWhileUnsent(List<ChatMessage> messages) {
+    final unsent = messages.any((message) => message.status != MessageStatus.sent);
+    if (unsent) {
+      _keepAlive ??= ref.keepAlive();
+    } else {
+      _keepAlive?.close();
+      _keepAlive = null;
+    }
   }
 
   void _save(List<ChatMessage> messages) => ref.read(chatCacheProvider).saveMessages(conversationId, messages);

@@ -23,6 +23,9 @@ class FakeChatRepository implements ChatRepository {
   final Map<String, ({void Function(ChatMessage) onMessage, void Function(ChatReceipt) onReceipt, VoidCallback onConnected})> _live = {};
   Object? sendError;
   Object? startError;
+
+  /// Runs just before a send fails with [sendError]: plays the server having saved it anyway.
+  void Function(ChatMessage message)? beforeSendFails;
   Object? fetchError;
 
   @override
@@ -111,6 +114,10 @@ class FakeChatRepository implements ChatRepository {
   }
 
   @override
+  Future<ChatMessage?> fetchMessage(String conversationId, String messageId) async =>
+      messages[conversationId]?.where((message) => message.id == messageId).firstOrNull;
+
+  @override
   Future<String> mediaUrl(String path) async => 'https://media.example.test/$path';
 
   @override
@@ -123,11 +130,14 @@ class FakeChatRepository implements ChatRepository {
 
   @override
   Future<DateTime?> send(ChatMessage message) async {
-    if (sendError case final error?) throw error;
+    if (sendError case final error?) {
+      beforeSendFails?.call(message);
+      throw error;
+    }
     if (sent.any((saved) => saved.id == message.id)) return null; // A retry: the server keeps one copy.
     final savedAt = DateTime.now().toUtc();
     sent.add(message);
-    (messages[message.conversationId] ??= []).insert(0, message.copyWith(status: MessageStatus.sent, createdAt: savedAt, dropLocalMedia: true));
+    (messages[message.conversationId] ??= []).insert(0, message.copyWith(status: MessageStatus.sent, createdAt: savedAt));
     return savedAt;
   }
 

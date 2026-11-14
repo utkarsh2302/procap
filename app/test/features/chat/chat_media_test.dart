@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
@@ -90,6 +93,49 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text("Allow the microphone in your phone's settings to send voice messages."), findsOneWidget);
+    expect(chats.sent, isEmpty);
+  });
+
+  testWidgets('letting go of Voice while the microphone is still starting records and sends nothing', (tester) async {
+    final chats = chatWithRavi();
+    final recorder = FakeVoiceRecorder()..starting = Completer<void>();
+    await openChat(tester, chats, recorder: recorder);
+
+    final press = await tester.startGesture(tester.getCenter(voiceButton()));
+    await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
+    await press.up();
+    recorder.starting!.complete();
+    await tester.pumpAndSettle();
+
+    expect(recorder.recording, isFalse);
+    expect(recorder.cancels, 1);
+    expect(chats.sent, isEmpty);
+  });
+
+  testWidgets('the first press, when the phone asks for the microphone, records nothing and says to press again', (tester) async {
+    final chats = chatWithRavi();
+    await openChat(tester, chats, recorder: FakeVoiceRecorder(askedNow: true));
+
+    await tester.longPress(voiceButton());
+    await tester.pumpAndSettle();
+
+    expect(chats.sent, isEmpty);
+    expect(find.text('Hold the Voice button while you speak, then let go to send.'), findsOneWidget);
+  });
+
+  testWidgets('a call interrupting a recording throws it away', (tester) async {
+    final chats = chatWithRavi();
+    final recorder = FakeVoiceRecorder();
+    await openChat(tester, chats, recorder: recorder);
+
+    final press = await tester.startGesture(tester.getCenter(voiceButton()));
+    await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
+    await tester.pump();
+    expect(recorder.recording, isTrue);
+    await press.cancel();
+    await tester.pumpAndSettle();
+
+    expect(recorder.recording, isFalse);
     expect(chats.sent, isEmpty);
   });
 

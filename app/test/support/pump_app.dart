@@ -5,6 +5,7 @@ import 'package:procap/features/auth/auth_service.dart';
 import 'package:procap/features/auth/device_repository.dart';
 import 'package:procap/features/consent/consent_kind.dart';
 import 'package:procap/features/consent/consent_repository.dart';
+import 'package:procap/features/feed/feed_repository.dart';
 import 'package:procap/features/profile/profile_repository.dart';
 import 'package:procap/features/verification/verification_repository.dart';
 import 'package:procap/main.dart';
@@ -13,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'fake_auth_service.dart';
 import 'fake_consent_repository.dart';
 import 'fake_device_repository.dart';
+import 'fake_feed_repository.dart';
 import 'fake_profile_repository.dart';
 import 'fake_verification_repository.dart';
 
@@ -22,7 +24,7 @@ const finishedSetupSettings = <String, Object>{'language': 'en'};
 /// Starts the whole app the way main() does. By default the person has finished setup:
 /// language chosen, signed in, core consent given, profile created.
 /// Pass [savedSettings], [auth], [devices], [consents] or [profiles] to start at an earlier step,
-/// and [verifications] to preset a RERA verification request.
+/// [verifications] to preset a RERA verification request, and [feeds] to preset the Home feed (empty by default).
 Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileRepository profiles})> pumpProCapApp(
   WidgetTester tester, {
   Map<String, Object> savedSettings = finishedSetupSettings,
@@ -31,6 +33,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
   FakeConsentRepository? consents,
   FakeProfileRepository? profiles,
   FakeVerificationRepository? verifications,
+  FakeFeedRepository? feeds,
 }) async {
   SharedPreferences.setMockInitialValues(savedSettings);
   final preferences = await SharedPreferences.getInstance();
@@ -46,6 +49,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
         consentRepositoryProvider.overrideWithValue(consentRepository),
         profileRepositoryProvider.overrideWithValue(profileRepository),
         verificationRepositoryProvider.overrideWithValue(verifications ?? FakeVerificationRepository()),
+        feedRepositoryProvider.overrideWithValue(feeds ?? FakeFeedRepository()),
       ],
       child: const ProCapApp(),
     ),

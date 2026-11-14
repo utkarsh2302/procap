@@ -7,6 +7,8 @@ import '../features/auth/code_screen.dart';
 import '../features/auth/phone_screen.dart';
 import '../features/consent/consent_screen.dart';
 import '../features/consent/privacy_choices_screen.dart';
+import '../features/feed/feed_screen.dart';
+import '../features/feed/new_post_screen.dart';
 import '../features/onboarding/device_in_use_screen.dart';
 import '../features/onboarding/language_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
@@ -111,6 +113,7 @@ String? _redirect(Ref ref, String location) {
 List<RouteBase> _subRoutesFor(AppTab tab) => switch (tab) {
       // Someone else's profile opens from the feed and other lists, so it lives under Home.
       AppTab.home => [
+          GoRoute(path: 'new-post', builder: (context, state) => const NewPostScreen()),
           GoRoute(path: 'people/:userId', builder: (context, state) => PersonScreen(userId: state.pathParameters['userId']!)),
         ],
       AppTab.profile => [
@@ -136,6 +139,7 @@ class _EditOwnProfileRoute extends ConsumerWidget {
 }
 
 Widget _screenFor(AppTab tab) => switch (tab) {
+      AppTab.home => const FeedScreen(),
       AppTab.profile => const ProfileScreen(),
       _ => ComingSoonScreen(tab: tab),
     };

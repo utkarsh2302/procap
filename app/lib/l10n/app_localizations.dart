@@ -679,6 +679,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loading'**
   String get loading;
+
+  /// Main button on the Home feed and title of the screen for writing a post.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a post'**
+  String get writePost;
+
+  /// No description provided for @newPostHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to share?'**
+  String get newPostHint;
+
+  /// No description provided for @postButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Post'**
+  String get postButton;
+
+  /// No description provided for @posted.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted'**
+  String get posted;
+
+  /// No description provided for @feedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No posts yet. Be the first to post!'**
+  String get feedEmpty;
+
+  /// No description provided for @postedJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get postedJustNow;
+
+  /// No description provided for @postedMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min ago'**
+  String postedMinutesAgo(int minutes);
+
+  /// No description provided for @postedHoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, =1{1 hour ago} other{{hours} hours ago}}'**
+  String postedHoursAgo(int hours);
+
+  /// No description provided for @postedDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1 day ago} other{{days} days ago}}'**
+  String postedDaysAgo(int days);
 }
 
 class _AppLocalizationsDelegate

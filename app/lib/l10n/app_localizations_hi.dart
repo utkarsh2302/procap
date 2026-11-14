@@ -337,4 +337,49 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get loading => 'Loading';
+
+  @override
+  String get writePost => 'Write a post';
+
+  @override
+  String get newPostHint => 'What do you want to share?';
+
+  @override
+  String get postButton => 'Post';
+
+  @override
+  String get posted => 'Posted';
+
+  @override
+  String get feedEmpty => 'No posts yet. Be the first to post!';
+
+  @override
+  String get postedJustNow => 'Just now';
+
+  @override
+  String postedMinutesAgo(int minutes) {
+    return '$minutes min ago';
+  }
+
+  @override
+  String postedHoursAgo(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours hours ago',
+      one: '1 hour ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String postedDaysAgo(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
 }

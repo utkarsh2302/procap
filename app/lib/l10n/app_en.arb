@@ -145,5 +145,38 @@
   },
   "verificationTryAgain": "Fix it and send again.",
   "verificationSent": "Sent for review",
-  "loading": "Loading"
+  "loading": "Loading",
+  "writePost": "Write a post",
+  "@writePost": {
+    "description": "Main button on the Home feed and title of the screen for writing a post."
+  },
+  "newPostHint": "What do you want to share?",
+  "postButton": "Post",
+  "posted": "Posted",
+  "feedEmpty": "No posts yet. Be the first to post!",
+  "postedJustNow": "Just now",
+  "postedMinutesAgo": "{minutes} min ago",
+  "@postedMinutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "postedHoursAgo": "{hours, plural, =1{1 hour ago} other{{hours} hours ago}}",
+  "@postedHoursAgo": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "postedDaysAgo": "{days, plural, =1{1 day ago} other{{days} days ago}}",
+  "@postedDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  }
 }

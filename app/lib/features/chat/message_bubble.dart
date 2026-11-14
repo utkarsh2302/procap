@@ -8,11 +8,14 @@ import 'chat_message.dart';
 /// One message as a bubble: the reader's own on the right, the other person's on the left, like WhatsApp.
 /// The reader's own show a clock while sending and a tick once sent; a failed one says so and retries on tap.
 class MessageBubble extends StatelessWidget {
-  const MessageBubble({super.key, required this.message, required this.mine, this.onRetry});
+  const MessageBubble({super.key, required this.message, required this.mine, this.onRetry, this.onLongPress});
 
   final ChatMessage message;
   final bool mine;
   final VoidCallback? onRetry;
+
+  /// Long press on someone else's message reports it, like WhatsApp.
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -61,13 +64,14 @@ class MessageBubble extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: Spacing.x1),
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.8),
-          child: onRetry == null
+          child: onRetry == null && onLongPress == null
               ? bubble
               : Material(
                   type: MaterialType.transparency,
                   child: InkWell(
                     borderRadius: BorderRadius.circular(Radii.container),
                     onTap: onRetry,
+                    onLongPress: onLongPress,
                     child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 48), child: bubble),
                   ),
                 ),

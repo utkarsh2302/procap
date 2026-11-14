@@ -5,6 +5,8 @@ import 'package:procap/features/chat/chat_cache.dart';
 import 'package:procap/features/chat/chat_controller.dart';
 import 'package:procap/features/chat/chat_message.dart';
 import 'package:procap/features/chat/chat_screen.dart';
+import 'package:procap/features/moderation/report_reason.dart';
+import 'package:procap/features/moderation/report_repository.dart';
 import 'package:procap/features/profile/city.dart';
 import 'package:procap/features/profile/profile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,6 +16,7 @@ import '../../support/fake_auth_service.dart';
 import '../../support/fake_chat_repository.dart';
 import '../../support/fake_feed_repository.dart';
 import '../../support/fake_profile_repository.dart';
+import '../../support/fake_report_repository.dart';
 import '../../support/pump_app.dart';
 
 void main() {
@@ -87,6 +90,44 @@ void main() {
     expect(chats.sent.single.body, 'Is the plot available?');
     expect(find.text('Is the plot available?'), findsOneWidget);
     expect(find.byIcon(Icons.done), findsOneWidget);
+  });
+
+  testWidgets('after the 5 free chats with non-connections, Message explains why it cannot open a 6th', (tester) async {
+    usePhoneScreen(tester);
+    final profiles = FakeProfileRepository(profileExists: true);
+    profiles.profiles[ravi] = const Profile(id: ravi, fullName: 'Ravi Meena', city: City.jaipur);
+    final chats = FakeChatRepository()..startError = const PostgrestException(message: 'stranger_chat_limit', code: 'P0001');
+    await pumpProCapApp(tester, profiles: profiles, chats: chats, feeds: FakeFeedRepository(posts: [samplePost(id: 'p1')]));
+    await tester.tap(find.text('Ravi Meena'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Message'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ChatScreen), findsNothing);
+    expect(find.text('You can start 5 chats with people you are not connected to. Connect with this person to chat.'), findsOneWidget);
+  });
+
+  testWidgets('long-pressing someone else\'s message reports it; your own cannot be reported', (tester) async {
+    usePhoneScreen(tester);
+    final reports = FakeReportRepository();
+    final chats = chatWithRavi(messages: [
+      sampleMessage(id: 'm2', body: 'Mine', senderId: FakeAuthService.userId),
+      sampleMessage(id: 'm1', body: 'Send the token money first', minutesAgo: 1),
+    ]);
+    await pumpProCapApp(tester, chats: chats, reports: reports);
+    await openChatWithRavi(tester);
+
+    await tester.longPress(find.text('Mine'));
+    await tester.pumpAndSettle();
+    expect(find.text('Report message'), findsNothing);
+
+    await tester.longPress(find.text('Send the token money first'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fake or fraud'));
+    await tester.pumpAndSettle();
+
+    expect(reports.reports, [(ReportSubject.message, 'm1', ReportReason.scam)]);
   });
 
   testWidgets('your own profile has no Message button', (tester) async {

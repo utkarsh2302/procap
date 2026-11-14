@@ -584,4 +584,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noSuggestions => 'No suggestions right now.';
+
+  @override
+  String get errorStrangerChatLimit =>
+      'You can start 5 chats with people you are not connected to. Connect with this person to chat.';
+
+  @override
+  String get reportMessage => 'Report message';
 }

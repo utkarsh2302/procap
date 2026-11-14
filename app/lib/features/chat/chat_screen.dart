@@ -8,6 +8,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_service.dart';
+import '../moderation/report_repository.dart';
+import '../moderation/report_sheet.dart';
 import '../profile/profile_photo.dart';
 import 'chat_controller.dart';
 import 'chat_message.dart';
@@ -107,6 +109,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             message: message,
             mine: message.senderId == me,
             onRetry: message.status == MessageStatus.failed ? () => controller.retry(message.id) : null,
+            onLongPress: message.senderId == me ? null : () => showReportSheet(context, ref, ReportSubject.message, message.id),
           );
         }
         if (state.loadOlderError case final error?) {

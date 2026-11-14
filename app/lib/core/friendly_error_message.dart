@@ -14,7 +14,15 @@ String friendlyErrorMessage(Object error, AppLocalizations l10n) {
       _ => l10n.errorGeneric,
     };
   }
-  // Raised by the database's posting limits (private.enforce_rate_limit).
-  if (error is PostgrestException && error.message == 'rate_limited') return l10n.errorPostingTooFast;
+  if (error is PostgrestException) {
+    switch (error.message) {
+      // Raised by the database's posting limits (private.enforce_rate_limit).
+      case 'rate_limited':
+        return l10n.errorPostingTooFast;
+      // Raised by start_direct_conversation() after the free chats with non-connections.
+      case 'stranger_chat_limit':
+        return l10n.errorStrangerChatLimit;
+    }
+  }
   return l10n.errorGeneric;
 }

@@ -27,7 +27,11 @@ Future<void> showReportSheet(BuildContext context, WidgetRef ref, ReportSubject 
             Padding(
               padding: const EdgeInsets.fromLTRB(Spacing.x4, 0, Spacing.x4, Spacing.x2),
               child: Text(
-                subject == ReportSubject.post ? l10n.reportPost : l10n.reportComment,
+                switch (subject) {
+                  ReportSubject.post => l10n.reportPost,
+                  ReportSubject.comment => l10n.reportComment,
+                  ReportSubject.message => l10n.reportMessage,
+                },
                 style: Theme.of(context).textTheme.titleLarge,
               ),
             ),

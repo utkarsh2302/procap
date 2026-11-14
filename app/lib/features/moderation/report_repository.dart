@@ -6,7 +6,7 @@ import 'report_reason.dart';
 final reportRepositoryProvider = Provider<ReportRepository>((ref) => ReportRepository(Supabase.instance.client));
 
 /// What can be reported; matches reports.subject_type in the database.
-enum ReportSubject { post, comment }
+enum ReportSubject { post, comment, message }
 
 /// Sends reports to the BrickBytes moderation queue.
 class ReportRepository {
@@ -14,7 +14,7 @@ class ReportRepository {
 
   final SupabaseClient _client;
 
-  /// Reports the post or comment. Reporting the same thing twice counts once and is not an error.
+  /// Reports the post, comment or chat message. Reporting the same thing twice counts once and is not an error.
   Future<void> report(ReportSubject subject, String subjectId, ReportReason reason) async {
     try {
       await _client.from('reports').insert({'subject_type': subject.name, 'subject_id': subjectId, 'reason': reason.name});

@@ -84,4 +84,17 @@ void main() {
 
     expect(await outcome.future.timeout(const Duration(seconds: 20)), isNot(RealtimeSubscribeStatus.subscribed));
   });
+
+  test('the sixth new chat with a non-connection is refused with the message the app explains', () async {
+    final asha = await signUp('AshaLimit');
+    final others = [for (var i = 1; i <= 6; i++) await signUp('Stranger$i')];
+    final chats = ChatRepository(asha.client);
+    for (final other in others.take(5)) {
+      await chats.startDirectChat(other.id);
+    }
+    await expectLater(
+      chats.startDirectChat(others.last.id),
+      throwsA(isA<PostgrestException>().having((error) => error.message, 'message', 'stranger_chat_limit')),
+    );
+  });
 }

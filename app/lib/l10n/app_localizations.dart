@@ -1063,6 +1063,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No suggestions right now.'**
   String get noSuggestions;
+
+  /// No description provided for @errorStrangerChatLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You can start 5 chats with people you are not connected to. Connect with this person to chat.'**
+  String get errorStrangerChatLimit;
+
+  /// No description provided for @reportMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Report message'**
+  String get reportMessage;
 }
 
 class _AppLocalizationsDelegate

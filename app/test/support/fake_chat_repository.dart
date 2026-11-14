@@ -17,6 +17,7 @@ class FakeChatRepository implements ChatRepository {
   final List<ChatMessage> sent = [];
   final Map<String, ({void Function(ChatMessage) onMessage, VoidCallback onConnected})> _live = {};
   Object? sendError;
+  Object? startError;
   Object? fetchError;
 
   @override
@@ -28,6 +29,7 @@ class FakeChatRepository implements ChatRepository {
 
   @override
   Future<String> startDirectChat(String otherPersonId) async {
+    if (startError case final error?) throw error;
     final conversationId = 'chat-with-$otherPersonId';
     partners[conversationId] ??= (id: otherPersonId, name: 'Ravi Meena', photoPath: null);
     return conversationId;

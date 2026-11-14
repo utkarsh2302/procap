@@ -2,7 +2,7 @@
 -- anyone already linked. Follows: only as yourself.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(22);
+select plan(24);
 
 insert into auth.users (id, phone, aud, role) values
   ('a0000000-0000-0000-0000-000000000001', '910000000001', 'authenticated', 'authenticated'),
@@ -62,6 +62,10 @@ set local request.jwt.claims = '{"sub": "d0000000-0000-0000-0000-000000000004", 
 select is(public.connection_status('a0000000-0000-0000-0000-000000000001'), 'requested', 'Vikram is not told he was declined');
 select throws_ok($$select status from public.connections$$, '42501', null, '... and cannot read the status column to find out');
 select is(public.request_connection('a0000000-0000-0000-0000-000000000001'), 'requested', '... and asking again does nothing');
+select public.remove_connection('a0000000-0000-0000-0000-000000000001');
+select is(public.request_connection('a0000000-0000-0000-0000-000000000001'), 'requested', '... nor cancelling and asking again');
+set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000001", "role": "authenticated"}';
+select is((select count(*) from public.connection_requests()), 0::bigint, '... so the declined request never comes back');
 
 -- Someone outside the pair sees nothing of it.
 set local request.jwt.claims = '{"sub": "e0000000-0000-0000-0000-000000000005", "role": "authenticated"}';

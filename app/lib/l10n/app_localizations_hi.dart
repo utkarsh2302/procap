@@ -13,362 +13,361 @@ class AppLocalizationsHi extends AppLocalizations {
   String get appName => 'ProCap';
 
   @override
-  String get tabHome => 'Home';
+  String get tabHome => 'होम';
 
   @override
-  String get tabLearn => 'Learn';
+  String get tabLearn => 'सीखें';
 
   @override
-  String get tabPlay => 'Play';
+  String get tabPlay => 'खेलें';
 
   @override
-  String get tabChat => 'Chat';
+  String get tabChat => 'चैट';
 
   @override
-  String get tabProfile => 'Profile';
+  String get tabProfile => 'प्रोफ़ाइल';
 
   @override
-  String get comingSoon => 'Coming soon';
+  String get comingSoon => 'जल्द आ रहा है';
 
   @override
-  String get appearance => 'Appearance';
+  String get appearance => 'दिखावट';
 
   @override
-  String get themeSystem => 'Phone setting';
+  String get themeSystem => 'फ़ोन की सेटिंग';
 
   @override
-  String get themeLight => 'Light';
+  String get themeLight => 'हल्का';
 
   @override
-  String get themeDark => 'Dark';
+  String get themeDark => 'गहरा';
 
   @override
-  String get loginTitle => 'Enter your mobile number';
+  String get loginTitle => 'अपना मोबाइल नंबर डालें';
 
   @override
-  String get loginSubtitle => 'We will send a 6-digit code by SMS.';
+  String get loginSubtitle => 'हम SMS से 6 अंकों का कोड भेजेंगे।';
 
   @override
-  String get phoneLabel => 'Mobile number';
+  String get phoneLabel => 'मोबाइल नंबर';
 
   @override
-  String get getCode => 'Get code';
+  String get getCode => 'कोड पाएँ';
 
   @override
-  String get codeTitle => 'Enter the code';
+  String get codeTitle => 'कोड डालें';
 
   @override
   String codeSentTo(String phone) {
-    return 'Sent by SMS to $phone';
+    return '$phone पर SMS से भेजा गया';
   }
 
   @override
-  String get codeLabel => '6-digit code';
+  String get codeLabel => '6 अंकों का कोड';
 
   @override
-  String get continueButton => 'Continue';
+  String get continueButton => 'आगे बढ़ें';
 
   @override
-  String get changeNumber => 'Change number';
+  String get changeNumber => 'नंबर बदलें';
 
   @override
-  String get resendCode => 'Send the code again';
+  String get resendCode => 'कोड फिर से भेजें';
 
   @override
   String resendIn(int seconds) {
-    return 'Send again in $seconds seconds';
+    return '$seconds सेकंड में फिर से भेजें';
   }
 
   @override
-  String get codeSentAgain => 'New code sent';
+  String get codeSentAgain => 'नया कोड भेजा गया';
 
   @override
   String get errorWrongCode =>
-      'That code is not right. Check the SMS and try again.';
+      'यह कोड सही नहीं है। SMS देखें और फिर से कोशिश करें।';
 
   @override
   String get errorTooManyTries =>
-      'Too many tries. Please wait a few minutes and try again.';
+      'बहुत बार कोशिश हो गई। कुछ मिनट रुककर फिर से कोशिश करें।';
 
   @override
   String get errorNoInternet =>
-      'No internet. Check your connection and try again.';
+      'इंटरनेट नहीं है। कनेक्शन जाँचें और फिर से कोशिश करें।';
 
   @override
-  String get errorGeneric => 'Something went wrong. Please try again.';
+  String get errorGeneric => 'कुछ गड़बड़ हो गई। फिर से कोशिश करें।';
 
   @override
-  String get signOut => 'Sign out';
+  String get signOut => 'साइन आउट';
 
   @override
-  String get starting => 'Getting your profile ready';
+  String get starting => 'आपकी प्रोफ़ाइल तैयार हो रही है';
 
   @override
-  String get profileUnavailable => 'We could not load your profile.';
+  String get profileUnavailable => 'आपकी प्रोफ़ाइल लोड नहीं हो पाई।';
 
   @override
-  String get tryAgain => 'Try again';
+  String get tryAgain => 'फिर से कोशिश करें';
 
   @override
-  String get onboardingTitle => 'Tell us about you';
+  String get onboardingTitle => 'अपने बारे में बताएँ';
 
   @override
-  String get onboardingSubtitle =>
-      'Other associates and companies will see this.';
+  String get onboardingSubtitle => 'दूसरे एसोसिएट और कंपनियाँ यह देखेंगे।';
 
   @override
-  String get addPhoto => 'Add photo';
+  String get addPhoto => 'फ़ोटो जोड़ें';
 
   @override
-  String get changePhoto => 'Change photo';
+  String get changePhoto => 'फ़ोटो बदलें';
 
   @override
-  String get takePhoto => 'Take a photo';
+  String get takePhoto => 'फ़ोटो खींचें';
 
   @override
-  String get choosePhoto => 'Choose from gallery';
+  String get choosePhoto => 'गैलरी से चुनें';
 
   @override
-  String get fullNameLabel => 'Your name';
+  String get fullNameLabel => 'आपका नाम';
 
   @override
-  String get cityLabel => 'Your city';
+  String get cityLabel => 'आपका शहर';
 
   @override
-  String get companyLabel => 'Company you work with (optional)';
+  String get companyLabel => 'आप किस कंपनी के साथ काम करते हैं (ज़रूरी नहीं)';
 
   @override
-  String get confirmAdult => 'I am 18 years or older';
+  String get confirmAdult => 'मेरी उम्र 18 साल या उससे ज़्यादा है';
 
   @override
   String get photoNotSupported =>
-      'This photo type is not supported. Please choose another photo.';
+      'यह फ़ोटो नहीं चल सकती। कोई दूसरी फ़ोटो चुनें।';
 
   @override
-  String get cityJaipur => 'Jaipur';
+  String get cityJaipur => 'जयपुर';
 
   @override
-  String get cityJodhpur => 'Jodhpur';
+  String get cityJodhpur => 'जोधपुर';
 
   @override
-  String get cityUdaipur => 'Udaipur';
+  String get cityUdaipur => 'उदयपुर';
 
   @override
-  String get cityKota => 'Kota';
+  String get cityKota => 'कोटा';
 
   @override
-  String get cityAjmer => 'Ajmer';
+  String get cityAjmer => 'अजमेर';
 
   @override
-  String get cityBhiwadi => 'Bhiwadi';
+  String get cityBhiwadi => 'भिवाड़ी';
 
   @override
-  String get cityOther => 'Another city';
+  String get cityOther => 'कोई दूसरा शहर';
 
   @override
-  String get privacyTitle => 'Your privacy';
+  String get privacyTitle => 'आपकी प्राइवेसी';
 
   @override
   String get privacyIntro =>
-      'You decide how ProCap uses your information. You can change this any time in Profile.';
+      'ProCap आपकी जानकारी कैसे इस्तेमाल करे, यह आप तय करते हैं। प्रोफ़ाइल में जाकर इसे कभी भी बदल सकते हैं।';
 
   @override
   String get consentCoreTitle =>
-      'I agree to ProCap keeping my profile and activity to run the app';
+      'मैं ऐप चलाने के लिए ProCap को अपनी प्रोफ़ाइल और गतिविधि रखने की अनुमति देता/देती हूँ';
 
   @override
   String get consentCoreDetail =>
-      'Needed to use ProCap: your profile, teams, points and rank. Your phone number is only for signing in and is never shown to anyone unless you choose.';
+      'ProCap इस्तेमाल करने के लिए ज़रूरी: आपकी प्रोफ़ाइल, टीमें, पॉइंट और रैंक। आपका फ़ोन नंबर सिर्फ़ साइन इन के लिए है, आपकी मर्ज़ी के बिना किसी को नहीं दिखेगा।';
 
   @override
-  String get privacyChoicesHeading => 'You choose';
+  String get privacyChoicesHeading => 'आपकी पसंद';
 
   @override
-  String get consentPersonalisedFeedTitle => 'Show me posts I will like';
+  String get consentPersonalisedFeedTitle => 'मुझे मेरी पसंद की पोस्ट दिखाएँ';
 
   @override
   String get consentPersonalisedFeedDetail =>
-      'Uses what you watch, like and search. If off, you see the newest posts.';
+      'आप क्या देखते, लाइक करते और खोजते हैं, उसका इस्तेमाल होता है। बंद करने पर सबसे नई पोस्ट दिखेंगी।';
 
   @override
-  String get consentAdTargetingTitle => 'Show ads that match my interests';
+  String get consentAdTargetingTitle => 'मेरी रुचि के विज्ञापन दिखाएँ';
 
   @override
   String get consentAdTargetingDetail =>
-      'Uses your interests, city and rank. If off, you still see ads, but not chosen for you.';
+      'आपकी रुचि, शहर और रैंक का इस्तेमाल होता है। बंद करने पर भी विज्ञापन दिखेंगे, पर आपके लिए चुने हुए नहीं।';
 
   @override
-  String get consentLocationTitle => 'Show my area to my connections';
+  String get consentLocationTitle => 'मेरे कनेक्शन को मेरा इलाका दिखाएँ';
 
   @override
   String get consentLocationDetail =>
-      'Only your area, never your exact place, and only when you open the app.';
+      'सिर्फ़ आपका इलाका, आपकी सही जगह कभी नहीं, और सिर्फ़ जब आप ऐप खोलें।';
 
   @override
-  String get consentChatAnalysisTitle => 'Let ProCap understand chat topics';
+  String get consentChatAnalysisTitle => 'ProCap को चैट के विषय समझने दें';
 
   @override
   String get consentChatAnalysisDetail =>
-      'A computer looks for topics. No person reads your chats, and companies never see them.';
+      'कंप्यूटर सिर्फ़ विषय पहचानता है। कोई इंसान आपकी चैट नहीं पढ़ता, और कंपनियाँ इन्हें कभी नहीं देखतीं।';
 
   @override
   String get consentRecruiterVisibilityTitle =>
-      'Let companies find me for work';
+      'कंपनियों को काम के लिए मुझे ढूँढने दें';
 
   @override
   String get consentRecruiterVisibilityDetail =>
-      'Companies see your profile, rank and certificates, never your phone number.';
+      'कंपनियाँ आपकी प्रोफ़ाइल, रैंक और सर्टिफ़िकेट देखती हैं, आपका फ़ोन नंबर कभी नहीं।';
 
   @override
-  String get privacyChoices => 'Privacy choices';
+  String get privacyChoices => 'प्राइवेसी की पसंद';
 
   @override
   String get privacyCoreNote =>
-      'To stop ProCap keeping your profile, delete your account.';
+      'ProCap से अपनी प्रोफ़ाइल हटवाने के लिए अपना अकाउंट डिलीट करें।';
 
   @override
-  String get choiceNotSaved => 'Your choice was not saved. Please try again.';
+  String get choiceNotSaved => 'आपकी पसंद सेव नहीं हुई। फिर से कोशिश करें।';
 
   @override
-  String get editProfile => 'Edit profile';
+  String get editProfile => 'प्रोफ़ाइल बदलें';
 
   @override
-  String get save => 'Save';
+  String get save => 'सेव करें';
 
   @override
-  String get settingsHeading => 'Settings';
+  String get settingsHeading => 'सेटिंग';
 
   @override
-  String get skillsLabel => 'Skills';
+  String get skillsLabel => 'हुनर';
 
   @override
-  String get addSkillLabel => 'Add a skill';
+  String get addSkillLabel => 'हुनर जोड़ें';
 
   @override
-  String get addSkill => 'Add';
+  String get addSkill => 'जोड़ें';
 
   @override
   String removeSkill(String skill) {
-    return 'Remove $skill';
+    return '$skill हटाएँ';
   }
 
   @override
-  String get skillsLimit => 'You can add up to 10 skills.';
+  String get skillsLimit => 'आप ज़्यादा से ज़्यादा 10 हुनर जोड़ सकते हैं।';
 
   @override
-  String get educationLabel => 'Education (optional)';
+  String get educationLabel => 'पढ़ाई (ज़रूरी नहीं)';
 
   @override
-  String get experienceLabel => 'Years in real estate (optional)';
+  String get experienceLabel => 'रियल एस्टेट में कितने साल (ज़रूरी नहीं)';
 
   @override
   String experienceYears(int years) {
     String _temp0 = intl.Intl.pluralLogic(
       years,
       locale: localeName,
-      other: '$years years in real estate',
-      one: '1 year in real estate',
-      zero: 'New to real estate',
+      other: 'रियल एस्टेट में $years साल',
+      one: 'रियल एस्टेट में 1 साल',
+      zero: 'रियल एस्टेट में नए',
     );
     return '$_temp0';
   }
 
   @override
   String educationValue(String education) {
-    return 'Studied: $education';
+    return 'पढ़ाई: $education';
   }
 
   @override
-  String get profileSaved => 'Profile saved';
+  String get profileSaved => 'प्रोफ़ाइल सेव हो गई';
 
   @override
-  String get profileNotFound => 'This profile is not available.';
+  String get profileNotFound => 'यह प्रोफ़ाइल उपलब्ध नहीं है।';
 
   @override
-  String get deviceInUseTitle => 'This phone already has a ProCap account';
+  String get deviceInUseTitle => 'इस फ़ोन पर पहले से एक ProCap अकाउंट है';
 
   @override
   String get deviceInUseBody =>
-      'Each phone can have only one ProCap account. Sign in with the number first used on this phone, or use another phone.';
+      'एक फ़ोन पर सिर्फ़ एक ProCap अकाउंट हो सकता है। इस फ़ोन पर पहली बार इस्तेमाल हुए नंबर से साइन इन करें, या दूसरा फ़ोन इस्तेमाल करें।';
 
   @override
-  String get getVerified => 'Get verified';
+  String get getVerified => 'वेरिफ़ाई करवाएँ';
 
   @override
   String get verifyIntro =>
-      'Add your RERA registration so companies and associates can trust your profile. The verified tick appears once our team has checked it.';
+      'अपना RERA रजिस्ट्रेशन जोड़ें ताकि कंपनियाँ और एसोसिएट आपकी प्रोफ़ाइल पर भरोसा कर सकें। हमारी टीम के जाँचने के बाद वेरिफ़ाइड का निशान दिखेगा।';
 
   @override
-  String get reraNumberLabel => 'RERA registration number';
+  String get reraNumberLabel => 'RERA रजिस्ट्रेशन नंबर';
 
   @override
-  String get reraNumberHint => 'For example RAJ/A/2019/1234';
+  String get reraNumberHint => 'जैसे RAJ/A/2019/1234';
 
   @override
-  String get certificatePhoto => 'Photo of your RERA certificate';
+  String get certificatePhoto => 'आपके RERA सर्टिफ़िकेट की फ़ोटो';
 
   @override
-  String get addCertificatePhoto => 'Add certificate photo';
+  String get addCertificatePhoto => 'सर्टिफ़िकेट की फ़ोटो जोड़ें';
 
   @override
-  String get sendForReview => 'Send for review';
+  String get sendForReview => 'जाँच के लिए भेजें';
 
   @override
   String get verificationNone =>
-      'Add your RERA number to get the verified tick';
+      'वेरिफ़ाइड निशान पाने के लिए अपना RERA नंबर जोड़ें';
 
   @override
   String get verificationPending =>
-      'Waiting for review. We check within 2 working days.';
+      'जाँच बाकी है। हम 2 कामकाजी दिनों में जाँचते हैं।';
 
   @override
-  String get verificationApproved => 'Verified';
+  String get verificationApproved => 'वेरिफ़ाइड';
 
   @override
   String verificationRejected(String reason) {
-    return 'Not approved: $reason';
+    return 'मंज़ूर नहीं हुआ: $reason';
   }
 
   @override
-  String get verificationTryAgain => 'Fix it and send again.';
+  String get verificationTryAgain => 'ठीक करके फिर से भेजें।';
 
   @override
-  String get verificationSent => 'Sent for review';
+  String get verificationSent => 'जाँच के लिए भेज दिया';
 
   @override
-  String get loading => 'Loading';
+  String get loading => 'लोड हो रहा है';
 
   @override
-  String get writePost => 'Write a post';
+  String get writePost => 'पोस्ट लिखें';
 
   @override
-  String get newPostHint => 'What do you want to share?';
+  String get newPostHint => 'आप क्या शेयर करना चाहते हैं?';
 
   @override
-  String get postButton => 'Post';
+  String get postButton => 'पोस्ट करें';
 
   @override
-  String get posted => 'Posted';
+  String get posted => 'पोस्ट हो गई';
 
   @override
-  String get feedEmpty => 'No posts yet. Be the first to post!';
+  String get feedEmpty => 'अभी कोई पोस्ट नहीं है। सबसे पहले आप पोस्ट करें!';
 
   @override
-  String get like => 'Like';
+  String get like => 'लाइक';
 
   @override
-  String get comment => 'Comment';
+  String get comment => 'कमेंट';
 
   @override
-  String get comments => 'Comments';
+  String get comments => 'कमेंट';
 
   @override
   String likeCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count likes',
-      one: '1 like',
+      other: '$count लाइक',
+      one: '1 लाइक',
     );
     return '$_temp0';
   }
@@ -378,76 +377,76 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count comments',
-      one: '1 comment',
+      other: '$count कमेंट',
+      one: '1 कमेंट',
     );
     return '$_temp0';
   }
 
   @override
-  String get commentsEmpty => 'No comments yet. Be the first to comment!';
+  String get commentsEmpty => 'अभी कोई कमेंट नहीं है। सबसे पहले आप कमेंट करें!';
 
   @override
-  String get writeComment => 'Write a comment';
+  String get writeComment => 'कमेंट लिखें';
 
   @override
-  String get sendButton => 'Send';
+  String get sendButton => 'भेजें';
 
   @override
-  String get reply => 'Reply';
+  String get reply => 'जवाब दें';
 
   @override
   String replyingTo(String name) {
-    return 'Replying to $name';
+    return '$name को जवाब';
   }
 
   @override
-  String get cancelReply => 'Cancel reply';
+  String get cancelReply => 'जवाब रद्द करें';
 
   @override
   String viewReplies(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'View $count replies',
-      one: 'View 1 reply',
+      other: '$count जवाब देखें',
+      one: '1 जवाब देखें',
     );
     return '$_temp0';
   }
 
   @override
-  String get viewMoreReplies => 'View more replies';
+  String get viewMoreReplies => 'और जवाब देखें';
 
   @override
-  String get tagEmpty => 'No posts with this tag yet.';
+  String get tagEmpty => 'इस टैग वाली अभी कोई पोस्ट नहीं है।';
 
   @override
   String trendingIn(String city) {
-    return 'Trending in $city';
+    return '$city में ट्रेंडिंग';
   }
 
   @override
-  String get addPhotos => 'Add photos';
+  String get addPhotos => 'फ़ोटो जोड़ें';
 
   @override
-  String get removePhoto => 'Remove photo';
+  String get removePhoto => 'फ़ोटो हटाएँ';
 
   @override
   String photoLimitReached(int count) {
-    return '$count photos added (the most)';
+    return '$count फ़ोटो जुड़ गईं (सबसे ज़्यादा)';
   }
 
   @override
   String photoOfCount(int current, int total) {
-    return 'Photo $current of $total';
+    return 'फ़ोटो $current / $total';
   }
 
   @override
-  String get postedJustNow => 'Just now';
+  String get postedJustNow => 'अभी-अभी';
 
   @override
   String postedMinutesAgo(int minutes) {
-    return '$minutes min ago';
+    return '$minutes मिनट पहले';
   }
 
   @override
@@ -455,8 +454,8 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       hours,
       locale: localeName,
-      other: '$hours hours ago',
-      one: '1 hour ago',
+      other: '$hours घंटे पहले',
+      one: '1 घंटा पहले',
     );
     return '$_temp0';
   }
@@ -466,269 +465,269 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '$days days ago',
-      one: '1 day ago',
+      other: '$days दिन पहले',
+      one: '1 दिन पहले',
     );
     return '$_temp0';
   }
 
   @override
   String get errorPostingTooFast =>
-      'You are posting too fast. Wait a little and try again.';
+      'आप बहुत जल्दी-जल्दी पोस्ट कर रहे हैं। थोड़ा रुककर फिर से कोशिश करें।';
 
   @override
-  String get moreOptions => 'More';
+  String get moreOptions => 'और';
 
   @override
-  String get reportPost => 'Report post';
+  String get reportPost => 'पोस्ट की शिकायत करें';
 
   @override
-  String get reportComment => 'Report comment';
+  String get reportComment => 'कमेंट की शिकायत करें';
 
   @override
-  String get reportWhy => 'Why are you reporting this?';
+  String get reportWhy => 'आप इसकी शिकायत क्यों कर रहे हैं?';
 
   @override
-  String get reportReasonSpam => 'Spam';
+  String get reportReasonSpam => 'स्पैम';
 
   @override
-  String get reportReasonScam => 'Fake or fraud';
+  String get reportReasonScam => 'नकली या धोखा';
 
   @override
-  String get reportReasonAbuse => 'Abuse or hate';
+  String get reportReasonAbuse => 'गाली या नफ़रत';
 
   @override
-  String get reportReasonAdult => 'Nudity or sexual';
+  String get reportReasonAdult => 'अश्लील';
 
   @override
-  String get reportReasonOther => 'Something else';
+  String get reportReasonOther => 'कुछ और';
 
   @override
-  String get reportSent => 'Thanks. Our team will check it within 24 hours.';
+  String get reportSent => 'धन्यवाद। हमारी टीम 24 घंटे में इसे जाँचेगी।';
 
   @override
   String get chatsEmpty =>
-      'No chats yet. Open someone\'s profile and tap Message.';
+      'अभी कोई चैट नहीं है। किसी की प्रोफ़ाइल खोलें और मैसेज दबाएँ।';
 
   @override
-  String get messageButton => 'Message';
+  String get messageButton => 'मैसेज';
 
   @override
-  String get chatHint => 'Type a message';
+  String get chatHint => 'मैसेज लिखें';
 
   @override
-  String get chatEmpty => 'No messages yet. Say hello!';
+  String get chatEmpty => 'अभी कोई मैसेज नहीं है। नमस्ते बोलिए!';
 
   @override
   String chatPreviewMine(String message) {
-    return 'You: $message';
+    return 'आप: $message';
   }
 
   @override
-  String get messageSending => 'Sending';
+  String get messageSending => 'भेजा जा रहा है';
 
   @override
-  String get messageSentLabel => 'Sent';
+  String get messageSentLabel => 'भेज दिया';
 
   @override
-  String get messageNotSent => 'Not sent. Tap to try again.';
+  String get messageNotSent => 'नहीं भेजा गया। फिर से भेजने के लिए दबाएँ।';
 
   @override
-  String get chatPartnerGone => 'This account was deleted.';
+  String get chatPartnerGone => 'यह अकाउंट डिलीट हो चुका है।';
 
   @override
-  String get connectButton => 'Connect';
+  String get connectButton => 'जुड़ें';
 
   @override
-  String get requestedButton => 'Requested';
+  String get requestedButton => 'रिक्वेस्ट भेजी';
 
   @override
-  String get acceptButton => 'Accept';
+  String get acceptButton => 'मंज़ूर करें';
 
   @override
-  String get connectedButton => 'Connected';
+  String get connectedButton => 'जुड़े हुए';
 
   @override
-  String get declineButton => 'Delete';
+  String get declineButton => 'हटाएँ';
 
   @override
-  String get followButton => 'Follow';
+  String get followButton => 'फ़ॉलो करें';
 
   @override
-  String get followingButton => 'Following';
+  String get followingButton => 'फ़ॉलो कर रहे हैं';
 
   @override
-  String get removeConnection => 'Remove connection';
+  String get removeConnection => 'कनेक्शन हटाएँ';
 
   @override
-  String get requestCancelled => 'Request cancelled';
+  String get requestCancelled => 'रिक्वेस्ट रद्द हो गई';
 
   @override
-  String get undo => 'Undo';
+  String get undo => 'वापस लें';
 
   @override
-  String get myNetwork => 'My network';
+  String get myNetwork => 'मेरा नेटवर्क';
 
   @override
-  String get connectionRequests => 'Requests';
+  String get connectionRequests => 'रिक्वेस्ट';
 
   @override
-  String get peopleYouMayKnow => 'People you may know';
+  String get peopleYouMayKnow => 'जिन्हें आप जानते होंगे';
 
   @override
-  String get myConnections => 'My connections';
+  String get myConnections => 'मेरे कनेक्शन';
 
   @override
   String get noConnections =>
-      'No connections yet. Connect with people you may know.';
+      'अभी कोई कनेक्शन नहीं है। जिन्हें आप जानते हैं, उनसे जुड़ें।';
 
   @override
-  String get noSuggestions => 'No suggestions right now.';
+  String get noSuggestions => 'अभी कोई सुझाव नहीं है।';
 
   @override
   String get errorStrangerChatLimit =>
-      'You can start 5 chats with people you are not connected to. Connect with this person to chat.';
+      'जिनसे आप जुड़े नहीं हैं, उनसे आप 5 चैट शुरू कर सकते हैं। चैट करने के लिए इनसे जुड़ें।';
 
   @override
-  String get reportMessage => 'Report message';
+  String get reportMessage => 'मैसेज की शिकायत करें';
 
   @override
-  String get messageDelivered => 'Delivered';
+  String get messageDelivered => 'पहुँच गया';
 
   @override
-  String get messageRead => 'Read';
+  String get messageRead => 'पढ़ लिया';
 
   @override
-  String get newGroup => 'New group';
+  String get newGroup => 'नया ग्रुप';
 
   @override
-  String get groupName => 'Group name';
+  String get groupName => 'ग्रुप का नाम';
 
   @override
-  String get createGroup => 'Create group';
+  String get createGroup => 'ग्रुप बनाएँ';
 
   @override
-  String get chooseMembers => 'Choose people';
+  String get chooseMembers => 'लोग चुनें';
 
   @override
-  String get groupMembers => 'Members';
+  String get groupMembers => 'सदस्य';
 
   @override
-  String get groupAdmin => 'Admin';
+  String get groupAdmin => 'एडमिन';
 
   @override
-  String get addPeople => 'Add people';
+  String get addPeople => 'लोग जोड़ें';
 
   @override
-  String get removeFromGroup => 'Remove';
+  String get removeFromGroup => 'हटाएँ';
 
   @override
-  String get leaveGroup => 'Leave group';
+  String get leaveGroup => 'ग्रुप छोड़ें';
 
   @override
-  String get addButton => 'Add';
+  String get addButton => 'जोड़ें';
 
   @override
-  String get groupNeedsPeople => 'Choose at least one person.';
+  String get groupNeedsPeople => 'कम से कम एक व्यक्ति चुनें।';
 
   @override
   String get errorNotConnected =>
-      'You can only add people you are connected with.';
+      'आप सिर्फ़ उन्हीं को जोड़ सकते हैं जिनसे आप जुड़े हैं।';
 
   @override
-  String get notifications => 'Notifications';
+  String get notifications => 'सूचनाएँ';
 
   @override
-  String get notificationsEmpty => 'No notifications yet.';
+  String get notificationsEmpty => 'अभी कोई सूचना नहीं है।';
 
   @override
-  String get someone => 'Someone';
+  String get someone => 'किसी ने';
 
   @override
   String notifyPostLiked(String name) {
-    return '$name liked your post';
+    return '$name ने आपकी पोस्ट लाइक की';
   }
 
   @override
   String notifyPostCommented(String name) {
-    return '$name commented on your post';
+    return '$name ने आपकी पोस्ट पर कमेंट किया';
   }
 
   @override
   String notifyCommentReplied(String name) {
-    return '$name replied to your comment';
+    return '$name ने आपके कमेंट का जवाब दिया';
   }
 
   @override
   String notifyConnectionRequested(String name) {
-    return '$name wants to connect with you';
+    return '$name आपसे जुड़ना चाहते हैं';
   }
 
   @override
   String notifyConnectionAccepted(String name) {
-    return '$name accepted your request';
+    return '$name ने आपकी रिक्वेस्ट मंज़ूर की';
   }
 
   @override
-  String get notifyGeneral => 'You have a new update';
+  String get notifyGeneral => 'आपके लिए कुछ नया है';
 
   @override
-  String get notifySettingLikes => 'Likes on my posts';
+  String get notifySettingLikes => 'मेरी पोस्ट पर लाइक';
 
   @override
-  String get notifySettingComments => 'Comments on my posts';
+  String get notifySettingComments => 'मेरी पोस्ट पर कमेंट';
 
   @override
-  String get notifySettingReplies => 'Replies to my comments';
+  String get notifySettingReplies => 'मेरे कमेंट पर जवाब';
 
   @override
-  String get notifySettingRequests => 'Connection requests';
+  String get notifySettingRequests => 'जुड़ने की रिक्वेस्ट';
 
   @override
-  String get notifySettingAccepted => 'Accepted requests';
+  String get notifySettingAccepted => 'मंज़ूर हुई रिक्वेस्ट';
 
   @override
-  String get sendPhoto => 'Photo';
+  String get sendPhoto => 'फ़ोटो';
 
   @override
-  String get voiceButton => 'Voice';
+  String get voiceButton => 'आवाज़';
 
   @override
   String get holdToRecord =>
-      'Hold the Voice button while you speak, then let go to send.';
+      'बोलते समय आवाज़ वाला बटन दबाए रखें, फिर भेजने के लिए छोड़ दें।';
 
   @override
-  String get releaseToSend => 'Let go to send';
+  String get releaseToSend => 'भेजने के लिए छोड़ें';
 
   @override
   String get microphoneNeeded =>
-      'Allow the microphone in your phone\'s settings to send voice messages.';
+      'आवाज़ वाले मैसेज भेजने के लिए फ़ोन की सेटिंग में माइक की अनुमति दें।';
 
   @override
-  String get chatPhoto => 'Photo';
+  String get chatPhoto => 'फ़ोटो';
 
   @override
-  String get chatVoiceMessage => 'Voice message';
+  String get chatVoiceMessage => 'आवाज़ वाला मैसेज';
 
   @override
-  String get play => 'Play';
+  String get play => 'चलाएँ';
 
   @override
-  String get pause => 'Pause';
+  String get pause => 'रोकें';
 
   @override
-  String get groups => 'Groups';
+  String get groups => 'ग्रुप';
 
   @override
-  String get myGroups => 'My groups';
+  String get myGroups => 'मेरे ग्रुप';
 
   @override
   String get noGroupsYet =>
-      'You are not in any group yet. Join one below or create your own.';
+      'आप अभी किसी ग्रुप में नहीं हैं। नीचे किसी ग्रुप से जुड़ें या अपना ग्रुप बनाएँ।';
 
   @override
   String groupsInCity(String city) {
-    return 'Groups in $city';
+    return '$city के ग्रुप';
   }
 
   @override
@@ -736,8 +735,8 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count members',
-      one: '1 member',
+      other: '$count सदस्य',
+      one: '1 सदस्य',
     );
     return '$_temp0';
   }
@@ -747,8 +746,8 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count upvotes',
-      one: '1 upvote',
+      other: '$count अपवोट',
+      one: '1 अपवोट',
     );
     return '$_temp0';
   }
@@ -758,102 +757,102 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count replies',
-      one: '1 reply',
+      other: '$count जवाब',
+      one: '1 जवाब',
     );
     return '$_temp0';
   }
 
   @override
-  String get newThread => 'New thread';
+  String get newThread => 'नई चर्चा';
 
   @override
-  String get addSubGroup => 'Add sub-group';
+  String get addSubGroup => 'उप-ग्रुप जोड़ें';
 
   @override
-  String get joinGroup => 'Join group';
+  String get joinGroup => 'ग्रुप से जुड़ें';
 
   @override
-  String get joinToRead => 'Join the group to read and start threads.';
+  String get joinToRead => 'पढ़ने और चर्चा शुरू करने के लिए ग्रुप से जुड़ें।';
 
   @override
-  String get noThreadsYet => 'No threads yet. Start the first one!';
+  String get noThreadsYet => 'अभी कोई चर्चा नहीं है। पहली चर्चा आप शुरू करें!';
 
   @override
-  String get noRepliesYet => 'No replies yet.';
+  String get noRepliesYet => 'अभी कोई जवाब नहीं है।';
 
   @override
-  String get writeReply => 'Write a reply';
+  String get writeReply => 'जवाब लिखें';
 
   @override
-  String get groupDescription => 'About the group (optional)';
+  String get groupDescription => 'ग्रुप के बारे में (ज़रूरी नहीं)';
 
   @override
-  String get threadTitle => 'Your question or topic';
+  String get threadTitle => 'आपका सवाल या विषय';
 
   @override
-  String get threadDetails => 'Details (optional)';
+  String get threadDetails => 'पूरी बात (ज़रूरी नहीं)';
 
   @override
-  String get errorRemovedFromGroup => 'An admin removed you from this group.';
+  String get errorRemovedFromGroup => 'एडमिन ने आपको इस ग्रुप से हटा दिया है।';
 
   @override
-  String get shareButton => 'Share';
+  String get shareButton => 'शेयर करें';
 
   @override
-  String get shareMyProfile => 'Share my profile';
+  String get shareMyProfile => 'मेरी प्रोफ़ाइल शेयर करें';
 
   @override
-  String get shareCardProfile => 'Real estate professional on ProCap';
+  String get shareCardProfile => 'ProCap पर रियल एस्टेट प्रोफ़ेशनल';
 
   @override
-  String get shareCardCertificate => 'Earned a certificate in';
+  String get shareCardCertificate => 'इसमें सर्टिफ़िकेट मिला';
 
   @override
-  String get shareCardBadge => 'Unlocked the badge';
+  String get shareCardBadge => 'यह बैज खुला';
 
   @override
-  String get shareCardScore => 'New score';
+  String get shareCardScore => 'नया स्कोर';
 
   @override
   String get shareCardFooter =>
-      'Scan to see my profile. Get your own on ProCap.';
+      'मेरी प्रोफ़ाइल देखने के लिए स्कैन करें। अपनी प्रोफ़ाइल ProCap पर बनाएँ।';
 
   @override
-  String get shareCardMessage => 'See my ProCap profile:';
+  String get shareCardMessage => 'मेरी ProCap प्रोफ़ाइल देखें:';
 
   @override
-  String get showOnWebTitle => 'Show my profile on the web';
+  String get showOnWebTitle => 'मेरी प्रोफ़ाइल वेब पर दिखाएँ';
 
   @override
   String get showOnWebDetail =>
-      'Anyone with your link sees your name, photo, city, company, skills and verified tick. Never your phone number.';
+      'आपका लिंक जिसके पास है, वह आपका नाम, फ़ोटो, शहर, कंपनी, हुनर और वेरिफ़ाइड निशान देख सकता है। आपका फ़ोन नंबर कभी नहीं।';
 
   @override
-  String get deleteAccount => 'Delete my account';
+  String get deleteAccount => 'मेरा अकाउंट डिलीट करें';
 
   @override
   String get deleteAccountWhat =>
-      'Your profile, posts, comments, messages and connections disappear from ProCap at once.';
+      'आपकी प्रोफ़ाइल, पोस्ट, कमेंट, मैसेज और कनेक्शन ProCap से तुरंत हट जाएँगे।';
 
   @override
   String get deleteAccountUndo =>
-      'Changed your mind? Sign in again within 30 days and restore everything. After 30 days it is gone for good.';
+      'मन बदल गया? 30 दिन के अंदर फिर से साइन इन करें और सब वापस पाएँ। 30 दिन बाद सब हमेशा के लिए हट जाएगा।';
 
   @override
-  String get accountDeletedTitle => 'You deleted your account';
+  String get accountDeletedTitle => 'आपने अपना अकाउंट डिलीट किया है';
 
   @override
   String accountDeletedDetail(String day) {
-    return 'It will be removed for good on $day. Restore it to carry on where you left off.';
+    return 'यह $day को हमेशा के लिए हट जाएगा। जहाँ छोड़ा था वहीं से शुरू करने के लिए इसे वापस लाएँ।';
   }
 
   @override
-  String get restoreAccount => 'Restore my account';
+  String get restoreAccount => 'मेरा अकाउंट वापस लाएँ';
 
   @override
-  String get downloadMyData => 'Download my data';
+  String get downloadMyData => 'मेरा डेटा डाउनलोड करें';
 
   @override
-  String get dataExportMessage => 'My ProCap data';
+  String get dataExportMessage => 'मेरा ProCap डेटा';
 }

@@ -48,7 +48,7 @@ void main() {
       await tester.tap(find.text('हिन्दी'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Enter your mobile number'), findsOneWidget, reason: 'Hindi text falls back to English until translated');
+      expect(find.text('अपना मोबाइल नंबर डालें'), findsOneWidget, reason: 'the sign-in screen is now in Hindi');
       expect(tester.widget<MaterialApp>(find.byType(MaterialApp)).locale, const Locale('hi'));
       expect((await SharedPreferences.getInstance()).getString('language'), 'hi');
     });

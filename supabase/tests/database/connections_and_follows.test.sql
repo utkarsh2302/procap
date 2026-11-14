@@ -2,7 +2,7 @@
 -- anyone already linked. Follows: only as yourself.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(24);
+select plan(28);
 
 insert into auth.users (id, phone, aud, role) values
   ('a0000000-0000-0000-0000-000000000001', '910000000001', 'authenticated', 'authenticated'),
@@ -62,8 +62,15 @@ set local request.jwt.claims = '{"sub": "d0000000-0000-0000-0000-000000000004", 
 select is(public.connection_status('a0000000-0000-0000-0000-000000000001'), 'requested', 'Vikram is not told he was declined');
 select throws_ok($$select status from public.connections$$, '42501', null, '... and cannot read the status column to find out');
 select is(public.request_connection('a0000000-0000-0000-0000-000000000001'), 'requested', '... and asking again does nothing');
+-- Cancelling must look the same whether or not the request was declined, everywhere the sender can look.
 select public.remove_connection('a0000000-0000-0000-0000-000000000001');
+select is(public.connection_status('a0000000-0000-0000-0000-000000000001'), 'none',
+  'after cancelling a declined request, Vikram sees no request, as after cancelling a pending one');
+select is((select count(*) from public.connections), 0::bigint, '... and no row');
+select ok(exists (select 1 from public.connection_suggestions() where full_name = 'Asha'),
+  '... and Asha is back in his suggestions, as after cancelling a pending one');
 select is(public.request_connection('a0000000-0000-0000-0000-000000000001'), 'requested', '... nor cancelling and asking again');
+select is((select count(*) from public.connections), 1::bigint, 'after asking again he sees one request, as usual');
 set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000001", "role": "authenticated"}';
 select is((select count(*) from public.connection_requests()), 0::bigint, '... so the declined request never comes back');
 

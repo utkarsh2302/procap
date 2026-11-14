@@ -124,7 +124,7 @@ class ShareCard extends StatelessWidget {
                   ),
                   const SizedBox(height: Spacing.x3),
                   Text(url.replaceFirst(RegExp('^https?://'), ''), style: theme.textTheme.bodyMedium?.copyWith(color: colors.onPrimaryContainer)),
-                  Text(l10n.shareCardFooter, style: theme.textTheme.bodySmall?.copyWith(color: colors.onPrimaryContainer)),
+                  Text(l10n.shareCardFooter, textAlign: TextAlign.center, style: theme.textTheme.bodySmall?.copyWith(color: colors.onPrimaryContainer)),
                 ],
               ),
             ),

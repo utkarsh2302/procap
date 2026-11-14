@@ -49,7 +49,8 @@ class CommentTile extends ConsumerWidget {
                 onLongPress: isMine ? null : () => showReportSheet(context, ref, ReportSubject.comment, comment.id),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerHighest,
+                    // White on the grey page, like Facebook's comment bubbles.
+                    color: theme.colorScheme.surface,
                     borderRadius: BorderRadius.circular(Radii.container),
                   ),
                   child: Padding(

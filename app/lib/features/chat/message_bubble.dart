@@ -40,7 +40,8 @@ class MessageBubble extends StatelessWidget {
     final failed = message.status == MessageStatus.failed;
     final bubble = DecoratedBox(
       decoration: BoxDecoration(
-        color: failed ? colors.errorContainer : (mine ? colors.primaryContainer : colors.surfaceContainerHighest),
+        // The other person's bubbles are white on the grey page, like WhatsApp; mine use the accent.
+        color: failed ? colors.errorContainer : (mine ? colors.primaryContainer : colors.surface),
         borderRadius: BorderRadius.circular(Radii.container),
       ),
       child: Padding(
@@ -69,11 +70,14 @@ class MessageBubble extends StatelessWidget {
                 if (tick case final tick?) ...[
                   const SizedBox(width: Spacing.x1),
                   switch (tick) {
-                    MessageTick.sending => Icon(Icons.schedule, size: 16, color: foreground, semanticLabel: l10n.messageSending),
-                    MessageTick.sent => Icon(Icons.done, size: 16, color: foreground, semanticLabel: l10n.messageSentLabel),
+                    // The palette has no blue, so read ticks stand out by being full strength; the others are faded.
+                    MessageTick.sending =>
+                      Icon(Icons.schedule, size: 16, color: foreground.withValues(alpha: 0.7), semanticLabel: l10n.messageSending),
+                    MessageTick.sent =>
+                      Icon(Icons.done, size: 16, color: foreground.withValues(alpha: 0.7), semanticLabel: l10n.messageSentLabel),
                     MessageTick.delivered =>
-                      Icon(Icons.done_all, size: 16, color: foreground, semanticLabel: l10n.messageDelivered),
-                    MessageTick.read => Icon(Icons.done_all, size: 16, color: colors.primary, semanticLabel: l10n.messageRead),
+                      Icon(Icons.done_all, size: 16, color: foreground.withValues(alpha: 0.7), semanticLabel: l10n.messageDelivered),
+                    MessageTick.read => Icon(Icons.done_all, size: 18, color: foreground, semanticLabel: l10n.messageRead),
                     MessageTick.failed => Icon(Icons.error_outline, size: 16, color: colors.onErrorContainer),
                   },
                 ],

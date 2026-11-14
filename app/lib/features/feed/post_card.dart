@@ -7,8 +7,9 @@ import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
 import '../profile/profile_photo.dart';
 import 'post.dart';
+import 'post_photos.dart';
 
-/// One post in the feed: author photo and name (tap to open their profile), when it was posted, and the text.
+/// One post in the feed: author photo and name (tap to open their profile), when it was posted, the text and photos.
 class PostCard extends StatelessWidget {
   const PostCard({super.key, required this.post});
 
@@ -48,11 +49,18 @@ class PostCard extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: Spacing.x2),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Spacing.x4),
-            child: Text(post.body, style: theme.textTheme.bodyLarge),
-          ),
+          if (post.body case final body?) ...[
+            const SizedBox(height: Spacing.x2),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Spacing.x4),
+              child: Text(body, style: theme.textTheme.bodyLarge),
+            ),
+          ],
+          // Edge to edge, like Facebook.
+          if (post.photos.isNotEmpty) ...[
+            const SizedBox(height: Spacing.x2),
+            PostPhotoGrid(photos: post.photos),
+          ],
         ],
       ),
     );

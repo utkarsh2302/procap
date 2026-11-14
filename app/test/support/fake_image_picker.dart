@@ -16,6 +16,17 @@ class FakeImagePicker extends ImagePickerPlatform {
   ImageSource? lastSource;
   ImagePickerOptions? lastOptions;
 
+  /// How many photos choosing from the gallery returns, when several may be chosen.
+  int galleryCount = 1;
+  MultiImagePickerOptions? lastMultiOptions;
+
+  @override
+  Future<List<XFile>> getMultiImageWithOptions({MultiImagePickerOptions options = const MultiImagePickerOptions()}) async {
+    lastSource = ImageSource.gallery;
+    lastMultiOptions = options;
+    return [for (var i = 0; i < galleryCount; i++) XFile.fromData(photo)];
+  }
+
   @override
   Future<XFile?> getImageFromSource({required ImageSource source, ImagePickerOptions options = const ImagePickerOptions()}) async {
     lastSource = source;

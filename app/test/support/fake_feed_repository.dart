@@ -1,7 +1,8 @@
+import 'dart:typed_data';
+
 import 'package:procap/features/feed/feed_repository.dart';
 import 'package:procap/features/feed/post.dart';
 
-import 'fake_auth_service.dart';
 import 'fake_profile_repository.dart';
 
 /// Stands in for the posts table in widget tests. Pages the same way the database does: newest first, by cursor.
@@ -20,6 +21,9 @@ class FakeFeedRepository implements FeedRepository {
   /// How many pages the app asked for.
   int fetchCalls = 0;
 
+  /// The photos of every post created, in order.
+  final List<List<Uint8List>> createdPhotos = [];
+
   @override
   Future<List<Post>> fetchPage({Post? after}) async {
     fetchCalls++;
@@ -30,25 +34,42 @@ class FakeFeedRepository implements FeedRepository {
   }
 
   @override
-  Future<void> createPost(String body) async {
+  Future<void> createPost({required String userId, String? body, List<Uint8List> photos = const []}) async {
     final error = createError;
     if (error != null) throw error;
-    posts.insert(0, samplePost(id: 'new-${posts.length}', body: body, authorId: FakeAuthService.userId,
-        authorName: FakeProfileRepository.defaultProfile.fullName));
+    createdPhotos.add(photos);
+    posts.insert(
+      0,
+      samplePost(
+        id: 'new-${posts.length}',
+        body: body,
+        withText: body != null,
+        photoCount: photos.length,
+        authorId: userId,
+        authorName: FakeProfileRepository.defaultProfile.fullName,
+      ),
+    );
   }
 }
 
-/// A post by Ravi, made [minutesAgo] minutes ago.
+/// A post by Ravi, made [minutesAgo] minutes ago, with [photoCount] photos.
+/// Its text is [body], or "Post [id]" without it; [withText] false makes a photo-only post.
 Post samplePost({
   required String id,
   String? body,
+  bool withText = true,
+  int photoCount = 0,
   int minutesAgo = 5,
   String authorId = 'b0000000-0000-0000-0000-000000000002',
   String authorName = 'Ravi Meena',
 }) =>
     Post(
       id: id,
-      body: body ?? 'Post $id',
+      body: withText ? body ?? 'Post $id' : null,
+      photos: [
+        for (var i = 0; i < photoCount; i++)
+          PostPhoto(previewUrl: 'https://photos.test/$id-$i-preview', fullUrl: 'https://photos.test/$id-$i', width: 540, height: 720),
+      ],
       createdAt: DateTime.now().subtract(Duration(minutes: minutesAgo)),
       authorId: authorId,
       authorName: authorName,

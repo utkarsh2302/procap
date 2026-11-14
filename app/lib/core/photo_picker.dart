@@ -7,8 +7,44 @@ import '../l10n/app_localizations.dart';
 /// Lets the person take or choose a photo, resized to at most [maxDimension] pixels on its longer side.
 /// Returns null if they cancel. Throws [UnsupportedPhotoException] if it is not JPEG, PNG or WebP.
 Future<Uint8List?> pickPhoto(BuildContext context, {required double maxDimension, int quality = 80}) async {
+  final source = await _choosePhotoSource(context);
+  if (source == null) return null;
+  final picked = await ImagePicker().pickImage(
+    source: source,
+    maxWidth: maxDimension,
+    maxHeight: maxDimension,
+    imageQuality: quality,
+  );
+  if (picked == null) return null;
+  final bytes = await picked.readAsBytes();
+  if (photoContentType(bytes) == null) throw const UnsupportedPhotoException();
+  return bytes;
+}
+
+/// Lets the person take one photo, or choose up to [limit] from the gallery, each resized like [pickPhoto].
+/// Returns an empty list if they cancel. Throws [UnsupportedPhotoException] if any is not JPEG, PNG or WebP.
+Future<List<Uint8List>> pickPhotos(
+  BuildContext context, {
+  required double maxDimension,
+  required int limit,
+  int quality = 80,
+}) async {
+  final source = await _choosePhotoSource(context);
+  if (source == null) return [];
+  final picker = ImagePicker();
+  final picked = source == ImageSource.camera
+      ? [?await picker.pickImage(source: source, maxWidth: maxDimension, maxHeight: maxDimension, imageQuality: quality)]
+      : await picker.pickMultiImage(maxWidth: maxDimension, maxHeight: maxDimension, imageQuality: quality, limit: limit);
+  // Some phones ignore the limit, so it is applied here as well.
+  final photos = [for (final file in picked.take(limit)) await file.readAsBytes()];
+  if (photos.any((photo) => photoContentType(photo) == null)) throw const UnsupportedPhotoException();
+  return photos;
+}
+
+/// Camera or gallery, as a bottom sheet. Null if the person closes it.
+Future<ImageSource?> _choosePhotoSource(BuildContext context) {
   final l10n = AppLocalizations.of(context);
-  final source = await showModalBottomSheet<ImageSource>(
+  return showModalBottomSheet<ImageSource>(
     context: context,
     showDragHandle: true,
     builder: (context) => SafeArea(
@@ -29,17 +65,6 @@ Future<Uint8List?> pickPhoto(BuildContext context, {required double maxDimension
       ),
     ),
   );
-  if (source == null) return null;
-  final picked = await ImagePicker().pickImage(
-    source: source,
-    maxWidth: maxDimension,
-    maxHeight: maxDimension,
-    imageQuality: quality,
-  );
-  if (picked == null) return null;
-  final bytes = await picked.readAsBytes();
-  if (photoContentType(bytes) == null) throw const UnsupportedPhotoException();
-  return bytes;
 }
 
 class UnsupportedPhotoException implements Exception {

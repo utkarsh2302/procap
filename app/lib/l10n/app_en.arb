@@ -154,6 +154,28 @@
   "postButton": "Post",
   "posted": "Posted",
   "feedEmpty": "No posts yet. Be the first to post!",
+  "addPhotos": "Add photos",
+  "removePhoto": "Remove photo",
+  "photoLimitReached": "{count} photos added (the most)",
+  "@photoLimitReached": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "photoOfCount": "Photo {current} of {total}",
+  "@photoOfCount": {
+    "description": "Which photo is shown, in the full-screen photo view and for screen readers on the feed.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "postedJustNow": "Just now",
   "postedMinutesAgo": "{minutes} min ago",
   "@postedMinutesAgo": {

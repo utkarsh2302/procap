@@ -354,6 +354,22 @@ class AppLocalizationsHi extends AppLocalizations {
   String get feedEmpty => 'No posts yet. Be the first to post!';
 
   @override
+  String get addPhotos => 'Add photos';
+
+  @override
+  String get removePhoto => 'Remove photo';
+
+  @override
+  String photoLimitReached(int count) {
+    return '$count photos added (the most)';
+  }
+
+  @override
+  String photoOfCount(int current, int total) {
+    return 'Photo $current of $total';
+  }
+
+  @override
   String get postedJustNow => 'Just now';
 
   @override

@@ -710,6 +710,30 @@ abstract class AppLocalizations {
   /// **'No posts yet. Be the first to post!'**
   String get feedEmpty;
 
+  /// No description provided for @addPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos'**
+  String get addPhotos;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get removePhoto;
+
+  /// No description provided for @photoLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} photos added (the most)'**
+  String photoLimitReached(int count);
+
+  /// Which photo is shown, in the full-screen photo view and for screen readers on the feed.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {current} of {total}'**
+  String photoOfCount(int current, int total);
+
   /// No description provided for @postedJustNow.
   ///
   /// In en, this message translates to:

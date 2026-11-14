@@ -38,6 +38,18 @@ class FeedRepository {
     return [for (final row in rows) Post.fromRow(row, photoUrl: _client.storage.from('post-photos').getPublicUrl)];
   }
 
+  /// Likes the post. Liking it twice (for example, a retry after a dropped connection) is not an error.
+  Future<void> like(String postId) async {
+    try {
+      await _client.from('post_likes').insert({'post_id': postId});
+    } on PostgrestException catch (error) {
+      if (error.code != '23505') rethrow; // 23505: unique violation, so the like is already there.
+    }
+  }
+
+  /// Takes back the reader's like. Row-level security limits the delete to their own like.
+  Future<void> unlike(String postId) => _client.from('post_likes').delete().eq('post_id', postId);
+
   /// Uploads [photos] (already shrunk by the picker) into the person's folder, then saves the post.
   Future<void> createPost({required String userId, String? body, List<Uint8List> photos = const []}) async {
     final savedPhotos = await Future.wait([for (final photo in photos) _uploadPhoto(userId, photo)]);

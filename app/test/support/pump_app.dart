@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:procap/core/preferences.dart';
@@ -5,6 +6,7 @@ import 'package:procap/features/auth/auth_service.dart';
 import 'package:procap/features/auth/device_repository.dart';
 import 'package:procap/features/consent/consent_kind.dart';
 import 'package:procap/features/consent/consent_repository.dart';
+import 'package:procap/features/feed/comments_repository.dart';
 import 'package:procap/features/feed/feed_repository.dart';
 import 'package:procap/features/profile/profile_repository.dart';
 import 'package:procap/features/verification/verification_repository.dart';
@@ -12,11 +14,19 @@ import 'package:procap/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_auth_service.dart';
+import 'fake_comments_repository.dart';
 import 'fake_consent_repository.dart';
 import 'fake_device_repository.dart';
 import 'fake_feed_repository.dart';
 import 'fake_profile_repository.dart';
 import 'fake_verification_repository.dart';
+
+/// A low-cost Android phone's screen (360 × 780), so screens are tested at the size associates use.
+void usePhoneScreen(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1080, 2340);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+}
 
 /// Device settings of someone who has finished setup: language chosen.
 const finishedSetupSettings = <String, Object>{'language': 'en'};
@@ -24,7 +34,8 @@ const finishedSetupSettings = <String, Object>{'language': 'en'};
 /// Starts the whole app the way main() does. By default the person has finished setup:
 /// language chosen, signed in, core consent given, profile created.
 /// Pass [savedSettings], [auth], [devices], [consents] or [profiles] to start at an earlier step,
-/// [verifications] to preset a RERA verification request, and [feeds] to preset the Home feed (empty by default).
+/// [verifications] to preset a RERA verification request, [feeds] to preset the Home feed (empty by default),
+/// and [comments] to preset comments.
 Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileRepository profiles})> pumpProCapApp(
   WidgetTester tester, {
   Map<String, Object> savedSettings = finishedSetupSettings,
@@ -34,6 +45,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
   FakeProfileRepository? profiles,
   FakeVerificationRepository? verifications,
   FakeFeedRepository? feeds,
+  FakeCommentsRepository? comments,
 }) async {
   SharedPreferences.setMockInitialValues(savedSettings);
   final preferences = await SharedPreferences.getInstance();
@@ -50,6 +62,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
         profileRepositoryProvider.overrideWithValue(profileRepository),
         verificationRepositoryProvider.overrideWithValue(verifications ?? FakeVerificationRepository()),
         feedRepositoryProvider.overrideWithValue(feeds ?? FakeFeedRepository()),
+        commentsRepositoryProvider.overrideWithValue(comments ?? FakeCommentsRepository()),
       ],
       child: const ProCapApp(),
     ),

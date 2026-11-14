@@ -20,9 +20,14 @@ final feedProvider = AsyncNotifierProvider<FeedController, FeedState>(FeedContro
 /// The Home feed: newest posts first, [feedPageSize] at a time. Refreshing reloads from the top.
 class FeedController extends AsyncNotifier<FeedState> {
   bool _loadingMore = false;
+  final Set<String> _likesInFlight = {};
+
+  /// Goes up on every (re)load, so a page or like that finishes after a refresh knows it is out of date.
+  int _generation = 0;
 
   @override
   Future<FeedState> build() async {
+    _generation++;
     ref.watch(authChangesProvider);
     final posts = await ref.watch(feedRepositoryProvider).fetchPage();
     return FeedState(posts: posts, hasMore: posts.length == feedPageSize);
@@ -32,18 +37,52 @@ class FeedController extends AsyncNotifier<FeedState> {
   Future<void> loadMore() async {
     final current = state.value;
     if (current == null || !current.hasMore || _loadingMore || state.isLoading) return;
+    final generation = _generation;
     _loadingMore = true;
     state = AsyncData(FeedState(posts: current.posts, hasMore: true));
     try {
       final next = await ref.read(feedRepositoryProvider).fetchPage(after: current.posts.last);
-      // A refresh may have replaced the list meanwhile; this page belongs to the old one.
-      if (state.value?.posts != current.posts) return;
-      state = AsyncData(FeedState(posts: [...current.posts, ...next], hasMore: next.length == feedPageSize));
+      final latest = state.value;
+      if (generation != _generation || latest == null) return;
+      state = AsyncData(FeedState(posts: [...latest.posts, ...next], hasMore: next.length == feedPageSize));
     } catch (error) {
-      if (state.value?.posts != current.posts) return;
-      state = AsyncData(FeedState(posts: current.posts, hasMore: true, loadMoreError: error));
+      final latest = state.value;
+      if (generation != _generation || latest == null) return;
+      state = AsyncData(FeedState(posts: latest.posts, hasMore: true, loadMoreError: error));
     } finally {
       _loadingMore = false;
     }
+  }
+
+  /// Likes or unlikes the post. The screen changes at once; if saving fails, it changes back and the error is
+  /// rethrown for the screen to show. Taps while a change is being saved are ignored.
+  Future<void> toggleLike(String postId) async {
+    final post = state.value?.posts.where((post) => post.id == postId).firstOrNull;
+    if (post == null || !_likesInFlight.add(postId)) return;
+    final liked = !post.likedByMe;
+    final generation = _generation;
+    _updatePost(postId, (post) => post.withLike(liked));
+    try {
+      final repository = ref.read(feedRepositoryProvider);
+      await (liked ? repository.like(postId) : repository.unlike(postId));
+    } catch (_) {
+      if (generation == _generation) _updatePost(postId, (post) => post.withLike(!liked));
+      rethrow;
+    } finally {
+      _likesInFlight.remove(postId);
+    }
+  }
+
+  /// Called after the reader commented on the post, so its count is right without reloading the feed.
+  void commentAdded(String postId) => _updatePost(postId, (post) => post.withCommentAdded());
+
+  void _updatePost(String postId, Post Function(Post post) update) {
+    final current = state.value;
+    if (current == null) return;
+    state = AsyncData(FeedState(
+      posts: [for (final post in current.posts) post.id == postId ? update(post) : post],
+      hasMore: current.hasMore,
+      loadMoreError: current.loadMoreError,
+    ));
   }
 }

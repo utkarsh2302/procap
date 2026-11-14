@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
 import '../profile/profile_photo.dart';
+import 'feed_controller.dart';
 import 'post.dart';
 import 'post_photos.dart';
 
-/// One post in the feed: author photo and name (tap to open their profile), when it was posted, the text and photos.
+/// One post in the feed: author photo and name (tap to open their profile), when it was posted, the text and photos,
+/// then the like and comment counts and the Like and Comment buttons.
 class PostCard extends StatelessWidget {
   const PostCard({super.key, required this.post});
 
@@ -61,8 +65,76 @@ class PostCard extends StatelessWidget {
             const SizedBox(height: Spacing.x2),
             PostPhotoGrid(photos: post.photos),
           ],
+          _PostActions(post: post),
         ],
       ),
+    );
+  }
+}
+
+/// "12 likes · 3 comments", then Like and Comment buttons, like Facebook.
+class _PostActions extends ConsumerWidget {
+  const _PostActions({required this.post});
+
+  final Post post;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    void openComments() => context.push('/home/posts/${post.id}/comments');
+    Future<void> toggleLike() async {
+      final messenger = ScaffoldMessenger.of(context);
+      try {
+        await ref.read(feedProvider.notifier).toggleLike(post.id);
+      } catch (error) {
+        messenger.showSnackBar(SnackBar(content: Text(friendlyErrorMessage(error, l10n))));
+      }
+    }
+
+    final counts = [
+      if (post.likeCount > 0) l10n.likeCount(post.likeCount),
+      if (post.commentCount > 0) l10n.commentCount(post.commentCount),
+    ];
+    final buttonStyle = TextButton.styleFrom(
+      minimumSize: const Size.fromHeight(48),
+      foregroundColor: theme.colorScheme.onSurfaceVariant,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (counts.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Spacing.x4, Spacing.x2, Spacing.x4, 0),
+            child: Text(
+              counts.join(' · '),
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          ),
+        Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                selected: post.likedByMe,
+                child: TextButton.icon(
+                  style: post.likedByMe ? buttonStyle.copyWith(foregroundColor: WidgetStatePropertyAll(theme.colorScheme.primary)) : buttonStyle,
+                  onPressed: toggleLike,
+                  icon: Icon(post.likedByMe ? Icons.thumb_up : Icons.thumb_up_outlined),
+                  label: Text(l10n.like),
+                ),
+              ),
+            ),
+            Expanded(
+              child: TextButton.icon(
+                style: buttonStyle,
+                onPressed: openComments,
+                icon: const Icon(Icons.chat_bubble_outline),
+                label: Text(l10n.comment),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

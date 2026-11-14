@@ -7,6 +7,7 @@ import '../features/auth/code_screen.dart';
 import '../features/auth/phone_screen.dart';
 import '../features/consent/consent_screen.dart';
 import '../features/consent/privacy_choices_screen.dart';
+import '../features/feed/comments_screen.dart';
 import '../features/feed/feed_screen.dart';
 import '../features/feed/new_post_screen.dart';
 import '../features/onboarding/device_in_use_screen.dart';
@@ -114,6 +115,10 @@ List<RouteBase> _subRoutesFor(AppTab tab) => switch (tab) {
       // Someone else's profile opens from the feed and other lists, so it lives under Home.
       AppTab.home => [
           GoRoute(path: 'new-post', builder: (context, state) => const NewPostScreen()),
+          GoRoute(
+            path: 'posts/:postId/comments',
+            builder: (context, state) => CommentsScreen(postId: state.pathParameters['postId']!),
+          ),
           GoRoute(path: 'people/:userId', builder: (context, state) => PersonScreen(userId: state.pathParameters['userId']!)),
         ],
       AppTab.profile => [

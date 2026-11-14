@@ -1,0 +1,73 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/theme/app_theme.dart';
+import '../../l10n/app_localizations.dart';
+import '../profile/profile_photo.dart';
+import 'comment.dart';
+import 'post_card.dart';
+
+/// Small text buttons that sit inside a comment (Reply, View replies): as wide as their words, not the screen,
+/// and still a 48 dp touch target.
+final inlineTextButtonStyle = TextButton.styleFrom(minimumSize: const Size(48, 48));
+
+/// One comment as a speech bubble with the author's photo, like Facebook, and a Reply button under it.
+class CommentTile extends StatelessWidget {
+  const CommentTile({super.key, required this.comment, required this.onReply});
+
+  final Comment comment;
+  final VoidCallback onReply;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    void openAuthor() => context.push('/home/people/${comment.authorId}');
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          button: true,
+          label: comment.authorName,
+          excludeSemantics: true,
+          child: GestureDetector(onTap: openAuthor, child: ProfileAvatar(photoPath: comment.authorPhotoPath, radius: 18)),
+        ),
+        const SizedBox(width: Spacing.x2),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(Radii.container),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Spacing.x3, vertical: Spacing.x2),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(comment.authorName, style: theme.textTheme.titleSmall),
+                      Text(comment.body, style: theme.textTheme.bodyLarge),
+                    ],
+                  ),
+                ),
+              ),
+              Row(
+                children: [
+                  Text(
+                    postTimeLabel(comment.createdAt, DateTime.now(), l10n, locale),
+                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  ),
+                  const SizedBox(width: Spacing.x2),
+                  TextButton(style: inlineTextButtonStyle, onPressed: onReply, child: Text(l10n.reply)),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}

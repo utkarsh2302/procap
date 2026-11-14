@@ -16,13 +16,6 @@ void main() {
   setUp(() => ImagePickerPlatform.instance = picker = FakeImagePicker(photo: samplePhoto));
   tearDown(() => ImagePickerPlatform.instance = realPicker);
 
-  /// A low-cost Android phone's screen (360 × 780), so a post's photos fit the way they would for associates.
-  void usePhoneScreen(WidgetTester tester) {
-    tester.view.physicalSize = const Size(1080, 2340);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-  }
-
   Future<FakeFeedRepository> openNewPost(WidgetTester tester) async {
     final feeds = FakeFeedRepository();
     await pumpProCapApp(tester, feeds: feeds);

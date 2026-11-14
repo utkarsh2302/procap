@@ -154,6 +154,47 @@
   "postButton": "Post",
   "posted": "Posted",
   "feedEmpty": "No posts yet. Be the first to post!",
+  "like": "Like",
+  "comment": "Comment",
+  "comments": "Comments",
+  "likeCount": "{count, plural, =1{1 like} other{{count} likes}}",
+  "@likeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commentCount": "{count, plural, =1{1 comment} other{{count} comments}}",
+  "@commentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commentsEmpty": "No comments yet. Be the first to comment!",
+  "writeComment": "Write a comment",
+  "sendButton": "Send",
+  "reply": "Reply",
+  "replyingTo": "Replying to {name}",
+  "@replyingTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelReply": "Cancel reply",
+  "viewReplies": "{count, plural, =1{View 1 reply} other{View {count} replies}}",
+  "@viewReplies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "viewMoreReplies": "View more replies",
   "addPhotos": "Add photos",
   "removePhoto": "Remove photo",
   "photoLimitReached": "{count} photos added (the most)",

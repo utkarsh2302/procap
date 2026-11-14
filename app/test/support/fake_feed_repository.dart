@@ -24,6 +24,26 @@ class FakeFeedRepository implements FeedRepository {
   /// The photos of every post created, in order.
   final List<List<Uint8List>> createdPhotos = [];
 
+  /// While set, every like and unlike fails with this error.
+  Object? likeError;
+
+  /// Ids of the posts the test person likes, as the database would hold them.
+  final Set<String> likedPostIds = {};
+
+  @override
+  Future<void> like(String postId) async {
+    final error = likeError;
+    if (error != null) throw error;
+    likedPostIds.add(postId);
+  }
+
+  @override
+  Future<void> unlike(String postId) async {
+    final error = likeError;
+    if (error != null) throw error;
+    likedPostIds.remove(postId);
+  }
+
   @override
   Future<List<Post>> fetchPage({Post? after}) async {
     fetchCalls++;
@@ -62,6 +82,9 @@ Post samplePost({
   int minutesAgo = 5,
   String authorId = 'b0000000-0000-0000-0000-000000000002',
   String authorName = 'Ravi Meena',
+  int likeCount = 0,
+  int commentCount = 0,
+  bool likedByMe = false,
 }) =>
     Post(
       id: id,
@@ -73,4 +96,7 @@ Post samplePost({
       createdAt: DateTime.now().subtract(Duration(minutes: minutesAgo)),
       authorId: authorId,
       authorName: authorName,
+      likeCount: likeCount,
+      commentCount: commentCount,
+      likedByMe: likedByMe,
     );

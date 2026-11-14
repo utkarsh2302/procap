@@ -2,7 +2,7 @@
 -- Ticks: delivered and read times move forward only, never past the newest message, and are pushed to the chat.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(20);
+select plan(22);
 
 insert into auth.users (id, phone, aud, role)
   select ('a0000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid, '9100000000' || n, 'authenticated', 'authenticated'
@@ -48,8 +48,17 @@ select is((select count(*) from public.messages), 0::bigint, 'someone outside th
 
 -- Admin adds and removes.
 set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000001", "role": "authenticated"}';
+-- The two messages so far were sent an hour ago, before person 6 joins.
+reset role;
+update public.messages set created_at = now() - interval '1 hour' where conversation_id = (select id from grp);
+update public.conversations set last_message_at = now() - interval '1 hour' where id = (select id from grp);
+set local role authenticated;
 select lives_ok($$select public.add_group_members((select id from grp), array['a0000000-0000-0000-0000-000000000006']::uuid[])$$,
   'the admin adds a connection');
+set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000006", "role": "authenticated"}';
+select is((select count(*) from public.messages), 0::bigint, 'someone added later cannot read messages from before they joined, like WhatsApp');
+select is((select last_message_preview from public.my_chats()), '', '... nor see the last one in their chat list');
+set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000001", "role": "authenticated"}';
 select lives_ok($$select public.remove_group_member((select id from grp), 'a0000000-0000-0000-0000-000000000002')$$,
   'the admin removes someone');
 set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000002", "role": "authenticated"}';

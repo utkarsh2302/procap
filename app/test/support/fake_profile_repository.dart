@@ -61,6 +61,11 @@ class FakeProfileRepository implements ProfileRepository {
   @override
   Future<void> updateProfile(Profile profile) async => profiles[profile.id] = profile;
 
+  final Map<String, bool> shownOnWeb = {};
+
+  @override
+  Future<void> setShownOnWeb(String userId, bool shown) async => shownOnWeb[userId] = shown;
+
   @override
   Future<String> uploadPhoto(String userId, Uint8List bytes) async {
     uploadedPhoto = bytes;

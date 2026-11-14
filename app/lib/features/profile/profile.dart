@@ -13,10 +13,11 @@ class Profile {
     this.education,
     this.experienceYears,
     this.shareCode,
+    this.showOnWeb = false,
   });
 
   /// The columns to select for a [Profile]; nothing private.
-  static const columns = 'id, full_name, city, company_name, avatar_path, skills, education, experience_years, share_code';
+  static const columns = 'id, full_name, city, company_name, avatar_path, skills, education, experience_years, share_code, show_on_web';
 
   factory Profile.fromRow(Map<String, dynamic> row) => Profile(
         id: row['id'] as String,
@@ -28,6 +29,7 @@ class Profile {
         education: row['education'] as String?,
         experienceYears: row['experience_years'] as int?,
         shareCode: row['share_code'] as String?,
+        showOnWeb: row['show_on_web'] as bool? ?? false,
       );
 
   final String id;
@@ -41,4 +43,7 @@ class Profile {
 
   /// Carried by the person's share links: opens their public profile and says who invited a new person.
   final String? shareCode;
+
+  /// Whether the person's public page on the web is on (off unless they turn it on).
+  final bool showOnWeb;
 }

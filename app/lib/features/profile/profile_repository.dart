@@ -57,6 +57,10 @@ class ProfileRepository {
         'experience_years': profile.experienceYears,
       }).eq('id', profile.id);
 
+  /// Turns the person's public web page (`procap.brickbytes.in/u/<share code>`) on or off.
+  Future<void> setShownOnWeb(String userId, bool shown) =>
+      _client.from('profiles').update({'show_on_web': shown}).eq('id', userId);
+
   /// A short-lived link to a profile photo (the bucket is private). Valid for [photoLinkLifetime].
   Future<String> photoUrl(String photoPath) =>
       _client.storage.from('avatars').createSignedUrl(photoPath, photoLinkLifetime.inSeconds);

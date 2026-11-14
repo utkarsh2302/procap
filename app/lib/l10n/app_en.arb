@@ -422,5 +422,7 @@
   "shareCardBadge": "Unlocked the badge",
   "shareCardScore": "New score",
   "shareCardFooter": "Scan to see my profile. Get your own on ProCap.",
-  "shareCardMessage": "See my ProCap profile:"
+  "shareCardMessage": "See my ProCap profile:",
+  "showOnWebTitle": "Show my profile on the web",
+  "showOnWebDetail": "Anyone with your link sees your name, photo, city, company, skills and verified tick. Never your phone number."
 }

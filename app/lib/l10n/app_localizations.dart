@@ -1453,6 +1453,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See my ProCap profile:'**
   String get shareCardMessage;
+
+  /// No description provided for @showOnWebTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show my profile on the web'**
+  String get showOnWebTitle;
+
+  /// No description provided for @showOnWebDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with your link sees your name, photo, city, company, skills and verified tick. Never your phone number.'**
+  String get showOnWebDetail;
 }
 
 class _AppLocalizationsDelegate

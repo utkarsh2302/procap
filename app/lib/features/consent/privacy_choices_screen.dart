@@ -5,6 +5,8 @@ import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
+import '../profile/profile_providers.dart';
+import '../profile/profile_repository.dart';
 import 'consent_kind.dart';
 import 'consent_repository.dart';
 import 'consent_switch_tile.dart';
@@ -55,6 +57,7 @@ class _PrivacyChoicesScreenState extends ConsumerState<PrivacyChoicesScreen> {
                   value: _changed[kind] ?? value[kind] ?? false,
                   onChanged: (granted) => _change(kind, granted),
                 ),
+              const _ShowOnWebTile(),
               Padding(
                 padding: const EdgeInsets.all(Spacing.x4),
                 child: Text(l10n.privacyCoreNote, style: Theme.of(context).textTheme.bodySmall),
@@ -76,6 +79,46 @@ class _PrivacyChoicesScreenState extends ConsumerState<PrivacyChoicesScreen> {
           ),
         _ => const SingleChildScrollView(child: SkeletonList()),
       },
+    );
+  }
+}
+
+/// The public web page switch: off unless turned on; says exactly what anyone with the link will see.
+class _ShowOnWebTile extends ConsumerStatefulWidget {
+  const _ShowOnWebTile();
+
+  @override
+  ConsumerState<_ShowOnWebTile> createState() => _ShowOnWebTileState();
+}
+
+class _ShowOnWebTileState extends ConsumerState<_ShowOnWebTile> {
+  bool? _changed;
+
+  Future<void> _change(String userId, bool shown) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _changed = shown);
+    try {
+      await ref.read(profileRepositoryProvider).setShownOnWeb(userId, shown);
+      ref.invalidate(myProfileProvider);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _changed = null);
+      messenger.showSnackBar(SnackBar(content: Text('${l10n.choiceNotSaved} ${friendlyErrorMessage(error, l10n)}')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final profile = ref.watch(myProfileProvider).value;
+    if (profile == null) return const SizedBox.shrink();
+    return SwitchListTile(
+      secondary: const Icon(Icons.public),
+      title: Text(l10n.showOnWebTitle),
+      subtitle: Text(l10n.showOnWebDetail),
+      value: _changed ?? profile.showOnWeb,
+      onChanged: (shown) => _change(profile.id, shown),
     );
   }
 }

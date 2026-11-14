@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../support/fake_consent_repository.dart';
 import '../../support/fake_profile_repository.dart';
+import '../../support/fake_auth_service.dart';
 import '../../support/pump_app.dart';
 
 void main() {
@@ -78,8 +79,12 @@ void main() {
   });
 
   group('privacy choices in Profile', () {
-    Future<FakeConsentRepository> openPrivacyChoices(WidgetTester tester, Map<ConsentKind, bool> current) async {
-      final consents = (await pumpProCapApp(tester, consents: FakeConsentRepository(current: current))).consents;
+    Future<FakeConsentRepository> openPrivacyChoices(
+      WidgetTester tester,
+      Map<ConsentKind, bool> current, {
+      FakeProfileRepository? profiles,
+    }) async {
+      final consents = (await pumpProCapApp(tester, consents: FakeConsentRepository(current: current), profiles: profiles)).consents;
       await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Profile')));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(find.text('Privacy choices'), 200,
@@ -100,6 +105,20 @@ void main() {
       expect(switchValue(tester, 'Show my area to my connections'), isTrue);
       expect(switchValue(tester, 'Show me posts I will like'), isFalse);
       expect(find.byType(NavigationBar), findsOneWidget);
+    });
+
+    testWidgets('the public web profile is off until turned on, and the switch saves at once', (tester) async {
+      final profiles = FakeProfileRepository(profileExists: true);
+      await openPrivacyChoices(tester, {ConsentKind.core: true}, profiles: profiles);
+
+      await tester.scrollUntilVisible(find.text('Show my profile on the web'), 200, scrollable: find.byType(Scrollable).last);
+      await tester.ensureVisible(find.text('Show my profile on the web'));
+      await tester.pumpAndSettle();
+      expect(switchValue(tester, 'Show my profile on the web'), isFalse);
+      await tester.tap(find.text('Show my profile on the web'));
+      await tester.pumpAndSettle();
+
+      expect(profiles.shownOnWeb, {FakeAuthService.userId: true});
     });
 
     testWidgets('changing a choice saves just that choice at once', (tester) async {

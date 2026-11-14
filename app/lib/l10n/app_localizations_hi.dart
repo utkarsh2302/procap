@@ -821,4 +821,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get shareCardMessage => 'See my ProCap profile:';
+
+  @override
+  String get showOnWebTitle => 'Show my profile on the web';
+
+  @override
+  String get showOnWebDetail =>
+      'Anyone with your link sees your name, photo, city, company, skills and verified tick. Never your phone number.';
 }

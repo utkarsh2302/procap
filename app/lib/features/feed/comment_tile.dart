@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
+import '../auth/auth_service.dart';
+import '../moderation/report_repository.dart';
+import '../moderation/report_sheet.dart';
 import '../profile/profile_photo.dart';
 import 'comment.dart';
 import 'post_card.dart';
@@ -12,15 +16,17 @@ import 'post_card.dart';
 final inlineTextButtonStyle = TextButton.styleFrom(minimumSize: const Size(48, 48));
 
 /// One comment as a speech bubble with the author's photo, like Facebook, and a Reply button under it.
-class CommentTile extends StatelessWidget {
+/// Long-pressing someone else's comment reports it.
+class CommentTile extends ConsumerWidget {
   const CommentTile({super.key, required this.comment, required this.onReply});
 
   final Comment comment;
   final VoidCallback onReply;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final isMine = comment.authorId == ref.watch(authServiceProvider).currentUserId;
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     void openAuthor() => context.push('/home/people/${comment.authorId}');
@@ -38,19 +44,23 @@ class CommentTile extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(Radii.container),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Spacing.x3, vertical: Spacing.x2),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(comment.authorName, style: theme.textTheme.titleSmall),
-                      Text(comment.body, style: theme.textTheme.bodyLarge),
-                    ],
+              // Long press to report, like a WhatsApp message.
+              GestureDetector(
+                onLongPress: isMine ? null : () => showReportSheet(context, ref, ReportSubject.comment, comment.id),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(Radii.container),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: Spacing.x3, vertical: Spacing.x2),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(comment.authorName, style: theme.textTheme.titleSmall),
+                        Text(comment.body, style: theme.textTheme.bodyLarge),
+                      ],
+                    ),
                   ),
                 ),
               ),

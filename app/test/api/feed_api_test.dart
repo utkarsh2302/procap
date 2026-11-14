@@ -13,6 +13,8 @@ import 'package:procap/features/consent/consent_kind.dart';
 import 'package:procap/features/consent/consent_repository.dart';
 import 'package:procap/features/feed/comments_repository.dart';
 import 'package:procap/features/feed/feed_repository.dart';
+import 'package:procap/features/moderation/report_reason.dart';
+import 'package:procap/features/moderation/report_repository.dart';
 import 'package:procap/features/profile/city.dart';
 import 'package:procap/features/profile/profile_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -104,5 +106,27 @@ void main() {
       neha.client.from('events').insert({'name': 'view', 'subject_type': 'post', 'subject_id': postId}),
       throwsA(isA<PostgrestException>().having((error) => error.code, 'code', '42501')),
     );
+  });
+
+  test('reports are saved once, and the eleventh post in an hour is refused with the message the app explains', () async {
+    final asha = await signUp('AshaLimits');
+    final ravi = await signUp('RaviReports');
+    final feed = FeedRepository(asha.client);
+    for (var i = 1; i <= 10; i++) {
+      await feed.createPost(userId: asha.id, body: 'Listing $i');
+    }
+    await expectLater(
+      feed.createPost(userId: asha.id, body: 'Listing 11'),
+      throwsA(isA<PostgrestException>().having((error) => error.message, 'message', 'rate_limited')),
+    );
+
+    final postId = (await FeedRepository(ravi.client).fetchPage()).firstWhere((post) => post.authorId == asha.id).id;
+    final reports = ReportRepository(ravi.client);
+    await reports.report(ReportSubject.post, postId, ReportReason.spam);
+    await reports.report(ReportSubject.post, postId, ReportReason.scam);
+    final saved = await admin.from('reports').select('subject_type, reason').eq('reporter_id', ravi.id);
+    expect(saved, [
+      {'subject_type': 'post', 'reason': 'spam'},
+    ]);
   });
 }

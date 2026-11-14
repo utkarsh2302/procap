@@ -10,6 +10,9 @@ import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
+import '../auth/auth_service.dart';
+import '../moderation/report_repository.dart';
+import '../moderation/report_sheet.dart';
 import '../profile/profile_photo.dart';
 import 'feed_controller.dart';
 import 'post.dart';
@@ -55,6 +58,7 @@ class PostCard extends StatelessWidget {
                       ],
                     ),
                   ),
+                  _ReportPostButton(post: post),
                 ],
               ),
             ),
@@ -74,6 +78,23 @@ class PostCard extends StatelessWidget {
           _PostActions(post: post, feedTag: feedTag),
         ],
       ),
+    );
+  }
+}
+
+/// The "⋯" button at the top right of someone else's post, like Facebook: report the post.
+class _ReportPostButton extends ConsumerWidget {
+  const _ReportPostButton({required this.post});
+
+  final Post post;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (post.authorId == ref.watch(authServiceProvider).currentUserId) return const SizedBox.shrink();
+    return IconButton(
+      tooltip: AppLocalizations.of(context).moreOptions,
+      icon: const Icon(Icons.more_horiz),
+      onPressed: () => showReportSheet(context, ref, ReportSubject.post, post.id),
     );
   }
 }

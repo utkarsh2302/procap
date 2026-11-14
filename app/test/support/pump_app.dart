@@ -9,6 +9,7 @@ import 'package:procap/features/consent/consent_kind.dart';
 import 'package:procap/features/consent/consent_repository.dart';
 import 'package:procap/features/feed/comments_repository.dart';
 import 'package:procap/features/feed/feed_repository.dart';
+import 'package:procap/features/moderation/report_repository.dart';
 import 'package:procap/features/profile/profile_repository.dart';
 import 'package:procap/features/verification/verification_repository.dart';
 import 'package:procap/main.dart';
@@ -22,6 +23,7 @@ import 'fake_device_repository.dart';
 import 'fake_event_logger.dart';
 import 'fake_feed_repository.dart';
 import 'fake_profile_repository.dart';
+import 'fake_report_repository.dart';
 import 'fake_verification_repository.dart';
 
 /// A low-cost Android phone's screen (360 × 780), so screens are tested at the size associates use.
@@ -38,7 +40,7 @@ const finishedSetupSettings = <String, Object>{'language': 'en'};
 /// language chosen, signed in, core consent given, profile created.
 /// Pass [savedSettings], [auth], [devices], [consents] or [profiles] to start at an earlier step,
 /// [verifications] to preset a RERA verification request, [feeds] to preset the Home feed (empty by default),
-/// [comments] to preset comments, and [events] to see logged events.
+/// [comments] to preset comments, [events] to see logged events, and [reports] to see reports.
 Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileRepository profiles})> pumpProCapApp(
   WidgetTester tester, {
   Map<String, Object> savedSettings = finishedSetupSettings,
@@ -50,6 +52,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
   FakeFeedRepository? feeds,
   FakeCommentsRepository? comments,
   EventLogger? events,
+  FakeReportRepository? reports,
 }) async {
   // Report post visibility every frame instead of on a timer the test would have to wait for.
   VisibilityDetectorController.instance.updateInterval = Duration.zero;
@@ -70,6 +73,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
         feedRepositoryProvider.overrideWithValue(feeds ?? FakeFeedRepository()),
         commentsRepositoryProvider.overrideWithValue(comments ?? FakeCommentsRepository()),
         eventLoggerProvider.overrideWithValue(events ?? recordingEventLogger([])),
+        reportRepositoryProvider.overrideWithValue(reports ?? FakeReportRepository()),
       ],
       child: const ProCapApp(),
     ),

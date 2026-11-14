@@ -14,5 +14,7 @@ String friendlyErrorMessage(Object error, AppLocalizations l10n) {
       _ => l10n.errorGeneric,
     };
   }
+  // Raised by the database's posting limits (private.enforce_rate_limit).
+  if (error is PostgrestException && error.message == 'rate_limited') return l10n.errorPostingTooFast;
   return l10n.errorGeneric;
 }

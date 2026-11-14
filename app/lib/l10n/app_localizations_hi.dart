@@ -471,4 +471,38 @@ class AppLocalizationsHi extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get errorPostingTooFast =>
+      'You are posting too fast. Wait a little and try again.';
+
+  @override
+  String get moreOptions => 'More';
+
+  @override
+  String get reportPost => 'Report post';
+
+  @override
+  String get reportComment => 'Report comment';
+
+  @override
+  String get reportWhy => 'Why are you reporting this?';
+
+  @override
+  String get reportReasonSpam => 'Spam';
+
+  @override
+  String get reportReasonScam => 'Fake or fraud';
+
+  @override
+  String get reportReasonAbuse => 'Abuse or hate';
+
+  @override
+  String get reportReasonAdult => 'Nudity or sexual';
+
+  @override
+  String get reportReasonOther => 'Something else';
+
+  @override
+  String get reportSent => 'Thanks. Our team will check it within 24 hours.';
 }

@@ -847,6 +847,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{days, plural, =1{1 day ago} other{{days} days ago}}'**
   String postedDaysAgo(int days);
+
+  /// No description provided for @errorPostingTooFast.
+  ///
+  /// In en, this message translates to:
+  /// **'You are posting too fast. Wait a little and try again.'**
+  String get errorPostingTooFast;
+
+  /// No description provided for @moreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get moreOptions;
+
+  /// No description provided for @reportPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Report post'**
+  String get reportPost;
+
+  /// No description provided for @reportComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Report comment'**
+  String get reportComment;
+
+  /// No description provided for @reportWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Why are you reporting this?'**
+  String get reportWhy;
+
+  /// No description provided for @reportReasonSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam'**
+  String get reportReasonSpam;
+
+  /// No description provided for @reportReasonScam.
+  ///
+  /// In en, this message translates to:
+  /// **'Fake or fraud'**
+  String get reportReasonScam;
+
+  /// No description provided for @reportReasonAbuse.
+  ///
+  /// In en, this message translates to:
+  /// **'Abuse or hate'**
+  String get reportReasonAbuse;
+
+  /// No description provided for @reportReasonAdult.
+  ///
+  /// In en, this message translates to:
+  /// **'Nudity or sexual'**
+  String get reportReasonAdult;
+
+  /// No description provided for @reportReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get reportReasonOther;
+
+  /// No description provided for @reportSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks. Our team will check it within 24 hours.'**
+  String get reportSent;
 }
 
 class _AppLocalizationsDelegate

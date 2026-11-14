@@ -251,5 +251,16 @@
         "type": "int"
       }
     }
-  }
+  },
+  "errorPostingTooFast": "You are posting too fast. Wait a little and try again.",
+  "moreOptions": "More",
+  "reportPost": "Report post",
+  "reportComment": "Report comment",
+  "reportWhy": "Why are you reporting this?",
+  "reportReasonSpam": "Spam",
+  "reportReasonScam": "Fake or fraud",
+  "reportReasonAbuse": "Abuse or hate",
+  "reportReasonAdult": "Nudity or sexual",
+  "reportReasonOther": "Something else",
+  "reportSent": "Thanks. Our team will check it within 24 hours."
 }

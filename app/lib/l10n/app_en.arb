@@ -46,6 +46,7 @@
   "codeSentAgain": "New code sent",
   "errorWrongCode": "That code is not right. Check the SMS and try again.",
   "errorTooManyTries": "Too many tries. Please wait a few minutes and try again.",
+  "errorAccountClosed": "This account was closed because it broke the ProCap rules three times.",
   "errorNoInternet": "No internet. Check your connection and try again.",
   "errorGeneric": "Something went wrong. Please try again.",
   "signOut": "Sign out",

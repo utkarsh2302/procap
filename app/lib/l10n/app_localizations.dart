@@ -248,6 +248,12 @@ abstract class AppLocalizations {
   /// **'Too many tries. Please wait a few minutes and try again.'**
   String get errorTooManyTries;
 
+  /// No description provided for @errorAccountClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This account was closed because it broke the ProCap rules three times.'**
+  String get errorAccountClosed;
+
   /// No description provided for @errorNoInternet.
   ///
   /// In en, this message translates to:

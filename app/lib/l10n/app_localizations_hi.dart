@@ -91,6 +91,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'बहुत बार कोशिश हो गई। कुछ मिनट रुककर फिर से कोशिश करें।';
 
   @override
+  String get errorAccountClosed =>
+      'ProCap के नियम तीन बार तोड़ने की वजह से यह अकाउंट बंद कर दिया गया है।';
+
+  @override
   String get errorNoInternet =>
       'इंटरनेट नहीं है। कनेक्शन जाँचें और फिर से कोशिश करें।';
 

@@ -30,6 +30,10 @@ Both clients talk to Supabase directly. Access is controlled by row-level securi
 | `lib/core/theme/` | Colours, spacing, radii and text styles (ported from Astryx neutral), and the light/dark setting |
 | `lib/core/preferences.dart` | Device-local settings |
 | `lib/core/paged_list.dart` | `PagedListController`: a list loaded a page at a time with a cursor (used by groups; older lists predate it) |
+| `lib/core/time_cursor.dart` | `pageByTime()`: the cursor filter and the order of a (time, id) list, set together; every time-ordered list uses it |
+| `lib/core/widgets/load_more_footer.dart` | `LoadMoreFooter`: the end of every paged list (loads the next page, or Try again after a failed one) |
+| `lib/core/widgets/undo_snack_bar.dart` | `undoSnackBar()`: the Undo bar, which closes by itself |
+| `lib/core/ignore_duplicate.dart` | `ignoreDuplicate()`: an insert where "already there" means done (likes, follows, upvotes) |
 | `lib/core/file_sharer.dart` | Hands a file (share card, data export) to the phone's share sheet |
 | `lib/core/photo_compress.dart` | Re-encodes photos on the phone (smaller, hidden details removed); used by posts and chat |
 | `lib/core/event_logger.dart` | Sends view, like, share and skip events to `events` in batches, only while the person allows a personalised feed. Feed posts log views and skips through `PostViewTracker` |

@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Page } from "@playwright/test";
-import { admin, insertRows, makePerson, openPage, supabaseUrl, uploadPng } from "./test-people";
+import { admin, insertRows, makePerson, openPage, supabaseUrl, uploadTestImage } from "./test-people";
 
 // Supabase test OTP numbers (supabase/config.toml): the code is always 123456 and no SMS is sent.
 const staffPhone = "919999900001";
@@ -30,11 +30,36 @@ test("an admin signs in, removes a reported post, approves a RERA check and adds
   await insertRows("staff_members", { user_id: staff.id, role: "admin" });
   const author = await makePerson("Spammer Sam");
   const reporter = await makePerson("Reporter Ravi");
-  const [post] = await insertRows<{ id: string }>("posts", { author_id: author.id, body: "Buy followers cheap" });
+  const photoId = "0123456789abcdef0123456789abcdef";
+  await uploadTestImage("post-photos", `${author.id}/${photoId}`, "image/jpeg");
+  const [post] = await insertRows<{ id: string }>("posts", {
+    author_id: author.id,
+    body: "Buy followers cheap",
+    photos: [{ id: photoId, width: 1, height: 1 }],
+  });
   await insertRows("reports", { reporter_id: reporter.id, subject_type: "post", subject_id: post.id, reason: "spam" });
+  // A photo sent in a chat and reported by the person who got it.
+  const [chat] = await insertRows<{ id: string }>("conversations", { created_by: author.id });
+  await insertRows("conversation_members", [
+    { conversation_id: chat.id, user_id: author.id },
+    { conversation_id: chat.id, user_id: reporter.id },
+  ]);
+  const messageId = crypto.randomUUID();
+  const chatPhotoPath = `${chat.id}/${messageId}.jpg`;
+  await uploadTestImage("chat-media", chatPhotoPath, "image/jpeg");
+  await insertRows("messages", {
+    id: messageId,
+    conversation_id: chat.id,
+    sender_id: author.id,
+    kind: "photo",
+    media_path: chatPhotoPath,
+    media_width: 1,
+    media_height: 1,
+  });
+  await insertRows("reports", { reporter_id: reporter.id, subject_type: "message", subject_id: messageId, reason: "adult" });
   const agent = await makePerson("Agent Neha");
   const certificatePath = `${agent.id}/rera.png`;
-  await uploadPng("rera-certificates", certificatePath);
+  await uploadTestImage("rera-certificates", certificatePath);
   await insertRows("verification_requests", { user_id: agent.id, rera_number: "RAJ/A/2019/1234", certificate_path: certificatePath });
   const newModerator = await makePerson("Moderator Mohan");
 
@@ -43,7 +68,12 @@ test("an admin signs in, removes a reported post, approves a RERA check and adds
   // Reports: the admin's first page.
   await expect(page).toHaveURL(/\/admin\/reports$/);
   await expect(page.getByText("Buy followers cheap")).toBeVisible();
-  await page.getByRole("button", { name: "Remove" }).click();
+  // The moderator sees what they judge: the post's photo, and the chat photo through a short-lived link.
+  await expect(page.locator(`img[src$="/storage/v1/object/public/post-photos/${author.id}/${photoId}"]`)).toHaveCount(1);
+  await expect(page.locator(`img[src*="/storage/v1/object/sign/chat-media/${chat.id}/${messageId}.jpg"]`)).toHaveCount(1);
+  await page.getByRole("button", { name: "Remove" }).first().click();
+  await expect(page.getByText("Buy followers cheap")).toHaveCount(0);
+  await page.getByRole("button", { name: "Dismiss" }).click();
   await expect(page.getByText("No open reports.")).toBeVisible();
   const [removed] = await fetch(`${supabaseUrl}/rest/v1/posts?id=eq.${post.id}&select=hidden_reason`, { headers: admin }).then(
     (response) => response.json() as Promise<{ hidden_reason: string }[]>,

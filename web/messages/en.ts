@@ -29,6 +29,8 @@ export const messages = {
     reportsEmpty: "No open reports.",
     reportCount: "reports",
     held: "Held",
+    openPhoto: "Open the reported photo",
+    voiceNote: "Reported voice note",
     remove: "Remove",
     warn: "Warn",
     dismiss: "Dismiss",

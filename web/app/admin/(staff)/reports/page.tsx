@@ -2,10 +2,13 @@ import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Item } from "@astryxdesign/core/Item";
+import { Link } from "@astryxdesign/core/Link";
 import { List } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
+import { Thumbnail } from "@astryxdesign/core/Thumbnail";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
+import { supabaseEnv } from "../../../../lib/supabase/server";
 import { messages } from "../../../../messages/en";
 import { ActionForm } from "../action-form";
 import { resolveReports } from "../actions";
@@ -21,6 +24,8 @@ type ReportedItem = {
   author_name: string | null;
   content: string;
   held: boolean;
+  /** Storage paths: a post's photos (public bucket) or a message's photo or voice note (private, signed below). */
+  media: string[];
 };
 
 /** Reported posts, comments and messages, most-reported first, each decided with one button. */
@@ -30,6 +35,7 @@ export default async function ReportsPage() {
   if (error?.code === "42501") return <Text>{m.notAllowed}</Text>;
   if (error) throw error;
   const items = data as ReportedItem[];
+  const mediaUrls = await reportedMediaUrls(supabase, items);
   return (
     <VStack gap={4}>
       <Heading level={1}>{m.reports}</Heading>
@@ -49,6 +55,17 @@ export default async function ReportsPage() {
                   <Token key={reason} label={m.reasons[reason]} />
                 ))}
                 {item.held ? <Token label={m.held} color="orange" /> : null}
+                {item.media.map((path) => {
+                  const url = mediaUrls.get(path);
+                  if (!url) return null;
+                  // A voice note plays in the browser's own player; Astryx has no audio component.
+                  if (path.endsWith(".m4a")) return <audio key={path} controls src={url} aria-label={m.voiceNote} />;
+                  return (
+                    <Link key={path} href={url} isExternalLink label={m.openPhoto}>
+                      <Thumbnail src={url} alt={m.openPhoto} />
+                    </Link>
+                  );
+                })}
               </HStack>
             }
             endContent={
@@ -65,4 +82,28 @@ export default async function ReportsPage() {
       </List>
     </VStack>
   );
+}
+
+/** Links to the reported files. Post photos are public; chat files are signed for five minutes with the moderator's
+ * own session, which the storage rules allow only while the message has open reports. */
+async function reportedMediaUrls(
+  supabase: Awaited<ReturnType<typeof staffSession>>["supabase"],
+  items: ReportedItem[],
+): Promise<Map<string, string>> {
+  const { url } = supabaseEnv();
+  const urls = new Map<string, string>();
+  const chatPaths: string[] = [];
+  for (const item of items) {
+    for (const path of item.media) {
+      if (item.subject_type === "post") urls.set(path, `${url}/storage/v1/object/public/post-photos/${path}`);
+      else chatPaths.push(path);
+    }
+  }
+  if (chatPaths.length === 0) return urls;
+  const { data, error } = await supabase.storage.from("chat-media").createSignedUrls(chatPaths, 300);
+  if (error) throw error;
+  for (const link of data) {
+    if (link.path && link.signedUrl) urls.set(link.path, link.signedUrl);
+  }
+  return urls;
 }

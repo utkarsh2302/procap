@@ -13,15 +13,15 @@ export type TestPerson = { id: string; shareCode: string };
 const people: TestPerson[] = [];
 const files: { bucket: string; path: string }[] = [];
 
-/** A 1×1 PNG, for photos and certificates. */
-const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64");
+/** A 1×1 image, for photos and certificates. Storage checks only the stated type, so it also stands in for a JPEG. */
+const testImage = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64");
 
-/** Stores a small PNG at [path] in [bucket]; it is removed after the tests. */
-export async function uploadPng(bucket: string, path: string) {
+/** Stores a small image at [path] in [bucket], as [contentType]; it is removed after the tests. */
+export async function uploadTestImage(bucket: string, path: string, contentType = "image/png") {
   const response = await fetch(`${supabaseUrl}/storage/v1/object/${bucket}/${path}`, {
     method: "POST",
-    headers: { ...admin, "Content-Type": "image/png" },
-    body: png,
+    headers: { ...admin, "Content-Type": contentType },
+    body: testImage,
   });
   if (!response.ok) throw new Error(`upload to ${bucket} failed: ${response.status}`);
   files.push({ bucket, path });

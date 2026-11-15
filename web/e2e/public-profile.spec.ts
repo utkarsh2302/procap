@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { admin, makePerson, openPage, supabaseUrl, uploadPng } from "./test-people";
+import { admin, makePerson, openPage, supabaseUrl, uploadTestImage } from "./test-people";
 
 
 test("a public profile shows what the person chose, with Get your own carrying their invite code", async ({ page }) => {
   const asha = await makePerson("Asha Sharma", { company_name: "Shree Homes", skills: ["Plots", "Resale"] }, { shownOnWeb: true });
   // A profile photo in her own folder.
   const photoPath = `${asha.id}/photo.png`;
-  await uploadPng("avatars", photoPath);
+  await uploadTestImage("avatars", photoPath);
   await fetch(`${supabaseUrl}/rest/v1/profiles?id=eq.${asha.id}`, {
     method: "PATCH",
     headers: admin,

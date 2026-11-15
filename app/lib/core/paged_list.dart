@@ -61,10 +61,12 @@ abstract class PagedListController<T> extends AsyncNotifier<PagedList<T>> {
     ));
   }
 
-  /// Adds [item] at the end (the reader's new reply), unless a page already brought it.
+  /// Adds [item] at the end (the reader's new reply), unless a page already brought it. Only once every page is
+  /// loaded: before that the next page starts after the last item, so adding the newest one there would skip every
+  /// item in between; the last page brings it in its place instead.
   void append(T item, {required bool Function(T existing) isSame}) {
     final current = state.value;
-    if (!ref.mounted || current == null || current.items.any(isSame)) return;
+    if (!ref.mounted || current == null || current.hasMore || current.items.any(isSame)) return;
     state = AsyncData(PagedList(items: [...current.items, item], hasMore: current.hasMore, loadMoreError: current.loadMoreError));
   }
 }

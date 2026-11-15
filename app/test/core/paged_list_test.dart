@@ -66,16 +66,33 @@ void main() {
   test('updateWhere changes matching items only; append skips one a page already brought', () async {
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    final sub = container.listen(_numbers(3), (_, _) {});
+    final sub = container.listen(_numbers(2), (_, _) {});
     addTearDown(sub.close);
-    await container.read(_numbers(3).future);
-    final notifier = container.read(_numbers(3).notifier);
+    await container.read(_numbers(2).future);
+    final notifier = container.read(_numbers(2).notifier);
 
     notifier.updateWhere((n) => n == 1, (n) => 10);
-    notifier.append(2, isSame: (n) => n == 2);
+    notifier.append(10, isSame: (n) => n == 10);
     notifier.append(4, isSame: (n) => n == 4);
 
-    expect(container.read(_numbers(3)).value!.items, [0, 10, 2, 4]);
+    expect(container.read(_numbers(2)).value!.items, [0, 10, 4]);
+  });
+
+  test('append waits until every page is loaded, so the next page never starts after the new item', () async {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final sub = container.listen(_numbers(7), (_, _) {});
+    addTearDown(sub.close);
+    await container.read(_numbers(7).future);
+    final notifier = container.read(_numbers(7).notifier);
+
+    notifier.append(99, isSame: (n) => n == 99);
+    await notifier.loadMore();
+    await notifier.loadMore();
+    expect(container.read(_numbers(7)).value!.items, [0, 1, 2, 3, 4, 5, 6], reason: 'no page was skipped');
+
+    notifier.append(99, isSame: (n) => n == 99);
+    expect(container.read(_numbers(7)).value!.items, [0, 1, 2, 3, 4, 5, 6, 99]);
   });
 
   test('a page that was loading when the list refreshed is dropped, not added to the new list', () async {

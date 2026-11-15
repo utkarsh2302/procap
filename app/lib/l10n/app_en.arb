@@ -369,7 +369,6 @@
   "removeFromGroup": "Remove",
   "leaveGroup": "Leave group",
   "addButton": "Add",
-  "groupNeedsPeople": "Choose at least one person.",
   "errorNotConnected": "You can only add people you are connected with.",
   "notifications": "Notifications",
   "notificationsEmpty": "No notifications yet.",

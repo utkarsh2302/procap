@@ -761,9 +761,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addButton => 'Add';
 
   @override
-  String get groupNeedsPeople => 'Choose at least one person.';
-
-  @override
   String get errorNotConnected =>
       'You can only add people you are connected with.';
 

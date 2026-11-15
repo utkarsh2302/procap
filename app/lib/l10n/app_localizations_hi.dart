@@ -759,9 +759,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get addButton => 'जोड़ें';
 
   @override
-  String get groupNeedsPeople => 'कम से कम एक व्यक्ति चुनें।';
-
-  @override
   String get errorNotConnected =>
       'आप सिर्फ़ उन्हीं को जोड़ सकते हैं जिनसे आप जुड़े हैं।';
 

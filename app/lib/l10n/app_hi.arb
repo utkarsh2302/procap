@@ -214,7 +214,6 @@
   "removeFromGroup": "हटाएँ",
   "leaveGroup": "ग्रुप छोड़ें",
   "addButton": "जोड़ें",
-  "groupNeedsPeople": "कम से कम एक व्यक्ति चुनें।",
   "errorNotConnected": "आप सिर्फ़ उन्हीं को जोड़ सकते हैं जिनसे आप जुड़े हैं।",
   "notifications": "सूचनाएँ",
   "notificationsEmpty": "अभी कोई सूचना नहीं है।",

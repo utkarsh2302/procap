@@ -1382,12 +1382,6 @@ abstract class AppLocalizations {
   /// **'Add'**
   String get addButton;
 
-  /// No description provided for @groupNeedsPeople.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose at least one person.'**
-  String get groupNeedsPeople;
-
   /// No description provided for @errorNotConnected.
   ///
   /// In en, this message translates to:

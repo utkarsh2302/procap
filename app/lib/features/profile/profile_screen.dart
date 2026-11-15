@@ -14,6 +14,7 @@ import '../sharing/share_card.dart';
 import '../sharing/share_card_screen.dart';
 import '../verification/verification_repository.dart';
 import '../verification/verification_screen.dart';
+import '../portfolio/portfolio_section.dart';
 import 'profile_providers.dart';
 import 'profile_repository.dart';
 import 'profile_view.dart';
@@ -59,6 +60,8 @@ class ProfileScreen extends ConsumerWidget {
                         icon: const Icon(Icons.edit_outlined),
                         label: Text(l10n.editProfile),
                       ),
+                      const SizedBox(height: Spacing.x6),
+                      PortfolioSection(userId: profile.id, isMine: true),
                     ],
                   ),
                 AsyncError(:final error) => Column(

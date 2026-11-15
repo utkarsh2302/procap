@@ -95,6 +95,8 @@ class _ConnectButtonState extends ConsumerState<ConnectButton> {
                         label: l10n.undo,
                         onPressed: () => mounted ? _run((repository) => repository.request(widget.personId)) : null,
                       ),
+                      // Undo is offered for a few seconds, then the bar goes away (with an action it would stay).
+                      persist: false,
                     ),
                   ),
           icon: icon ?? const Icon(Icons.schedule),

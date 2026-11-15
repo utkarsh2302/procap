@@ -603,6 +603,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noCityProjects => 'No projects in this city yet.';
 
   @override
+  String get portfolio => 'Portfolio';
+
+  @override
+  String get addToPortfolio => 'Add to portfolio';
+
+  @override
+  String get removeFromPortfolio => 'Remove';
+
+  @override
+  String get portfolioRemoved => 'Removed from portfolio';
+
+  @override
+  String get portfolioProject => 'Project';
+
+  @override
+  String get portfolioAchievement => 'Achievement';
+
+  @override
+  String get portfolioTitleLabel => 'Name';
+
+  @override
+  String get portfolioYearLabel => 'Year (optional)';
+
+  @override
+  String get portfolioDetailLabel => 'A line about it (optional)';
+
+  @override
+  String get portfolioInvalid =>
+      'Add a name, and a year like 2024 if you give one.';
+
+  @override
+  String get showMore => 'Show more';
+
+  @override
   String get companyOffers => 'Offers and targets';
 
   @override

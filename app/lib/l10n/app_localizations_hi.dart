@@ -602,6 +602,39 @@ class AppLocalizationsHi extends AppLocalizations {
   String get noCityProjects => 'इस शहर में अभी कोई प्रोजेक्ट नहीं।';
 
   @override
+  String get portfolio => 'पोर्टफ़ोलियो';
+
+  @override
+  String get addToPortfolio => 'पोर्टफ़ोलियो में जोड़ें';
+
+  @override
+  String get removeFromPortfolio => 'हटाएँ';
+
+  @override
+  String get portfolioRemoved => 'पोर्टफ़ोलियो से हटा दिया';
+
+  @override
+  String get portfolioProject => 'प्रोजेक्ट';
+
+  @override
+  String get portfolioAchievement => 'उपलब्धि';
+
+  @override
+  String get portfolioTitleLabel => 'नाम';
+
+  @override
+  String get portfolioYearLabel => 'साल (ज़रूरी नहीं)';
+
+  @override
+  String get portfolioDetailLabel => 'इसके बारे में एक लाइन (ज़रूरी नहीं)';
+
+  @override
+  String get portfolioInvalid => 'नाम लिखें, और साल दें तो 2024 जैसा लिखें।';
+
+  @override
+  String get showMore => 'और दिखाएँ';
+
+  @override
   String get companyOffers => 'ऑफ़र और टारगेट';
 
   @override

@@ -1082,6 +1082,72 @@ abstract class AppLocalizations {
   /// **'No projects in this city yet.'**
   String get noCityProjects;
 
+  /// No description provided for @portfolio.
+  ///
+  /// In en, this message translates to:
+  /// **'Portfolio'**
+  String get portfolio;
+
+  /// No description provided for @addToPortfolio.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to portfolio'**
+  String get addToPortfolio;
+
+  /// No description provided for @removeFromPortfolio.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get removeFromPortfolio;
+
+  /// No description provided for @portfolioRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from portfolio'**
+  String get portfolioRemoved;
+
+  /// No description provided for @portfolioProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Project'**
+  String get portfolioProject;
+
+  /// No description provided for @portfolioAchievement.
+  ///
+  /// In en, this message translates to:
+  /// **'Achievement'**
+  String get portfolioAchievement;
+
+  /// No description provided for @portfolioTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get portfolioTitleLabel;
+
+  /// No description provided for @portfolioYearLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Year (optional)'**
+  String get portfolioYearLabel;
+
+  /// No description provided for @portfolioDetailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'A line about it (optional)'**
+  String get portfolioDetailLabel;
+
+  /// No description provided for @portfolioInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a name, and a year like 2024 if you give one.'**
+  String get portfolioInvalid;
+
+  /// No description provided for @showMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get showMore;
+
   /// No description provided for @companyOffers.
   ///
   /// In en, this message translates to:

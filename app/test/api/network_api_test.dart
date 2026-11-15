@@ -8,6 +8,7 @@ import 'package:procap/features/profile/profile_repository.dart';
 
 import 'package:procap/features/chat/chat_repository.dart';
 import 'package:procap/features/companies/companies_repository.dart';
+import 'package:procap/features/portfolio/portfolio_repository.dart';
 import 'package:procap/features/profile/city.dart';
 
 import 'test_people.dart';
@@ -134,5 +135,26 @@ void main() {
 
     final projects = await repository.cityProjects(City.bhiwadi);
     expect(projects.map((project) => (project.name, project.companyName)), [('Zenith Towers', 'Bhiwadi Zenith')]);
+  });
+
+  test('a portfolio pages 20 at a time, others read it, and only its owner removes from it', () async {
+    final asha = await signUp('AshaPortfolio');
+    final ravi = await signUp('RaviPortfolio');
+    final mine = PortfolioRepository(asha.client);
+    for (var n = 1; n <= 21; n++) {
+      await mine.add(kind: PortfolioKind.project, title: 'Project $n', year: 2020);
+    }
+
+    final theirs = PortfolioRepository(ravi.client);
+    final first = await theirs.items(asha.id);
+    expect(first, hasLength(20));
+    expect(first.first.title, 'Project 21', reason: 'newest first');
+    final second = await theirs.items(asha.id, after: first.last);
+    expect(second.map((item) => item.title), ['Project 1']);
+
+    await theirs.remove(second.single.id);
+    expect(await mine.items(asha.id, after: first.last), hasLength(1), reason: 'someone else cannot remove it');
+    await mine.remove(second.single.id);
+    expect(await mine.items(asha.id, after: first.last), isEmpty);
   });
 }

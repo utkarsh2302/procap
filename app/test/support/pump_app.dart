@@ -15,6 +15,7 @@ import 'package:procap/features/feed/feed_repository.dart';
 import 'package:procap/features/groups/groups_repository.dart';
 import 'package:procap/features/companies/companies_repository.dart';
 import 'package:procap/features/invites/invite_repository.dart';
+import 'package:procap/features/portfolio/portfolio_repository.dart';
 import 'package:procap/features/moderation/report_repository.dart';
 import 'package:procap/features/network/connections_repository.dart';
 import 'package:procap/features/notifications/notifications_repository.dart';
@@ -30,6 +31,7 @@ import 'fake_chat_repository.dart';
 import 'fake_comments_repository.dart';
 import 'fake_companies_repository.dart';
 import 'fake_connections_repository.dart';
+import 'fake_portfolio_repository.dart';
 import 'fake_consent_repository.dart';
 import 'fake_device_repository.dart';
 import 'fake_event_logger.dart';
@@ -56,7 +58,7 @@ const finishedSetupSettings = <String, Object>{'language': 'en'};
 /// language chosen, signed in, core consent given, profile created.
 /// Pass [savedSettings], [auth], [devices], [consents] or [profiles] to start at an earlier step,
 /// [verifications] to preset a RERA verification request, [feeds] to preset the Home feed (empty by default),
-/// [comments] to preset comments, [events] to see logged events, [reports] to see reports, [chats] to preset chats, [connections] to preset connections, [notifications] to preset notifications, [voiceRecorder] to play recording voice notes, [groups] to preset groups, [fileSharer] to see shared files, [invites] to see invites recorded, and [companies] to preset companies.
+/// [comments] to preset comments, [events] to see logged events, [reports] to see reports, [chats] to preset chats, [connections] to preset connections, [notifications] to preset notifications, [voiceRecorder] to play recording voice notes, [groups] to preset groups, [fileSharer] to see shared files, [invites] to see invites recorded, [companies] to preset companies, and [portfolio] to preset portfolios.
 Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileRepository profiles})> pumpProCapApp(
   WidgetTester tester, {
   Map<String, Object> savedSettings = finishedSetupSettings,
@@ -77,6 +79,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
   FakeFileSharer? fileSharer,
   FakeInviteRepository? invites,
   FakeCompaniesRepository? companies,
+  FakePortfolioRepository? portfolio,
 }) async {
   // Report post visibility every frame instead of on a timer the test would have to wait for.
   VisibilityDetectorController.instance.updateInterval = Duration.zero;
@@ -106,6 +109,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
         fileSharerProvider.overrideWithValue(fileSharer ?? FakeFileSharer()),
         inviteRepositoryProvider.overrideWithValue(invites ?? FakeInviteRepository()),
         companiesRepositoryProvider.overrideWithValue(companies ?? FakeCompaniesRepository()),
+        portfolioRepositoryProvider.overrideWithValue(portfolio ?? FakePortfolioRepository()),
       ],
       child: const ProCapApp(),
     ),

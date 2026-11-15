@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:procap/features/profile/profile_screen.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:procap/features/verification/verification_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -21,6 +22,11 @@ void main() {
     final verifications = FakeVerificationRepository(latestRequest: latest);
     await pumpProCapApp(tester, verifications: verifications);
     await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Profile')));
+    await tester.pumpAndSettle();
+    // Below the profile and its portfolio.
+    await tester.scrollUntilVisible(find.text('Get verified'), 200,
+        scrollable: find.descendant(of: find.byType(ProfileScreen), matching: find.byType(Scrollable)).first);
+    await tester.ensureVisible(find.text('Get verified'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Get verified'));
     await tester.pumpAndSettle();
@@ -98,6 +104,10 @@ void main() {
       ..latestError = AuthRetryableFetchException(message: 'offline');
     await pumpProCapApp(tester, verifications: verifications);
     await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Profile')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Get verified'), 200,
+        scrollable: find.descendant(of: find.byType(ProfileScreen), matching: find.byType(Scrollable)).first);
+    await tester.ensureVisible(find.text('Get verified'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Get verified'));
     await tester.pumpAndSettle();

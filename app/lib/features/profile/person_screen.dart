@@ -9,6 +9,7 @@ import '../../l10n/app_localizations.dart';
 import '../auth/auth_service.dart';
 import '../chat/chat_repository.dart';
 import '../network/connect_button.dart';
+import '../portfolio/portfolio_section.dart';
 import 'profile_providers.dart';
 import 'profile_view.dart';
 
@@ -46,6 +47,8 @@ class PersonScreen extends ConsumerWidget {
             children: [
               ProfileView(profile: profile),
               if (!isMe) ...[const SizedBox(height: Spacing.x4), Align(alignment: Alignment.centerLeft, child: FollowButton(personId: userId))],
+              const SizedBox(height: Spacing.x6),
+              PortfolioSection(userId: userId, isMine: isMe),
             ],
           ),
         AsyncData() => Center(child: Text(l10n.profileNotFound)),

@@ -10,6 +10,7 @@ import '../auth/auth_service.dart';
 import '../moderation/report_repository.dart';
 import '../moderation/report_sheet.dart';
 import '../profile/profile_photo.dart';
+import '../verification/verified_name.dart';
 import 'chat_composer.dart';
 import 'chat_controller.dart';
 import 'chat_message.dart';
@@ -73,7 +74,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           children: [
             if (groupTitle != null) const GroupAvatar(radius: 18) else ProfileAvatar(photoPath: other?.photoPath, radius: 18),
             const SizedBox(width: Spacing.x3),
-            Expanded(child: Text(groupTitle ?? other?.name ?? '', overflow: TextOverflow.ellipsis)),
+            Expanded(
+              child: groupTitle != null
+                  ? Text(groupTitle, overflow: TextOverflow.ellipsis)
+                  : VerifiedName(other?.name ?? '', verified: other?.verified ?? false),
+            ),
           ],
         ),
       ),

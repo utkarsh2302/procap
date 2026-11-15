@@ -15,6 +15,7 @@ import '../auth/auth_service.dart';
 import '../moderation/report_repository.dart';
 import '../moderation/report_sheet.dart';
 import '../profile/profile_photo.dart';
+import '../verification/verified_name.dart';
 import 'feed_controller.dart';
 import 'post.dart';
 import 'post_photos.dart';
@@ -51,7 +52,7 @@ class PostCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(post.authorName, style: theme.textTheme.titleMedium),
+                        VerifiedName(post.authorName, verified: post.authorVerified, style: theme.textTheme.titleMedium),
                         Text(
                           postTimeLabel(post.createdAt, DateTime.now(), l10n, locale),
                           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),

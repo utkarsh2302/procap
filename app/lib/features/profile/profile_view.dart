@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
+import '../verification/verified_name.dart';
 import 'profile.dart';
 import 'profile_photo.dart';
 
@@ -42,7 +43,7 @@ class ProfileView extends StatelessWidget {
       children: [
         ProfileAvatar(photoPath: profile.photoPath),
         const SizedBox(height: Spacing.x3),
-        Text(profile.fullName, style: theme.textTheme.headlineSmall, textAlign: TextAlign.center),
+        VerifiedName(profile.fullName, verified: profile.verified, style: theme.textTheme.headlineSmall),
         const SizedBox(height: Spacing.x1),
         Text(place, style: secondary, textAlign: TextAlign.center),
         if (experienceYears != null) ...[

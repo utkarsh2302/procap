@@ -662,6 +662,12 @@ abstract class AppLocalizations {
   /// **'Verified'**
   String get verificationApproved;
 
+  /// No description provided for @reraVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'RERA verified'**
+  String get reraVerified;
+
   /// No description provided for @verificationRejected.
   ///
   /// In en, this message translates to:

@@ -19,11 +19,20 @@ const chatListPageSize = 20;
 
 /// Someone in a chat, with how far their phone has received and shown its messages (for the ticks).
 class ChatMember {
-  const ChatMember({required this.id, required this.name, this.photoPath, this.isAdmin = false, this.deliveredUpTo, this.readUpTo});
+  const ChatMember({
+    required this.id,
+    required this.name,
+    this.photoPath,
+    this.verified = false,
+    this.isAdmin = false,
+    this.deliveredUpTo,
+    this.readUpTo,
+  });
 
   final String id;
   final String name;
   final String? photoPath;
+  final bool verified;
   final bool isAdmin;
   final DateTime? deliveredUpTo;
   final DateTime? readUpTo;
@@ -70,7 +79,7 @@ class ChatRepository {
     final row = await _client
         .from('conversations')
         .select('kind, title, members:conversation_members(user_id, role, delivered_up_to, read_up_to, '
-            'profile:profiles!conversation_members_user_id_fkey!inner(full_name, avatar_path))')
+            'profile:profiles!conversation_members_user_id_fkey!inner(full_name, avatar_path, verified))')
         .eq('id', conversationId)
         .single();
     return ChatInfo(
@@ -81,6 +90,7 @@ class ChatRepository {
             id: member['user_id'] as String,
             name: (member['profile'] as Map<String, dynamic>)['full_name'] as String,
             photoPath: (member['profile'] as Map<String, dynamic>)['avatar_path'] as String?,
+            verified: (member['profile'] as Map<String, dynamic>)['verified'] as bool,
             isAdmin: member['role'] == 'admin',
             deliveredUpTo: _time(member['delivered_up_to']),
             readUpTo: _time(member['read_up_to']),

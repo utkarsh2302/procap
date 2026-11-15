@@ -136,6 +136,7 @@
   "verificationNone": "Add your RERA number to get the verified tick",
   "verificationPending": "Waiting for review. We check within 2 working days.",
   "verificationApproved": "Verified",
+  "reraVerified": "RERA verified",
   "verificationRejected": "Not approved: {reason}",
   "@verificationRejected": {
     "placeholders": {

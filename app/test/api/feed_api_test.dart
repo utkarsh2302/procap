@@ -27,6 +27,10 @@ void main() {
 
     final raviFeed = FeedRepository(ravi.client);
     final post = (await raviFeed.fetchPage()).firstWhere((post) => post.authorId == asha.id);
+    expect(post.authorVerified, isFalse);
+    // Approving Asha's RERA check (the admin panel's review_verification) shows her tick on her posts.
+    await admin.from('profiles').update({'verified': true}).eq('id', asha.id);
+    expect((await raviFeed.fetchPage(tag: tag)).single.authorVerified, isTrue);
     expect(post.authorName, 'Asha');
     expect(post.tags, [tag]);
     expect((await raviFeed.fetchPage(tag: tag)).single.id, post.id);

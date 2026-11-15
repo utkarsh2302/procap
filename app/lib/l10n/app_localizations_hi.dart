@@ -328,6 +328,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get verificationApproved => 'वेरिफ़ाइड';
 
   @override
+  String get reraVerified => 'RERA वेरिफ़ाइड';
+
+  @override
   String verificationRejected(String reason) {
     return 'मंज़ूर नहीं हुआ: $reason';
   }

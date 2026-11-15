@@ -12,6 +12,7 @@ class Post {
     this.body,
     this.photos = const [],
     this.authorPhotoPath,
+    this.authorVerified = false,
     this.likeCount = 0,
     this.commentCount = 0,
     this.likedByMe = false,
@@ -24,7 +25,7 @@ class Post {
   /// post_likes is a second path from posts to profiles. `my_like` holds the reader's own like, if any: people can
   /// read only their own likes. `tags` are the hashtags the server found in the text.
   static const columns = 'id, body, photos, created_at, like_count, comment_count, '
-      'author:profiles!posts_author_id_fkey!inner(id, full_name, avatar_path), my_like:post_likes(user_id), '
+      'author:profiles!posts_author_id_fkey!inner(id, full_name, avatar_path, verified), my_like:post_likes(user_id), '
       'tags:post_hashtags(tag)';
 
   /// [photoUrl] turns a storage path in the post-photos bucket into a link.
@@ -47,6 +48,7 @@ class Post {
       authorId: authorId,
       authorName: author['full_name'] as String,
       authorPhotoPath: author['avatar_path'] as String?,
+      authorVerified: author['verified'] as bool,
       likeCount: row['like_count'] as int,
       commentCount: row['comment_count'] as int,
       likedByMe: (row['my_like'] as List<dynamic>).isNotEmpty,
@@ -71,6 +73,7 @@ class Post {
         body: body,
         photos: photos,
         authorPhotoPath: authorPhotoPath,
+        authorVerified: authorVerified,
         likeCount: likeCount ?? this.likeCount,
         commentCount: commentCount ?? this.commentCount,
         likedByMe: likedByMe ?? this.likedByMe,
@@ -85,6 +88,9 @@ class Post {
   final String authorId;
   final String authorName;
   final String? authorPhotoPath;
+
+  /// The author's RERA registration was checked by our team (the verified tick).
+  final bool authorVerified;
   final int likeCount;
   final int commentCount;
 

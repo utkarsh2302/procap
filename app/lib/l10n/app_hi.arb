@@ -94,6 +94,7 @@
   "verificationNone": "वेरिफ़ाइड निशान पाने के लिए अपना RERA नंबर जोड़ें",
   "verificationPending": "जाँच बाकी है। हम 2 कामकाजी दिनों में जाँचते हैं।",
   "verificationApproved": "वेरिफ़ाइड",
+  "reraVerified": "RERA वेरिफ़ाइड",
   "verificationRejected": "मंज़ूर नहीं हुआ: {reason}",
   "verificationTryAgain": "ठीक करके फिर से भेजें।",
   "verificationSent": "जाँच के लिए भेज दिया",

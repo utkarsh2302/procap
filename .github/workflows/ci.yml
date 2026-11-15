@@ -47,6 +47,18 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npx playwright install --with-deps chromium
+      # The tests sign in and read real rows, so they run against a local Supabase (only the parts they use).
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.117.0
+      - run: supabase start -x realtime,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+        working-directory: .
+      - name: Point the web app at the local Supabase
+        working-directory: .
+        run: >
+          supabase status -o env
+          | sed -n 's/^API_URL=/SUPABASE_URL=/p; s/^ANON_KEY=/SUPABASE_ANON_KEY=/p; s/^SERVICE_ROLE_KEY=/SUPABASE_SERVICE_ROLE_KEY=/p'
+          > web/.env.local
       - run: npm run test:e2e
 
   database:

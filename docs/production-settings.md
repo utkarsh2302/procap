@@ -32,5 +32,5 @@
 | Setting | Production value | Why |
 |---|---|---|
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | The live project's values, as server environment variables | Public profile pages read through `public_profile()` |
-| `SUPABASE_SERVICE_ROLE_KEY` | The live project's service role key, server only (never a `NEXT_PUBLIC_` variable) | Signs public profile photos; visitors cannot read photo storage |
+| `SUPABASE_SERVICE_ROLE_KEY` | The live project's service role key, server only (never a `NEXT_PUBLIC_` variable) | Signs public profile photos (visitors cannot read photo storage) and counts staff and company sign-in tries (`allow_staff_sign_in`) |
 | Domain | `procap.brickbytes.in` | Share links, QR codes and the app's `PUBLIC_WEB_URL` point here |

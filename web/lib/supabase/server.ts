@@ -26,9 +26,10 @@ export const staffCookieOptions = { httpOnly: true, secure: true, sameSite: "lax
  * every query runs with the staff member's own rights, so the database's staff rules decide what they may do.
  * Make a new one for each request. */
 export async function createStaffClient() {
-  const { url, anonKey } = supabaseEnv();
-  // Staff pages are per person and never prerendered; the client also reads the clock, which prerendering refuses.
+  // Staff pages are per person and never prerendered (so a build needs no settings); the client also reads the clock,
+  // which prerendering refuses.
   await connection();
+  const { url, anonKey } = supabaseEnv();
   const cookieStore = await cookies();
   return createServerClient(url, anonKey, {
     cookieOptions: staffCookieOptions,

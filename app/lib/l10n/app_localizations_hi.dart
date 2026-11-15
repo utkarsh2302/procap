@@ -672,6 +672,22 @@ class AppLocalizationsHi extends AppLocalizations {
   String get notifyGeneral => 'आपके लिए कुछ नया है';
 
   @override
+  String get notifyContentRemoved =>
+      'आपकी शेयर की गई चीज़ ProCap के नियम तोड़ती थी, इसलिए हमने उसे हटा दिया';
+
+  @override
+  String get notifyModerationWarning =>
+      'चेतावनी: आपकी शेयर की गई चीज़ ProCap के नियम तोड़ती है। तीन चेतावनी पर अकाउंट बंद हो जाता है';
+
+  @override
+  String get notifyVerificationApproved =>
+      'आप RERA वेरिफ़ाइड हैं। अब आपका टिक हर जगह दिखेगा';
+
+  @override
+  String get notifyVerificationRejected =>
+      'आपका RERA चेक मंज़ूर नहीं हुआ। वजह देखने और दोबारा भेजने के लिए टैप करें';
+
+  @override
   String get notifySettingLikes => 'मेरी पोस्ट पर लाइक';
 
   @override

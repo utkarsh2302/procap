@@ -673,6 +673,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifyGeneral => 'You have a new update';
 
   @override
+  String get notifyContentRemoved =>
+      'We removed something you shared because it broke the ProCap rules';
+
+  @override
+  String get notifyModerationWarning =>
+      'Warning: something you shared broke the ProCap rules. Three warnings close your account';
+
+  @override
+  String get notifyVerificationApproved =>
+      'You are RERA verified. Your tick now shows everywhere';
+
+  @override
+  String get notifyVerificationRejected =>
+      'Your RERA check was not approved. Tap to see why and send again';
+
+  @override
   String get notifySettingLikes => 'Likes on my posts';
 
   @override

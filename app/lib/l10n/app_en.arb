@@ -355,6 +355,10 @@
     }
   },
   "notifyGeneral": "You have a new update",
+  "notifyContentRemoved": "We removed something you shared because it broke the ProCap rules",
+  "notifyModerationWarning": "Warning: something you shared broke the ProCap rules. Three warnings close your account",
+  "notifyVerificationApproved": "You are RERA verified. Your tick now shows everywhere",
+  "notifyVerificationRejected": "Your RERA check was not approved. Tap to see why and send again",
   "notifySettingLikes": "Likes on my posts",
   "notifySettingComments": "Comments on my posts",
   "notifySettingReplies": "Replies to my comments",

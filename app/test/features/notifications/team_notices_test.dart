@@ -1,0 +1,22 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:procap/features/notifications/app_notification.dart';
+import 'package:procap/l10n/app_localizations.dart';
+
+void main() {
+  final l10n = lookupAppLocalizations(const Locale('en'));
+  AppNotification notice(String kind) => AppNotification(id: 1, kindCode: kind, createdAt: DateTime.utc(2026, 11, 15));
+
+  test('notices from the ProCap team say what happened, and a rejected RERA check leads to sending it again', () {
+    expect(notice('content_removed').text(l10n), contains('We removed something you shared'));
+    expect(notice('moderation_warning').text(l10n), contains('Three warnings close your account'));
+    expect(notice('verification_approved').text(l10n), contains('You are RERA verified'));
+    expect(notice('verification_rejected').text(l10n), contains('Tap to see why'));
+    expect(notice('verification_rejected').route, '/profile/verify');
+    expect(notice('content_removed').route, isNull);
+  });
+
+  test('a kind the app does not know yet shows a general line', () {
+    expect(notice('badge_earned').text(l10n), 'You have a new update');
+  });
+}

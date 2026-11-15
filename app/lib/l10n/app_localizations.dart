@@ -1214,6 +1214,30 @@ abstract class AppLocalizations {
   /// **'You have a new update'**
   String get notifyGeneral;
 
+  /// No description provided for @notifyContentRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'We removed something you shared because it broke the ProCap rules'**
+  String get notifyContentRemoved;
+
+  /// No description provided for @notifyModerationWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning: something you shared broke the ProCap rules. Three warnings close your account'**
+  String get notifyModerationWarning;
+
+  /// No description provided for @notifyVerificationApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'You are RERA verified. Your tick now shows everywhere'**
+  String get notifyVerificationApproved;
+
+  /// No description provided for @notifyVerificationRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Your RERA check was not approved. Tap to see why and send again'**
+  String get notifyVerificationRejected;
+
   /// No description provided for @notifySettingLikes.
   ///
   /// In en, this message translates to:

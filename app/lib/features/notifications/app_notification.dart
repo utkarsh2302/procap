@@ -78,7 +78,14 @@ class AppNotification {
       NotificationKind.commentReplied => l10n.notifyCommentReplied(name),
       NotificationKind.connectionRequested => l10n.notifyConnectionRequested(name),
       NotificationKind.connectionAccepted => l10n.notifyConnectionAccepted(name),
-      null => l10n.notifyGeneral,
+      // Notices from the ProCap team, which cannot be turned off.
+      null => switch (kindCode) {
+          'content_removed' => l10n.notifyContentRemoved,
+          'moderation_warning' => l10n.notifyModerationWarning,
+          'verification_approved' => l10n.notifyVerificationApproved,
+          'verification_rejected' => l10n.notifyVerificationRejected,
+          _ => l10n.notifyGeneral,
+        },
     };
   }
 
@@ -88,6 +95,6 @@ class AppNotification {
           subjectId == null ? null : '/home/posts/$subjectId/comments',
         NotificationKind.connectionRequested => '/profile/network',
         NotificationKind.connectionAccepted => actorId == null ? null : '/home/people/$actorId',
-        null => null,
+        null => kindCode == 'verification_rejected' ? '/profile/verify' : null,
       };
 }

@@ -48,7 +48,8 @@ select is((select count(*) from public.offer_opt_ins), 0::bigint, 'people see on
 select is(jsonb_array_length(public.export_my_data() -> 'offer_views'), 1, 'a person''s export lists the offers they viewed');
 
 set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000001", "role": "authenticated"}';
-select results_eq($$select view_count, opt_in_count from public.company_offers where title = 'Diwali bonus'$$,
+select results_eq($$select view_count, opt_in_count from public.company_offer_counts('c0000000-0000-0000-0000-000000000001')
+    where offer_id = 'f0000000-0000-0000-0000-000000000001'$$,
   $$values (2, 1)$$, 'the company sees two views and one opt-in');
 select is((select count(*) from public.offer_opt_ins), 0::bigint, '... but not who opted in');
 select is((select count(*) from public.company_offers), 3::bigint, 'company staff see their future offers too');

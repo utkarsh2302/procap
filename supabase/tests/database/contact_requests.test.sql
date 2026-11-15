@@ -56,9 +56,9 @@ select throws_ok($$select status from public.contact_requests$$, '42501', null, 
 
 -- The monthly cap: 30 requests per company per calendar month.
 reset role;
--- 28 more sent this month, already answered (answered requests still count).
+-- 28 more sent this month, already answered (answered requests still count toward the 30).
 insert into public.contact_requests (company_id, person_id, sent_by, message, status)
-  select 'c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000004', 'a0000000-0000-0000-0000-000000000001', 'Filler', 'declined'
+  select 'c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000004', 'a0000000-0000-0000-0000-000000000001', 'Filler', 'accepted'
   from generate_series(1, 28);
 set local role authenticated;
 select throws_ok($$select public.send_contact_request('c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000003', 'One more')$$,

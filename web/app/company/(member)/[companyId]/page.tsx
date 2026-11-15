@@ -16,15 +16,9 @@ const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 
 type Company = { id: string; name: string; logo_path: string | null; about: string | null; follower_count: number };
 type Project = { id: string; name: string; locality: string | null };
-type Offer = {
-  id: string;
-  kind: keyof typeof m.offerKinds;
-  title: string;
-  starts_on: string;
-  ends_on: string;
-  view_count: number;
-  opt_in_count: number;
-};
+type Offer = { id: string; kind: keyof typeof m.offerKinds; title: string; starts_on: string; ends_on: string };
+// Counts come from company_offer_counts(): only the company's staff may read them.
+type OfferCounts = { offer_id: string; view_count: number; opt_in_count: number };
 type Member = { user_id: string; role: keyof typeof m.roles; profile: { full_name: string } };
 
 /** A company's own page editor: logo, about, projects, and (for owners) its staff. */
@@ -33,7 +27,7 @@ export default async function CompanyPage({ params }: PageProps<"/company/[compa
   const { supabase, userId } = await signedInClient("/company/login");
   if (!uuidPattern.test(companyId)) return <Text>{m.notMember}</Text>;
   // The member list is visible only to the company's own staff, so an empty one means "not your company".
-  const [company, projects, members, offers] = await Promise.all([
+  const [company, projects, members, offers, offerCounts] = await Promise.all([
     supabase.from("companies").select("id, name, logo_path, about, follower_count").eq("id", companyId).maybeSingle<Company>(),
     // ponytail: the newest 100 projects; page them when a company has more.
     supabase
@@ -53,15 +47,19 @@ export default async function CompanyPage({ params }: PageProps<"/company/[compa
     // ponytail: the latest 100 offers; page them when a company posts more.
     supabase
       .from("company_offers")
-      .select("id, kind, title, starts_on, ends_on, view_count, opt_in_count")
+      .select("id, kind, title, starts_on, ends_on")
       .eq("company_id", companyId)
       .order("starts_on", { ascending: false })
       .limit(100)
       .overrideTypes<Offer[], { merge: false }>(),
+    supabase.rpc("company_offer_counts", { company: companyId }),
   ]);
   for (const result of [company, projects, members, offers]) if (result.error) throw result.error;
   const myRole = members.data?.find((member) => member.user_id === userId)?.role;
   if (!company.data || !myRole) return <Text>{m.notMember}</Text>;
+  // Checked only now: for someone not on the staff the counts call is refused, and they were turned away above.
+  if (offerCounts.error) throw offerCounts.error;
+  const countsByOffer = new Map((offerCounts.data as OfferCounts[]).map((counts) => [counts.offer_id, counts]));
   const logoUrl = company.data.logo_path
     ? `${supabaseEnv().url}/storage/v1/object/public/company-logos/${company.data.logo_path}`
     : undefined;
@@ -116,7 +114,7 @@ export default async function CompanyPage({ params }: PageProps<"/company/[compa
             <ListItem
               key={offer.id}
               label={`${m.offerKinds[offer.kind]}: ${offer.title}`}
-              description={`${offer.starts_on} – ${offer.ends_on} · ${offer.view_count} / ${offer.opt_in_count} ${m.offerCounts}`}
+              description={`${offer.starts_on} – ${offer.ends_on} · ${countsByOffer.get(offer.id)?.view_count ?? 0} / ${countsByOffer.get(offer.id)?.opt_in_count ?? 0} ${m.offerCounts}`}
               endContent={
                 <ActionForm action={removeOffer.bind(null, offer.id)}>
                   <Button type="submit" variant="ghost" label={m.removeOffer} />

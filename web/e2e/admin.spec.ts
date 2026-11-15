@@ -182,7 +182,23 @@ test("a company owner signs in, keeps the page up to date, adds an editor and re
     buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64"),
   });
   await page.getByRole("button", { name: "Upload logo" }).click();
-  await expect(page.locator(`img[src*="/storage/v1/object/public/company-logos/${company.id}/"]`)).toHaveCount(1);
+  const logo = page.locator(`img[src*="/storage/v1/object/public/company-logos/${company.id}/"]`);
+  await expect(logo).toHaveCount(1);
+  // A new logo replaces the old one, and the old file is deleted.
+  const firstLogo = await logo.getAttribute("src");
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "logo2.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64"),
+  });
+  await page.getByRole("button", { name: "Upload logo" }).click();
+  await expect(logo).not.toHaveAttribute("src", firstLogo ?? "");
+  const files = await fetch(`${supabaseUrl}/storage/v1/object/list/company-logos`, {
+    method: "POST",
+    headers: admin,
+    body: JSON.stringify({ prefix: company.id }),
+  }).then((response) => response.json() as Promise<{ name: string }[]>);
+  expect(files).toHaveLength(1);
   await page.getByLabel(/Their profile code/).fill(editor.shareCode);
   await page.getByRole("button", { name: "Add: Editor" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: "Editor Kabir" })).toContainText("Editor");

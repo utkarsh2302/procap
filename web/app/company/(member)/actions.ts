@@ -63,7 +63,8 @@ export async function uploadLogo(companyId: string, _previous: ActionState, form
   if (uploadError) return { error: m.ownersOnly };
   const { error } = await supabase.from("companies").update({ logo_path: path }).eq("id", companyId);
   if (error) return failure(error);
-  // The old logo is no longer shown anywhere.
+  // The old logo is no longer shown anywhere. If this delete fails, the new logo is still saved, and the nightly orphan
+  // job (private.queue_orphan_files) removes the old file, so the person is not shown an error for it.
   if (company.logo_path) await supabase.storage.from("company-logos").remove([company.logo_path]);
   refresh();
   return done;

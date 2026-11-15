@@ -37,7 +37,8 @@ class CityGroupsController extends PagedListController<CommunityGroup> {
 
   @override
   Future<List<CommunityGroup>> fetchPage(CommunityGroup? after) async {
-    final city = (await ref.watch(myProfileProvider.future))?.city;
+    // Only the city: other profile changes (a new photo) must not reload the list and lose its pages.
+    final city = await ref.watch(myProfileProvider.selectAsync((profile) => profile?.city));
     return city == null ? const [] : ref.read(groupsRepositoryProvider).cityGroups(city.name, after: after);
   }
 }

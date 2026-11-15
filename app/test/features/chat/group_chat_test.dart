@@ -53,6 +53,11 @@ void main() {
 
     expect(chats.seenMarks.where((mark) => mark.conversationId == chatId && mark.shown), isNotEmpty);
     expect(chats.seenMarks.last.upTo, chats.messages[chatId]!.first.createdAt);
+
+    chats.reconnect(chatId);
+    await tester.pumpAndSettle();
+    expect(chats.seenMarks.where((mark) => mark.conversationId == chatId), hasLength(1),
+        reason: 'catching up after a reconnect finds nothing new, so it does not mark again');
   });
 
   testWidgets('a new group from my connections opens its chat, where others\' messages show their names', (tester) async {

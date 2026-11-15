@@ -62,6 +62,9 @@ class ChatController extends AsyncNotifier<ChatState> {
   final String conversationId;
   bool _loadingOlder = false;
 
+  /// What the server last accepted from [_markRead], so catch-ups and repeats do not send it again.
+  ({DateTime upTo, bool shown})? _marked;
+
   @override
   Future<ChatState> build() async {
     final repository = ref.watch(chatRepositoryProvider);
@@ -182,7 +185,15 @@ class ChatController extends AsyncNotifier<ChatState> {
     if (!ref.mounted || newest == null) return;
     final lifecycle = WidgetsBinding.instance.lifecycleState;
     final onScreen = lifecycle == null || lifecycle == AppLifecycleState.resumed; // null: no lifecycle news yet
-    await ref.read(chatRepositoryProvider).markSeen(conversationId, newest.createdAt, shown: onScreen).catchError((Object _) {});
+    final marked = _marked;
+    if (marked != null && !marked.upTo.isBefore(newest.createdAt) && (marked.shown || !onScreen)) return;
+    // ponytail: one call per new message; wait a second and mark once if busy group chats send too many receipts.
+    try {
+      await ref.read(chatRepositoryProvider).markSeen(conversationId, newest.createdAt, shown: onScreen);
+      _marked = (upTo: newest.createdAt, shown: onScreen);
+    } catch (_) {
+      // Best effort, as above.
+    }
   }
 
   /// Fetches the newest page and merges it in. If more came in than one page holds, the newest page replaces the

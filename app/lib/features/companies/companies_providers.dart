@@ -8,9 +8,9 @@ import 'companies_repository.dart';
 
 /// Companies in the reader's city, for the Network screen.
 final cityCompaniesProvider = FutureProvider.autoDispose<List<Company>>((ref) async {
-  final profile = await ref.watch(myProfileProvider.future);
-  if (profile == null) return const [];
-  return ref.watch(companiesRepositoryProvider).cityCompanies(profile.city, limit: cityCompaniesShown);
+  final city = await ref.watch(myProfileProvider.selectAsync((profile) => profile?.city));
+  if (city == null) return const [];
+  return ref.watch(companiesRepositoryProvider).cityCompanies(city, limit: cityCompaniesShown);
 });
 
 final companyProvider =

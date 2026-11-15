@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
@@ -11,10 +13,16 @@ import 'chat_composer.dart';
 import 'chat_message.dart';
 import 'chat_repository.dart';
 
-/// A short-lived link to a chat photo or voice note, shared by every bubble that shows it.
-final chatMediaUrlProvider = FutureProvider.autoDispose.family<String, String>(
-  (ref, path) => ref.watch(chatRepositoryProvider).mediaUrl(path),
-);
+/// A short-lived link to a chat photo or voice note, shared by every bubble that shows it. Links last an hour; each is
+/// kept for 50 minutes, so scrolling back or reopening the chat reuses it (and the downloaded image) instead of signing
+/// a new link, whose new token would download the photo again.
+final chatMediaUrlProvider = FutureProvider.autoDispose.family<String, String>((ref, path) async {
+  final url = await ref.watch(chatRepositoryProvider).mediaUrl(path);
+  final keep = ref.keepAlive();
+  final expiry = Timer(const Duration(minutes: 50), keep.close);
+  ref.onDispose(expiry.cancel);
+  return url;
+});
 
 /// A photo in a chat bubble, at its own shape; tap to see it full screen. The reader's own photo shows from the phone
 /// while it uploads.

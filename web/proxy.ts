@@ -1,0 +1,25 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { createServerClient } from "@supabase/ssr";
+import { supabaseEnv } from "./lib/supabase/server";
+
+/** Refreshes a staff member's sign-in before each staff page, because pages themselves cannot write the new cookies. */
+export async function proxy(request: NextRequest) {
+  const { url, anonKey } = supabaseEnv();
+  let response = NextResponse.next({ request });
+  const supabase = createServerClient(url, anonKey, {
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll(cookiesToSet, headers) {
+        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+        response = NextResponse.next({ request });
+        cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        // Keeps a refreshed session out of shared caches.
+        Object.entries(headers).forEach(([key, value]) => response.headers.set(key, value));
+      },
+    },
+  });
+  await supabase.auth.getClaims();
+  return response;
+}
+
+export const config = { matcher: "/admin/:path*" };

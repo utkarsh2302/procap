@@ -1,0 +1,68 @@
+import { test } from "@playwright/test";
+
+// Test people are made and removed through the local Supabase admin API (keys in .env.local, see README).
+process.loadEnvFile(".env.local");
+export const supabaseUrl = process.env.SUPABASE_URL!;
+export const admin = {
+  apikey: process.env.SUPABASE_SERVICE_ROLE_KEY!,
+  Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`,
+  "Content-Type": "application/json",
+};
+
+export type TestPerson = { id: string; shareCode: string };
+const people: TestPerson[] = [];
+
+/** Writes rows as the service role, returning them. */
+export async function insertRows<T>(table: string, rows: Record<string, unknown> | Record<string, unknown>[]): Promise<T[]> {
+  const response = await fetch(`${supabaseUrl}/rest/v1/${table}`, {
+    method: "POST",
+    headers: { ...admin, Prefer: "return=representation" },
+    body: JSON.stringify(rows),
+  });
+  if (!response.ok) throw new Error(`insert into ${table} failed: ${response.status} ${await response.text()}`);
+  return response.json() as Promise<T[]>;
+}
+
+/** A test person with a profile. [phone] (a Supabase test OTP number) lets them sign in with a code. */
+export async function makePerson(
+  name: string,
+  profile: Record<string, unknown> = {},
+  { phone, shownOnWeb = false }: { phone?: string; shownOnWeb?: boolean } = {},
+): Promise<TestPerson> {
+  const run = Math.random().toString(36).slice(2, 8);
+  const sign = phone
+    ? { phone, phone_confirm: true }
+    : { email: `web-${run}@example.test`, password: "web-test-password", email_confirm: true };
+  const user = await fetch(`${supabaseUrl}/auth/v1/admin/users`, { method: "POST", headers: admin, body: JSON.stringify(sign) }).then(
+    (response) => response.json() as Promise<{ id: string }>,
+  );
+  const [row] = await insertRows<{ share_code: string }>("profiles", {
+    id: user.id,
+    full_name: name,
+    city: "jaipur",
+    confirmed_adult: true,
+    ...profile,
+  });
+  if (shownOnWeb) {
+    await insertRows("consents", { user_id: user.id, kind: "public_web_profile", granted: true, notice_version: "2026-11-15" });
+  }
+  const person = { id: user.id, shareCode: row.share_code };
+  people.push(person);
+  return person;
+}
+
+test.afterAll(async () => {
+  for (const person of people.splice(0)) {
+    await fetch(`${supabaseUrl}/auth/v1/admin/users/${person.id}`, { method: "DELETE", headers: admin });
+  }
+});
+
+/** Opens the page, collecting console errors. */
+export async function openPage(page: import("@playwright/test").Page, path: string) {
+  const problems: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") problems.push(message.text());
+  });
+  await page.goto(path);
+  return problems;
+}

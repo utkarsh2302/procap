@@ -1,0 +1,95 @@
+import { expect, test, type Page } from "@playwright/test";
+import { insertRows, makePerson, openPage, supabaseUrl, admin } from "./test-people";
+
+// Supabase test OTP numbers (supabase/config.toml): the code is always 123456 and no SMS is sent.
+const staffPhone = "919999900001";
+const notStaffPhone = "919999900002";
+
+// Both tests sign in with test numbers, so they run one after the other.
+test.describe.configure({ mode: "serial" });
+
+async function signIn(page: Page, phone: string) {
+  const problems = await openPage(page, "/admin");
+  await expect(page).toHaveURL(/\/admin\/login$/);
+  await page.getByLabel("Phone number").fill(phone.slice(2));
+  await page.getByRole("button", { name: "Send code" }).click();
+  await page.getByLabel("Code from SMS").fill("123456");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  return problems;
+}
+
+test("an admin signs in, removes a reported post, approves a RERA check and adds a moderator", async ({ page }) => {
+  const staff = await makePerson("Admin Asha", {}, { phone: staffPhone });
+  await insertRows("staff_members", { user_id: staff.id, role: "admin" });
+  const author = await makePerson("Spammer Sam");
+  const reporter = await makePerson("Reporter Ravi");
+  const [post] = await insertRows<{ id: string }>("posts", { author_id: author.id, body: "Buy followers cheap" });
+  await insertRows("reports", { reporter_id: reporter.id, subject_type: "post", subject_id: post.id, reason: "spam" });
+  const agent = await makePerson("Agent Neha");
+  const certificatePath = `${agent.id}/rera.png`;
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64");
+  await fetch(`${supabaseUrl}/storage/v1/object/rera-certificates/${certificatePath}`, {
+    method: "POST",
+    headers: { ...admin, "Content-Type": "image/png" },
+    body: png,
+  });
+  await insertRows("verification_requests", { user_id: agent.id, rera_number: "RAJ/A/2019/1234", certificate_path: certificatePath });
+  const newModerator = await makePerson("Moderator Mohan");
+
+  const problems = await signIn(page, staffPhone);
+
+  // Reports: the admin's first page.
+  await expect(page).toHaveURL(/\/admin\/reports$/);
+  await expect(page.getByText("Buy followers cheap")).toBeVisible();
+  await page.getByRole("button", { name: "Remove" }).click();
+  await expect(page.getByText("No open reports.")).toBeVisible();
+  const [removed] = await fetch(`${supabaseUrl}/rest/v1/posts?id=eq.${post.id}&select=hidden_reason`, { headers: admin }).then(
+    (response) => response.json() as Promise<{ hidden_reason: string }[]>,
+  );
+  expect(removed.hidden_reason).toBe("removed");
+
+  // RERA checks: the certificate opens through a short-lived link, and approving gives the tick.
+  await page.getByRole("link", { name: "RERA checks" }).click();
+  await expect(page.getByText("RAJ/A/2019/1234")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Open certificate/ })).toHaveAttribute("href", /\/storage\/v1\/object\/sign\/rera-certificates\//);
+  await page.getByRole("button", { name: "Reject" }).click();
+  await expect(page.getByText("Write why, so the person can fix it.")).toBeVisible();
+  await page.getByRole("button", { name: "Approve" }).click();
+  await expect(page.getByText("No RERA checks waiting.")).toBeVisible();
+  const [verified] = await fetch(`${supabaseUrl}/rest/v1/profiles?id=eq.${agent.id}&select=verified`, { headers: admin }).then(
+    (response) => response.json() as Promise<{ verified: boolean }[]>,
+  );
+  expect(verified.verified).toBe(true);
+
+  // Staff: add by profile code.
+  await page.getByRole("link", { name: "Staff" }).click();
+  await page.getByLabel(/Their profile code/).fill("zzzz2222");
+  await page.getByRole("button", { name: "Add staff: Moderator" }).click();
+  await expect(page.getByText("No person has that code.")).toBeVisible();
+  await page.getByLabel(/Their profile code/).fill(newModerator.shareCode);
+  await page.getByRole("button", { name: "Add staff: Moderator" }).click();
+  await expect(page.getByText("Moderator Mohan")).toBeVisible();
+
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/admin\/login$/);
+  expect(problems).toEqual([]);
+});
+
+test("a signed-in person who is not staff sees nothing from the queues", async ({ page }) => {
+  await makePerson("Regular Rita", {}, { phone: notStaffPhone });
+
+  await signIn(page, notStaffPhone);
+
+  await expect(page.getByText("This account is not on the staff list.")).toBeVisible();
+  await page.goto("/admin/reports");
+  await expect(page.getByText("This account is not on the staff list.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Reports" })).toHaveCount(0);
+});
+
+test("a stranger is sent to sign in, and a number with no account looks like any other", async ({ page }) => {
+  await openPage(page, "/admin/staff");
+  await expect(page).toHaveURL(/\/admin\/login$/);
+  await page.getByLabel("Phone number").fill("9999900003");
+  await page.getByRole("button", { name: "Send code" }).click();
+  await expect(page.getByLabel("Code from SMS")).toBeVisible();
+});

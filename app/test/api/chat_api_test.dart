@@ -146,6 +146,8 @@ void main() {
       localMedia: Uint8List.fromList([0xff, 0xd8, 0xff, 0xd9]),
     );
 
+    // Deleting test people does not remove their stored files (that is the purge job's work), so the test does.
+    addTearDown(() => admin.storage.from('chat-media').remove([photo.mediaPath!]));
     await ChatRepository(asha.client).send(photo);
     await ChatRepository(asha.client).send(photo); // a retry: the upload and the row are each kept once
 

@@ -35,7 +35,7 @@ class GroupsRepository {
             'member_count.lt.${after.memberCount},and(member_count.eq.${after.memberCount},id.gt.${after.id})',
           );
     }
-    final rows = await query.order('member_count', ascending: false).order('id').limit(groupsPageSize);
+    final rows = await query.order('member_count', ascending: false).order('id', ascending: true).limit(groupsPageSize);
     return rows.map(CommunityGroup.fromRow).toList();
   }
 
@@ -55,7 +55,7 @@ class GroupsRepository {
         .select(CommunityGroup.columns)
         .eq('parent_id', groupId)
         .order('member_count', ascending: false)
-        .order('id')
+        .order('id', ascending: true)
         .limit(50);
     return rows.map(CommunityGroup.fromRow).toList();
   }
@@ -67,7 +67,7 @@ class GroupsRepository {
         .select('role, profile:profiles!community_group_members_user_id_fkey!inner(id, full_name, avatar_path)')
         .eq('group_id', groupId)
         .neq('role', 'removed')
-        .order('joined_at')
+        .order('joined_at', ascending: true)
         .limit(100);
     return [
       for (final row in rows)
@@ -134,7 +134,7 @@ class GroupsRepository {
       final createdAt = after.createdAt.toUtc().toIso8601String();
       query = query.gte('created_at', createdAt).or('created_at.gt.$createdAt,and(created_at.eq.$createdAt,id.gt.${after.id})');
     }
-    final rows = await query.order('created_at').order('id').limit(groupsPageSize);
+    final rows = await query.order('created_at', ascending: true).order('id', ascending: true).limit(groupsPageSize);
     return rows.map(ThreadReply.fromRow).toList();
   }
 

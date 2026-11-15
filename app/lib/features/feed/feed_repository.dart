@@ -61,7 +61,7 @@ class FeedRepository {
 
   /// Up to 10 hashtags trending in [city] this week, most popular first. Rebuilt by the server every hour.
   Future<List<String>> trendingTags(String city) async {
-    final rows = await _client.from('trending_hashtags').select('tag').eq('city', city).order('rank');
+    final rows = await _client.from('trending_hashtags').select('tag').eq('city', city).order('rank', ascending: true);
     return [for (final row in rows) row['tag'] as String];
   }
 

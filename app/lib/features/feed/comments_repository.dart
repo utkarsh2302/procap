@@ -25,7 +25,8 @@ class CommentsRepository {
       final createdAt = after.createdAt.toUtc().toIso8601String();
       query = query.gte('created_at', createdAt).or('created_at.gt.$createdAt,and(created_at.eq.$createdAt,id.gt.${after.id})');
     }
-    final rows = await query.order('created_at').order('id').limit(commentsPageSize);
+    // supabase-dart sorts descending unless told otherwise.
+    final rows = await query.order('created_at', ascending: true).order('id', ascending: true).limit(commentsPageSize);
     return rows.map(Comment.fromRow).toList();
   }
 

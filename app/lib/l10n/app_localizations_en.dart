@@ -591,6 +591,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get companyNotFound => 'This company is no longer on ProCap.';
 
   @override
+  String get companyOffers => 'Offers and targets';
+
+  @override
+  String get offerIncentive => 'Incentive';
+
+  @override
+  String get offerTarget => 'Target';
+
+  @override
+  String offerTill(String date) {
+    return 'Till $date';
+  }
+
+  @override
+  String get imInButton => 'I\'m in';
+
+  @override
+  String get youAreInButton => 'You\'re in';
+
+  @override
   String get removeConnection => 'Remove connection';
 
   @override

@@ -10,7 +10,8 @@ import '../auth/auth_service.dart';
 import 'companies_providers.dart';
 import 'companies_repository.dart';
 
-/// A developer company's page, like a Facebook page: logo, name, followers, Follow, about, then its projects.
+/// A developer company's page, like a Facebook page: logo, name, followers, Follow, about, its running offers and
+/// targets, then its projects.
 class CompanyScreen extends ConsumerWidget {
   const CompanyScreen({super.key, required this.companyId});
 
@@ -27,6 +28,7 @@ class CompanyScreen extends ConsumerWidget {
         AsyncValue(:final value?) => RefreshIndicator(
             onRefresh: () async {
               ref.invalidate(companyProjectsProvider(companyId));
+              ref.invalidate(companyOffersProvider(companyId));
               await ref.refresh(companyProvider(companyId).future).then((_) {}, onError: (_) {});
             },
             child: ListView(
@@ -47,6 +49,16 @@ class CompanyScreen extends ConsumerWidget {
                   const SizedBox(height: Spacing.x4),
                   Text(about, style: theme.textTheme.bodyLarge),
                 ],
+                ...switch (ref.watch(companyOffersProvider(companyId))) {
+                  AsyncValue(:final value?) when value.isEmpty => const [],
+                  AsyncValue(:final value?) => [
+                      const SizedBox(height: Spacing.x6),
+                      Text(l10n.companyOffers, style: theme.textTheme.titleMedium),
+                      for (final offer in value) _OfferCard(companyId: companyId, offer: offer),
+                    ],
+                  AsyncValue(:final error?) => [const SizedBox(height: Spacing.x6), Text(friendlyErrorMessage(error, l10n))],
+                  _ => const [],
+                },
                 const SizedBox(height: Spacing.x6),
                 Text(l10n.companyProjects, style: theme.textTheme.titleMedium),
                 ...switch (ref.watch(companyProjectsProvider(companyId))) {
@@ -141,5 +153,67 @@ class _FollowCompanyButtonState extends ConsumerState<_FollowCompanyButton> {
     return following == true
         ? OutlinedButton.icon(onPressed: onPressed, icon: icon, label: label)
         : FilledButton.icon(onPressed: onPressed, icon: icon, label: label);
+  }
+}
+
+/// One running incentive or target, with "I'm in" as its action.
+class _OfferCard extends ConsumerStatefulWidget {
+  const _OfferCard({required this.companyId, required this.offer});
+
+  final String companyId;
+  final CompanyOffer offer;
+
+  @override
+  ConsumerState<_OfferCard> createState() => _OfferCardState();
+}
+
+class _OfferCardState extends ConsumerState<_OfferCard> {
+  bool _busy = false;
+
+  Future<void> _toggle() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final userId = ref.read(authServiceProvider).currentUserId;
+    if (userId == null) return;
+    setState(() => _busy = true);
+    try {
+      final repository = ref.read(companiesRepositoryProvider);
+      await (widget.offer.optedIn ? repository.optOut(widget.offer.id, userId) : repository.optIn(widget.offer.id));
+      if (mounted) ref.invalidate(companyOffersProvider(widget.companyId));
+    } catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(friendlyErrorMessage(error, l10n))));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final offer = widget.offer;
+    final kind = switch (offer.kind) { OfferKind.incentive => l10n.offerIncentive, OfferKind.target => l10n.offerTarget };
+    final icon = _busy ? const ButtonSpinner() : Icon(offer.optedIn ? Icons.check : Icons.thumb_up_alt_outlined);
+    final label = Text(offer.optedIn ? l10n.youAreInButton : l10n.imInButton);
+    return Card(
+      margin: const EdgeInsets.only(top: Spacing.x3),
+      child: Padding(
+        padding: const EdgeInsets.all(Spacing.x4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('$kind · ${l10n.offerTill(MaterialLocalizations.of(context).formatMediumDate(offer.endsOn))}',
+                style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary)),
+            const SizedBox(height: Spacing.x1),
+            Text(offer.title, style: theme.textTheme.titleMedium),
+            if (offer.details case final details?) ...[const SizedBox(height: Spacing.x1), Text(details)],
+            const SizedBox(height: Spacing.x3),
+            offer.optedIn
+                ? OutlinedButton.icon(onPressed: _busy ? null : _toggle, icon: icon, label: label)
+                : FilledButton.icon(onPressed: _busy ? null : _toggle, icon: icon, label: label),
+          ],
+        ),
+      ),
+    );
   }
 }

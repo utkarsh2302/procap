@@ -1058,6 +1058,42 @@ abstract class AppLocalizations {
   /// **'This company is no longer on ProCap.'**
   String get companyNotFound;
 
+  /// No description provided for @companyOffers.
+  ///
+  /// In en, this message translates to:
+  /// **'Offers and targets'**
+  String get companyOffers;
+
+  /// No description provided for @offerIncentive.
+  ///
+  /// In en, this message translates to:
+  /// **'Incentive'**
+  String get offerIncentive;
+
+  /// No description provided for @offerTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get offerTarget;
+
+  /// No description provided for @offerTill.
+  ///
+  /// In en, this message translates to:
+  /// **'Till {date}'**
+  String offerTill(String date);
+
+  /// No description provided for @imInButton.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m in'**
+  String get imInButton;
+
+  /// No description provided for @youAreInButton.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re in'**
+  String get youAreInButton;
+
   /// No description provided for @removeConnection.
   ///
   /// In en, this message translates to:

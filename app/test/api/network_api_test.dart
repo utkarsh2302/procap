@@ -62,4 +62,30 @@ void main() {
     expect(await repository.isFollowing(company), isFalse);
     expect((await repository.company(company))?.followerCount, 0);
   });
+
+  test('a running offer counts each person\'s view once, and I\'m in can be taken back', () async {
+    final asha = await signUp('AshaOffer');
+    final company = (await admin.from('companies').insert({'name': 'Offer Homes', 'city': 'jaipur'}).select('id').single())['id'] as String;
+    addTearDown(() => admin.from('companies').delete().eq('id', company));
+    final today = DateTime.now();
+    String day(int offset) => today.add(Duration(days: offset)).toIso8601String().substring(0, 10);
+    await admin.from('company_offers').insert([
+      {'company_id': company, 'kind': 'incentive', 'title': 'Running', 'starts_on': day(-1), 'ends_on': day(10)},
+      {'company_id': company, 'kind': 'target', 'title': 'Later', 'starts_on': day(20), 'ends_on': day(30)},
+    ]);
+    final repository = CompaniesRepository(asha.client);
+
+    final offers = await repository.runningOffers(company);
+    expect(offers.map((offer) => offer.title), ['Running']);
+    await repository.runningOffers(company); // seen again
+    await repository.optIn(offers.single.id);
+    await repository.optIn(offers.single.id); // a double tap
+    expect((await repository.runningOffers(company)).single.optedIn, isTrue);
+
+    final counts = await admin.from('company_offers').select('view_count, opt_in_count').eq('id', offers.single.id).single();
+    expect((counts['view_count'], counts['opt_in_count']), (1, 1));
+
+    await repository.optOut(offers.single.id, asha.id);
+    expect((await repository.runningOffers(company)).single.optedIn, isFalse);
+  });
 }

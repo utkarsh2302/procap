@@ -590,6 +590,26 @@ class AppLocalizationsHi extends AppLocalizations {
   String get companyNotFound => 'यह कंपनी अब ProCap पर नहीं है।';
 
   @override
+  String get companyOffers => 'ऑफ़र और टारगेट';
+
+  @override
+  String get offerIncentive => 'इंसेंटिव';
+
+  @override
+  String get offerTarget => 'टारगेट';
+
+  @override
+  String offerTill(String date) {
+    return '$date तक';
+  }
+
+  @override
+  String get imInButton => 'मैं शामिल हूँ';
+
+  @override
+  String get youAreInButton => 'आप शामिल हैं';
+
+  @override
   String get removeConnection => 'कनेक्शन हटाएँ';
 
   @override

@@ -301,6 +301,19 @@
   "companyProjects": "Projects",
   "companyNoProjects": "No projects yet.",
   "companyNotFound": "This company is no longer on ProCap.",
+  "companyOffers": "Offers and targets",
+  "offerIncentive": "Incentive",
+  "offerTarget": "Target",
+  "offerTill": "Till {date}",
+  "@offerTill": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "imInButton": "I'm in",
+  "youAreInButton": "You're in",
   "removeConnection": "Remove connection",
   "requestCancelled": "Request cancelled",
   "undo": "Undo",

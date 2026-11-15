@@ -3,13 +3,17 @@ import 'package:procap/features/profile/city.dart';
 
 /// Company pages in memory, for tests; following updates the follower count like the database's trigger.
 class FakeCompaniesRepository implements CompaniesRepository {
-  FakeCompaniesRepository({List<Company>? companies, Map<String, List<CompanyProject>>? projects})
+  FakeCompaniesRepository({List<Company>? companies, Map<String, List<CompanyProject>>? projects, Map<String, List<CompanyOffer>>? offers})
       : companyList = companies ?? [],
-        projectLists = projects ?? {};
+        projectLists = projects ?? {},
+        offerLists = offers ?? {};
 
   final List<Company> companyList;
   final Map<String, List<CompanyProject>> projectLists;
+  final Map<String, List<CompanyOffer>> offerLists;
   final Set<String> following = {};
+  final Set<String> viewedOffers = {};
+  final Set<String> optedIn = {};
 
   @override
   Future<List<Company>> cityCompanies(City city) async =>
@@ -33,6 +37,30 @@ class FakeCompaniesRepository implements CompaniesRepository {
 
   @override
   Future<List<CompanyProject>> projects(String companyId) async => projectLists[companyId] ?? const [];
+
+  @override
+  Future<List<CompanyOffer>> runningOffers(String companyId) async {
+    final offers = offerLists[companyId] ?? const [];
+    viewedOffers.addAll(offers.map((offer) => offer.id));
+    return [
+      for (final offer in offers)
+        CompanyOffer(
+          id: offer.id,
+          kind: offer.kind,
+          title: offer.title,
+          details: offer.details,
+          startsOn: offer.startsOn,
+          endsOn: offer.endsOn,
+          optedIn: optedIn.contains(offer.id),
+        ),
+    ];
+  }
+
+  @override
+  Future<void> optIn(String offerId) async => optedIn.add(offerId);
+
+  @override
+  Future<void> optOut(String offerId, String userId) async => optedIn.remove(offerId);
 
   @override
   Future<bool> isFollowing(String companyId) async => following.contains(companyId);

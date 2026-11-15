@@ -33,6 +33,30 @@ class CompanyProject {
   final String? description;
 }
 
+/// What an offer asks of associates.
+enum OfferKind { incentive, target }
+
+/// An incentive scheme or a target a company is running; [optedIn] says whether the reader said "I'm in".
+class CompanyOffer {
+  const CompanyOffer({
+    required this.id,
+    required this.kind,
+    required this.title,
+    this.details,
+    required this.startsOn,
+    required this.endsOn,
+    this.optedIn = false,
+  });
+
+  final String id;
+  final OfferKind kind;
+  final String title;
+  final String? details;
+  final DateTime startsOn;
+  final DateTime endsOn;
+  final bool optedIn;
+}
+
 /// Company pages and following them. Companies are created and edited on the web; the app only reads and follows.
 class CompaniesRepository {
   CompaniesRepository(this._client);
@@ -83,6 +107,48 @@ class CompaniesRepository {
         ),
     ];
   }
+
+  /// The company's offers running today, each marked with whether the reader is in. Showing them counts as viewing
+  /// them (once per person; the database keeps the counts the company sees).
+  Future<List<CompanyOffer>> runningOffers(String companyId) async {
+    // Associates see only running offers anyway; the dates also keep a company's own staff to the running ones.
+    final today = DateTime.now().toIso8601String().substring(0, 10);
+    final rows = await _client
+        .from('company_offers')
+        .select('id, kind, title, details, starts_on, ends_on, my_opt_in:offer_opt_ins(user_id), my_view:offer_views(user_id)')
+        .eq('company_id', companyId)
+        .lte('starts_on', today)
+        .gte('ends_on', today)
+        .order('starts_on', ascending: false)
+        .order('id')
+        .limit(companyProjectsShown);
+    final unseen = [for (final row in rows) if ((row['my_view'] as List<dynamic>).isEmpty) {'offer_id': row['id']}];
+    if (unseen.isNotEmpty) await _client.from('offer_views').insert(unseen);
+    return [
+      for (final row in rows)
+        CompanyOffer(
+          id: row['id'] as String,
+          kind: OfferKind.values.byName(row['kind'] as String),
+          title: row['title'] as String,
+          details: row['details'] as String?,
+          startsOn: DateTime.parse(row['starts_on'] as String),
+          endsOn: DateTime.parse(row['ends_on'] as String),
+          optedIn: (row['my_opt_in'] as List<dynamic>).isNotEmpty,
+        ),
+    ];
+  }
+
+  Future<void> optIn(String offerId) async {
+    try {
+      await _client.from('offer_opt_ins').insert({'offer_id': offerId});
+    } on PostgrestException catch (error) {
+      // Already in (a double tap or a second phone): that is what was wanted.
+      if (error.code != '23505') rethrow;
+    }
+  }
+
+  Future<void> optOut(String offerId, String userId) =>
+      _client.from('offer_opt_ins').delete().eq('offer_id', offerId).eq('user_id', userId);
 
   /// People read only their own follows, so this asks about the reader.
   Future<bool> isFollowing(String companyId) async =>

@@ -16,6 +16,18 @@ void main() {
           Company(id: 'c0000000-0000-0000-0000-000000000002', name: 'Kota Builders', city: City.kota),
         ],
         projects: {shree: const [CompanyProject(id: 'p1', name: 'Shree Enclave', locality: 'Ajmer Road')]},
+        offers: {
+          shree: [
+            CompanyOffer(
+              id: 'o1',
+              kind: OfferKind.incentive,
+              title: 'Diwali bonus',
+              details: '1% extra on every plot sold',
+              startsOn: DateTime(2026, 11, 1),
+              endsOn: DateTime(2026, 11, 30),
+            ),
+          ],
+        },
       );
 
   Future<void> openShreeHomes(WidgetTester tester, FakeCompaniesRepository repository) async {
@@ -41,8 +53,11 @@ void main() {
     await openShreeHomes(tester, repository);
 
     expect(find.text('Plots and villas since 2001'), findsOneWidget);
-    expect(find.text('Shree Enclave'), findsOneWidget);
     expect(find.textContaining('12 followers'), findsOneWidget);
+    // Projects come after the running offers, below the fold on a small phone.
+    await tester.scrollUntilVisible(find.text('Shree Enclave'), 200, scrollable: find.byType(Scrollable).last);
+    expect(find.text('Shree Enclave'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Follow'), -200, scrollable: find.byType(Scrollable).last);
 
     await tester.tap(find.text('Follow'));
     await tester.pumpAndSettle();
@@ -54,6 +69,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(repository.following, isEmpty);
     expect(find.text('Follow'), findsOneWidget);
+  });
+
+  testWidgets('a running offer shows on the company page, counts as seen, and I\'m in opts in', (tester) async {
+    final repository = companies();
+    await openShreeHomes(tester, repository);
+
+    expect(find.text('Offers and targets'), findsOneWidget);
+    expect(find.text('Diwali bonus'), findsOneWidget);
+    expect(find.textContaining('Incentive · Till'), findsOneWidget);
+    expect(repository.viewedOffers, {'o1'});
+
+    await tester.tap(find.text("I'm in"));
+    await tester.pumpAndSettle();
+    expect(repository.optedIn, {'o1'});
+    expect(find.text("You're in"), findsOneWidget);
+
+    await tester.tap(find.text("You're in"));
+    await tester.pumpAndSettle();
+    expect(repository.optedIn, isEmpty);
   });
 
   for (final brightness in Brightness.values) {

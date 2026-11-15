@@ -16,5 +16,8 @@ final companyProvider =
 final companyProjectsProvider = FutureProvider.autoDispose.family<List<CompanyProject>, String>(
     (ref, companyId) => ref.watch(companiesRepositoryProvider).projects(companyId));
 
+final companyOffersProvider = FutureProvider.autoDispose.family<List<CompanyOffer>, String>(
+    (ref, companyId) => ref.watch(companiesRepositoryProvider).runningOffers(companyId));
+
 final isFollowingCompanyProvider = FutureProvider.autoDispose.family<bool, String>(
     (ref, companyId) => ref.watch(companiesRepositoryProvider).isFollowing(companyId));

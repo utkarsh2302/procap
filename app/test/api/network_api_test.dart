@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:procap/features/network/connections_repository.dart';
 import 'package:procap/features/profile/profile_repository.dart';
 
+import 'package:procap/features/chat/chat_repository.dart';
 import 'package:procap/features/companies/companies_repository.dart';
 import 'package:procap/features/profile/city.dart';
 
@@ -87,5 +88,25 @@ void main() {
 
     await repository.optOut(offers.single.id, asha.id);
     expect((await repository.runningOffers(company)).single.optedIn, isFalse);
+  });
+
+  test('a company\'s contact request reaches the associate, and accepting opens a chat that starts with the offer', () async {
+    final recruiter = await signUp('RaviRecruiter');
+    final asha = await signUp('AshaFindable');
+    final company = (await admin.from('companies').insert({'name': 'Request Homes', 'city': 'jaipur'}).select('id').single())['id'] as String;
+    addTearDown(() => admin.from('companies').delete().eq('id', company));
+    await admin.from('company_members').insert({'company_id': company, 'user_id': recruiter.id, 'role': 'editor'});
+    await admin.from('consents').insert({'user_id': asha.id, 'kind': 'recruiter_visibility', 'granted': true, 'notice_version': '2026-11-13'});
+
+    await recruiter.client.rpc<String>('send_contact_request',
+        params: {'company': company, 'person': asha.id, 'message': 'Join our sales team: 2% on every plot'});
+    final repository = CompaniesRepository(asha.client);
+    final request = (await repository.myContactRequests()).single;
+    expect((request.companyName, request.message), ('Request Homes', 'Join our sales team: 2% on every plot'));
+
+    final chatId = await repository.acceptContactRequest(request.id);
+    final messages = await ChatRepository(asha.client).fetchMessages(chatId);
+    expect((messages.single.body, messages.single.senderId), ('Join our sales team: 2% on every plot', recruiter.id));
+    expect(await repository.myContactRequests(), isEmpty);
   });
 }

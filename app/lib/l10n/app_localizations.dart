@@ -1094,6 +1094,30 @@ abstract class AppLocalizations {
   /// **'You\'re in'**
   String get youAreInButton;
 
+  /// No description provided for @requestsFromCompanies.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests from companies'**
+  String get requestsFromCompanies;
+
+  /// No description provided for @companyRequestsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests from companies.'**
+  String get companyRequestsEmpty;
+
+  /// No description provided for @requestDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Request deleted'**
+  String get requestDeleted;
+
+  /// No description provided for @notifyContactRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} from a company sent you an offer. Tap to see it'**
+  String notifyContactRequest(String name);
+
   /// No description provided for @removeConnection.
   ///
   /// In en, this message translates to:

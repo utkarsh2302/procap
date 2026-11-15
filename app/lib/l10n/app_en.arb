@@ -314,6 +314,17 @@
   },
   "imInButton": "I'm in",
   "youAreInButton": "You're in",
+  "requestsFromCompanies": "Requests from companies",
+  "companyRequestsEmpty": "No requests from companies.",
+  "requestDeleted": "Request deleted",
+  "notifyContactRequest": "{name} from a company sent you an offer. Tap to see it",
+  "@notifyContactRequest": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "removeConnection": "Remove connection",
   "requestCancelled": "Request cancelled",
   "undo": "Undo",

@@ -84,6 +84,7 @@ class AppNotification {
           'moderation_warning' => l10n.notifyModerationWarning,
           'verification_approved' => l10n.notifyVerificationApproved,
           'verification_rejected' => l10n.notifyVerificationRejected,
+          'contact_request' => l10n.notifyContactRequest(name),
           _ => l10n.notifyGeneral,
         },
     };
@@ -95,6 +96,10 @@ class AppNotification {
           subjectId == null ? null : '/home/posts/$subjectId/comments',
         NotificationKind.connectionRequested => '/profile/network',
         NotificationKind.connectionAccepted => actorId == null ? null : '/home/people/$actorId',
-        null => kindCode == 'verification_rejected' ? '/profile/verify' : null,
+        null => switch (kindCode) {
+            'verification_rejected' => '/profile/verify',
+            'contact_request' => '/chats/company-requests',
+            _ => null,
+          },
       };
 }

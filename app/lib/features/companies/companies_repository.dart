@@ -57,6 +57,16 @@ class CompanyOffer {
   final bool optedIn;
 }
 
+/// A company's request to contact the reader, carrying its offer.
+class ContactRequest {
+  const ContactRequest({required this.id, required this.companyName, this.logoUrl, required this.message});
+
+  final String id;
+  final String companyName;
+  final String? logoUrl;
+  final String message;
+}
+
 /// Company pages and following them. Companies are created and edited on the web; the app only reads and follows.
 class CompaniesRepository {
   CompaniesRepository(this._client);
@@ -149,6 +159,30 @@ class CompaniesRepository {
 
   Future<void> optOut(String offerId, String userId) =>
       _client.from('offer_opt_ins').delete().eq('offer_id', offerId).eq('user_id', userId);
+
+  /// Companies' open requests to contact the reader, newest first.
+  Future<List<ContactRequest>> myContactRequests() async {
+    final rows = await _client.rpc<List<dynamic>>('my_contact_requests');
+    return [
+      for (final row in rows.cast<Map<String, dynamic>>())
+        ContactRequest(
+          id: row['request_id'] as String,
+          companyName: row['company_name'] as String,
+          logoUrl: switch (row['logo_path']) {
+            final String path => _client.storage.from('company-logos').getPublicUrl(path),
+            _ => null,
+          },
+          message: row['message'] as String,
+        ),
+    ];
+  }
+
+  /// Opens the chat with the person who sent the request, starting with the offer. Returns the chat's id.
+  Future<String> acceptContactRequest(String requestId) =>
+      _client.rpc<String>('accept_contact_request', params: {'request': requestId});
+
+  Future<void> declineContactRequest(String requestId) =>
+      _client.rpc<void>('decline_contact_request', params: {'request': requestId});
 
   /// People read only their own follows, so this asks about the reader.
   Future<bool> isFollowing(String companyId) async =>

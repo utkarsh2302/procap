@@ -14,6 +14,8 @@ void main() {
     expect(notice('verification_rejected').text(l10n), contains('Tap to see why'));
     expect(notice('verification_rejected').route, '/profile/verify');
     expect(notice('content_removed').route, isNull);
+    expect(notice('contact_request').text(l10n), contains('sent you an offer'));
+    expect(notice('contact_request').route, '/chats/company-requests');
   });
 
   test('a kind the app does not know yet shows a general line', () {

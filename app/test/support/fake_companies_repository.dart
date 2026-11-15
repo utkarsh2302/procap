@@ -3,10 +3,15 @@ import 'package:procap/features/profile/city.dart';
 
 /// Company pages in memory, for tests; following updates the follower count like the database's trigger.
 class FakeCompaniesRepository implements CompaniesRepository {
-  FakeCompaniesRepository({List<Company>? companies, Map<String, List<CompanyProject>>? projects, Map<String, List<CompanyOffer>>? offers})
-      : companyList = companies ?? [],
-        projectLists = projects ?? {},
-        offerLists = offers ?? {};
+  FakeCompaniesRepository({
+    List<Company>? companies,
+    Map<String, List<CompanyProject>>? projects,
+    Map<String, List<CompanyOffer>>? offers,
+    List<ContactRequest>? contactRequests,
+  }) : companyList = companies ?? [],
+       projectLists = projects ?? {},
+       offerLists = offers ?? {},
+       contactRequestList = contactRequests ?? [];
 
   final List<Company> companyList;
   final Map<String, List<CompanyProject>> projectLists;
@@ -14,6 +19,9 @@ class FakeCompaniesRepository implements CompaniesRepository {
   final Set<String> following = {};
   final Set<String> viewedOffers = {};
   final Set<String> optedIn = {};
+  final List<ContactRequest> contactRequestList;
+  final List<String> accepted = [];
+  final List<String> declined = [];
 
   @override
   Future<List<Company>> cityCompanies(City city) async =>
@@ -61,6 +69,20 @@ class FakeCompaniesRepository implements CompaniesRepository {
 
   @override
   Future<void> optOut(String offerId, String userId) async => optedIn.remove(offerId);
+
+  @override
+  Future<List<ContactRequest>> myContactRequests() async =>
+      contactRequestList.where((request) => !accepted.contains(request.id) && !declined.contains(request.id)).toList();
+
+  /// Each accepted request opens the chat `chat-<request id>`.
+  @override
+  Future<String> acceptContactRequest(String requestId) async {
+    accepted.add(requestId);
+    return 'chat-$requestId';
+  }
+
+  @override
+  Future<void> declineContactRequest(String requestId) async => declined.add(requestId);
 
   @override
   Future<bool> isFollowing(String companyId) async => following.contains(companyId);

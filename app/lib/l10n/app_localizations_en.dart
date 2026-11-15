@@ -611,6 +611,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get youAreInButton => 'You\'re in';
 
   @override
+  String get requestsFromCompanies => 'Requests from companies';
+
+  @override
+  String get companyRequestsEmpty => 'No requests from companies.';
+
+  @override
+  String get requestDeleted => 'Request deleted';
+
+  @override
+  String notifyContactRequest(String name) {
+    return '$name from a company sent you an offer. Tap to see it';
+  }
+
+  @override
   String get removeConnection => 'Remove connection';
 
   @override

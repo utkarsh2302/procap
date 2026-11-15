@@ -610,6 +610,20 @@ class AppLocalizationsHi extends AppLocalizations {
   String get youAreInButton => 'आप शामिल हैं';
 
   @override
+  String get requestsFromCompanies => 'कंपनियों की रिक्वेस्ट';
+
+  @override
+  String get companyRequestsEmpty => 'कंपनियों की कोई रिक्वेस्ट नहीं।';
+
+  @override
+  String get requestDeleted => 'रिक्वेस्ट हटा दी';
+
+  @override
+  String notifyContactRequest(String name) {
+    return 'एक कंपनी से $name ने आपको ऑफ़र भेजा है। देखने के लिए टैप करें';
+  }
+
+  @override
   String get removeConnection => 'कनेक्शन हटाएँ';
 
   @override

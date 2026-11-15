@@ -6,6 +6,7 @@ import '../features/auth/auth_service.dart';
 import '../features/auth/code_screen.dart';
 import '../features/auth/phone_screen.dart';
 import '../features/companies/company_screen.dart';
+import '../features/companies/contact_requests_screen.dart';
 import '../features/consent/consent_screen.dart';
 import '../features/consent/privacy_choices_screen.dart';
 import '../features/account/account_screens.dart';
@@ -90,6 +91,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       // outside the tab shell would clash with the shell's own pages.
       GoRoute(path: '/people/:userId', builder: (context, state) => PersonScreen(userId: state.pathParameters['userId']!)),
       GoRoute(path: '/chats/new-group', builder: (context, state) => const NewGroupScreen()),
+      GoRoute(path: '/chats/company-requests', builder: (context, state) => const ContactRequestsScreen()),
       GoRoute(
         path: '/chats/:conversationId',
         builder: (context, state) => ChatScreen(conversationId: state.pathParameters['conversationId']!),

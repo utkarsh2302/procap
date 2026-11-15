@@ -7,6 +7,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_service.dart';
+import '../companies/companies_providers.dart';
+import '../companies/contact_requests_screen.dart';
 import '../feed/post_card.dart';
 import '../profile/profile_photo.dart';
 import 'chat_message.dart';
@@ -31,20 +33,27 @@ class ChatsScreen extends ConsumerWidget {
         label: Text(l10n.newGroup),
       ),
       body: RefreshIndicator(
-        onRefresh: () => ref.read(chatsProvider.notifier).refresh().catchError((Object error) {
-          if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyErrorMessage(error, l10n))));
-          }
-        }),
+        onRefresh: () {
+          ref.invalidate(contactRequestsProvider);
+          return ref.read(chatsProvider.notifier).refresh().catchError((Object error) {
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyErrorMessage(error, l10n))));
+            }
+          });
+        },
         child: switch (chats) {
           AsyncValue(:final value?) when value.chats.isEmpty => ListView(
               padding: const EdgeInsets.all(Spacing.x6),
-              children: [Text(l10n.chatsEmpty, style: theme.textTheme.bodyLarge, textAlign: TextAlign.center)],
+              children: [
+                const ContactRequestsRow(),
+                Text(l10n.chatsEmpty, style: theme.textTheme.bodyLarge, textAlign: TextAlign.center),
+              ],
             ),
           AsyncValue(:final value?) => ListView.builder(
-              itemCount: value.chats.length + 1,
+              itemCount: value.chats.length + 2,
               itemBuilder: (context, index) {
-                if (index < value.chats.length) return _ChatRow(chat: value.chats[index]);
+                if (index == 0) return const ContactRequestsRow();
+                if (index <= value.chats.length) return _ChatRow(chat: value.chats[index - 1]);
                 if (value.loadMoreError case final error?) {
                   return TextButton(
                     onPressed: ref.read(chatsProvider.notifier).loadMore,

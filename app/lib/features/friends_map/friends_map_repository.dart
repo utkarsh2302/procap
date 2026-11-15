@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../auth/auth_service.dart';
 import '../consent/consent_kind.dart';
 import '../consent/consent_repository.dart';
 
@@ -88,9 +89,12 @@ Future<void> reportAreaOnOpen(Ref ref) async {
   await ref.read(friendsMapRepositoryProvider).setMyArea(area.lat, area.lng);
 }
 
-/// Runs [reportAreaOnOpen] once per app start. Reporting is best effort: offline, location off or slow to fix, the
-/// map keeps the last area for 7 days and the next open tries again, so a failure is not shown to the person.
+/// Runs [reportAreaOnOpen] once per app start, and again when a different person signs in. Reporting is best effort:
+/// offline, location off or slow to fix, the map keeps the last area for 7 days and the next open tries again, so a
+/// failure is not shown to the person.
 final areaReportProvider = FutureProvider<void>((ref) async {
+  ref.watch(authChangesProvider);
+  if (ref.watch(authServiceProvider).currentUserId == null) return;
   try {
     await reportAreaOnOpen(ref);
   } on Exception {

@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:procap/features/chat/chat_repository.dart';
+import 'package:procap/features/companies/companies_repository.dart';
+import 'package:procap/features/profile/city.dart';
 import 'package:procap/features/groups/community_group.dart';
 import 'package:procap/features/profile/profile_screen.dart';
 
 import '../support/fake_chat_repository.dart';
+import '../support/fake_companies_repository.dart';
 import '../support/fake_connections_repository.dart';
 import '../support/fake_feed_repository.dart';
 import '../support/fake_groups_repository.dart';
@@ -113,5 +116,59 @@ void main() {
     await openFromProfile('प्राइवेसी की पसंद');
     await tester.scrollUntilVisible(find.text('मेरी प्रोफ़ाइल वेब पर दिखाएँ'), 200, scrollable: find.byType(Scrollable).last);
     expect(find.text('मेरी प्रोफ़ाइल वेब पर दिखाएँ'), findsOneWidget);
+  });
+
+  testWidgets('Company requests, a company page, explore cities, the friends map and the portfolio in Hindi', (tester) async {
+    usePhoneScreen(tester);
+    final companies = FakeCompaniesRepository(
+      companies: const [Company(id: 'c1', name: 'श्री होम्स', city: City.jaipur, about: 'जयपुर में प्लॉट और विला', followerCount: 12)],
+      projects: {'c1': const [CompanyProject(id: 'p1', name: 'श्री एन्क्लेव', locality: 'अजमेर रोड')]},
+      offers: {
+        'c1': [CompanyOffer(id: 'o1', kind: OfferKind.incentive, title: 'दिवाली बोनस', startsOn: DateTime(2026, 11, 1), endsOn: DateTime(2026, 11, 30))],
+      },
+      contactRequests: const [ContactRequest(id: 'r1', companyName: 'श्री होम्स', message: 'हमारी सेल्स टीम से जुड़ें: हर प्लॉट पर 2%')],
+    );
+    await pumpProCapApp(tester, savedSettings: hindi, companies: companies);
+
+    // Chat: requests from companies.
+    await openTab(tester, 'चैट');
+    await tester.tap(find.text('कंपनियों की रिक्वेस्ट'));
+    await tester.pumpAndSettle();
+    expect(find.text('हमारी सेल्स टीम से जुड़ें: हर प्लॉट पर 2%'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+
+    // Profile: the portfolio's add sheet.
+    await openTab(tester, 'प्रोफ़ाइल');
+    final profileList = find.descendant(of: find.byType(ProfileScreen), matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(find.text('पोर्टफ़ोलियो में जोड़ें'), 200, scrollable: profileList);
+    await tester.tap(find.text('पोर्टफ़ोलियो में जोड़ें'));
+    await tester.pumpAndSettle();
+    expect(find.text('उपलब्धि'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
+    // My network: the city's companies, a company page, explore cities and the friends map.
+    await tester.scrollUntilVisible(find.text('मेरा नेटवर्क'), 200, scrollable: profileList);
+    await tester.ensureVisible(find.text('मेरा नेटवर्क'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('मेरा नेटवर्क'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('श्री होम्स'), 200, scrollable: find.byType(Scrollable).last);
+    await tester.tap(find.text('श्री होम्स'));
+    await tester.pumpAndSettle();
+    expect(find.text('मैं शामिल हूँ'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('शहर देखें'), 200, scrollable: find.byType(Scrollable).last);
+    await tester.tap(find.text('शहर देखें'));
+    await tester.pumpAndSettle();
+    expect(find.text('प्रोजेक्ट'), findsWidgets);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('दोस्तों का मैप'));
+    await tester.pumpAndSettle();
+    // Location is off by default: the hint and the one button to turn it on.
+    expect(find.text('मेरे कनेक्शन को मेरा इलाका दिखाएँ'), findsOneWidget);
   });
 }

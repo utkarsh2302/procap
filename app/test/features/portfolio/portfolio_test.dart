@@ -81,4 +81,23 @@ void main() {
     expect(find.text('Add to portfolio'), findsNothing);
     expect(find.byTooltip('Remove'), findsNothing);
   });
+
+  for (final brightness in Brightness.values) {
+    testWidgets('the portfolio and its add sheet meet the guidelines in ${brightness.name} mode', (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = brightness;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      final portfolio = FakePortfolioRepository(me: FakeAuthService.userId);
+      await portfolio.add(kind: PortfolioKind.project, title: 'Shree Enclave', year: 2025);
+      await openMyProfile(tester, portfolio);
+
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      await tester.tap(find.text('Add to portfolio'));
+      await tester.pumpAndSettle();
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+    });
+  }
 }

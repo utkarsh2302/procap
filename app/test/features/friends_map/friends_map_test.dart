@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:procap/features/auth/auth_service.dart';
 import 'package:procap/features/consent/consent_kind.dart';
 import 'package:procap/features/friends_map/friends_map_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:procap/features/consent/consent_repository.dart';
 import 'package:procap/features/profile/profile_screen.dart';
 
+import '../../support/fake_auth_service.dart';
 import '../../support/fake_connections_repository.dart';
 import '../../support/fake_consent_repository.dart';
 import '../../support/fake_friends_map.dart';
@@ -87,6 +89,7 @@ void main() {
     Future<FakeFriendsMapRepository> openApp({required bool locationConsent, required bool permitted}) async {
       final friendsMap = FakeFriendsMapRepository();
       final container = ProviderContainer(overrides: [
+        authServiceProvider.overrideWithValue(FakeAuthService(isSignedIn: true)),
         consentRepositoryProvider.overrideWithValue(
           FakeConsentRepository(current: {ConsentKind.core: true, ConsentKind.location: locationConsent}),
         ),
@@ -107,4 +110,28 @@ void main() {
       expect((await openApp(locationConsent: true, permitted: false)).myArea, isNull);
     });
   });
+
+  for (final brightness in Brightness.values) {
+    testWidgets('the friends map and Hide my area from… meet the guidelines in ${brightness.name} mode', (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = brightness;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      await openFriendsMap(
+        tester,
+        consents: FakeConsentRepository(current: {ConsentKind.core: true, ConsentKind.location: true}),
+        friendsMap: FakeFriendsMapRepository(friends: [ravi]),
+        deviceArea: FakeDeviceArea(permitted: true),
+        connections: FakeConnectionsRepository(connections: [samplePerson('v1', 'Vikram Singh')]),
+      );
+
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      await tester.scrollUntilVisible(find.text('Hide my area from…'), 200, scrollable: find.byType(Scrollable).last);
+      await tester.tap(find.text('Hide my area from…'));
+      await tester.pumpAndSettle();
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+    });
+  }
 }

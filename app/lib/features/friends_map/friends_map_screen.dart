@@ -25,6 +25,21 @@ final _locationAllowedProvider = FutureProvider.autoDispose<bool>(
 
 final _permissionProvider = FutureProvider.autoDispose<bool>((ref) => ref.watch(deviceAreaProvider).hasPermission());
 
+/// The native map. Widget tests replace it with a plain box, because native views cannot run there.
+final mapViewProvider = Provider<
+    Widget Function({
+      required CameraPosition initialCamera,
+      required void Function(MapLibreMapController) onMapCreated,
+      required VoidCallback onStyleLoaded,
+    })>(
+  (ref) => ({required initialCamera, required onMapCreated, required onStyleLoaded}) => MapLibreMap(
+        styleString: mapStyleUrl,
+        initialCameraPosition: initialCamera,
+        onMapCreated: onMapCreated,
+        onStyleLoadedCallback: onStyleLoaded,
+      ),
+);
+
 final friendsOnMapProvider = FutureProvider.autoDispose<List<MapFriend>>((ref) => ref.watch(friendsMapRepositoryProvider).friendsOnMap());
 
 /// The friends map: connections who share their area, on a map and in a list, like Snapchat's map but by area only.
@@ -111,11 +126,10 @@ class _FriendsMapScreenState extends ConsumerState<FriendsMapScreen> {
               ),
             SizedBox(
               height: 320,
-              child: MapLibreMap(
-                styleString: mapStyleUrl,
-                initialCameraPosition: CameraPosition(target: first == null ? _jaipur : LatLng(first.lat, first.lng), zoom: 11),
+              child: ref.watch(mapViewProvider)(
+                initialCamera: CameraPosition(target: first == null ? _jaipur : LatLng(first.lat, first.lng), zoom: 11),
                 onMapCreated: (controller) => _map = controller,
-                onStyleLoadedCallback: () => _drawFriends(friends.value ?? const []),
+                onStyleLoaded: () => _drawFriends(friends.value ?? const []),
               ),
             ),
             ...switch (friends) {

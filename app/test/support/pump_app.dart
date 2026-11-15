@@ -15,6 +15,7 @@ import 'package:procap/features/feed/feed_repository.dart';
 import 'package:procap/features/groups/groups_repository.dart';
 import 'package:procap/features/companies/companies_repository.dart';
 import 'package:procap/features/friends_map/friends_map_repository.dart';
+import 'package:procap/features/friends_map/friends_map_screen.dart';
 import 'package:procap/features/invites/invite_repository.dart';
 import 'package:procap/features/portfolio/portfolio_repository.dart';
 import 'package:procap/features/moderation/report_repository.dart';
@@ -117,6 +118,8 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
         portfolioRepositoryProvider.overrideWithValue(portfolio ?? FakePortfolioRepository()),
         friendsMapRepositoryProvider.overrideWithValue(friendsMap ?? FakeFriendsMapRepository()),
         deviceAreaProvider.overrideWithValue(deviceArea ?? FakeDeviceArea()),
+        // Native views cannot run in widget tests.
+        mapViewProvider.overrideWithValue(({required initialCamera, required onMapCreated, required onStyleLoaded}) => const SizedBox.expand()),
       ],
       child: const ProCapApp(),
     ),

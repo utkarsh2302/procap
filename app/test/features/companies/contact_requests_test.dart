@@ -62,4 +62,16 @@ void main() {
 
     expect(find.text('Requests from companies'), findsNothing);
   });
+
+  for (final brightness in Brightness.values) {
+    testWidgets('requests from companies meet the guidelines in ${brightness.name} mode', (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = brightness;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      await openCompanyRequests(tester, withOneRequest());
+
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+    });
+  }
 }

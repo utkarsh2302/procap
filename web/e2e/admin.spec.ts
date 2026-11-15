@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { insertRows, makePerson, openPage, supabaseUrl, admin } from "./test-people";
+import { admin, insertRows, makePerson, openPage, supabaseUrl, uploadPng } from "./test-people";
 
 // Supabase test OTP numbers (supabase/config.toml): the code is always 123456 and no SMS is sent.
 const staffPhone = "919999900001";
@@ -27,12 +27,7 @@ test("an admin signs in, removes a reported post, approves a RERA check and adds
   await insertRows("reports", { reporter_id: reporter.id, subject_type: "post", subject_id: post.id, reason: "spam" });
   const agent = await makePerson("Agent Neha");
   const certificatePath = `${agent.id}/rera.png`;
-  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64");
-  await fetch(`${supabaseUrl}/storage/v1/object/rera-certificates/${certificatePath}`, {
-    method: "POST",
-    headers: { ...admin, "Content-Type": "image/png" },
-    body: png,
-  });
+  await uploadPng("rera-certificates", certificatePath);
   await insertRows("verification_requests", { user_id: agent.id, rera_number: "RAJ/A/2019/1234", certificate_path: certificatePath });
   const newModerator = await makePerson("Moderator Mohan");
 

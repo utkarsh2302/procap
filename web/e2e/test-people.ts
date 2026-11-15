@@ -11,6 +11,21 @@ export const admin = {
 
 export type TestPerson = { id: string; shareCode: string };
 const people: TestPerson[] = [];
+const files: { bucket: string; path: string }[] = [];
+
+/** A 1×1 PNG, for photos and certificates. */
+const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64");
+
+/** Stores a small PNG at [path] in [bucket]; it is removed after the tests. */
+export async function uploadPng(bucket: string, path: string) {
+  const response = await fetch(`${supabaseUrl}/storage/v1/object/${bucket}/${path}`, {
+    method: "POST",
+    headers: { ...admin, "Content-Type": "image/png" },
+    body: png,
+  });
+  if (!response.ok) throw new Error(`upload to ${bucket} failed: ${response.status}`);
+  files.push({ bucket, path });
+}
 
 /** Writes rows as the service role, returning them. */
 export async function insertRows<T>(table: string, rows: Record<string, unknown> | Record<string, unknown>[]): Promise<T[]> {
@@ -52,6 +67,13 @@ export async function makePerson(
 }
 
 test.afterAll(async () => {
+  for (const file of files.splice(0)) {
+    await fetch(`${supabaseUrl}/storage/v1/object/${file.bucket}`, {
+      method: "DELETE",
+      headers: admin,
+      body: JSON.stringify({ prefixes: [file.path] }),
+    });
+  }
   for (const person of people.splice(0)) {
     await fetch(`${supabaseUrl}/auth/v1/admin/users/${person.id}`, { method: "DELETE", headers: admin });
   }

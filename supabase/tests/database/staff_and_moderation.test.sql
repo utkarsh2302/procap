@@ -97,7 +97,7 @@ set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000002", 
 select throws_ok($$select * from public.verification_queue()$$, '42501', 'not_staff', 'a moderator cannot review verifications');
 set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000003", "role": "authenticated"}';
 select is((select count(*) from public.verification_queue()), 2::bigint, 'the verifier sees pending requests');
-select is((select count(*) from storage.objects where bucket_id = 'rera-certificates'), 1::bigint, '... and can open the certificates');
+select is((select count(*) from storage.objects where bucket_id = 'rera-certificates' and name = 'a0000000-0000-0000-0000-000000000005/rera.jpg'), 1::bigint, '... and can open the certificates');
 select public.review_verification(900, true);
 select throws_ok($$select public.review_verification(901, false)$$, 'P0001', 'reason_needed', 'a rejection needs a reason');
 select public.review_verification(901, false, 'The certificate photo is blurred');

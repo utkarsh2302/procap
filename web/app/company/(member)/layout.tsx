@@ -3,7 +3,7 @@ import { AppShell } from "@astryxdesign/core/AppShell";
 import { Button } from "@astryxdesign/core/Button";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Text } from "@astryxdesign/core/Text";
-import { TopNav } from "@astryxdesign/core/TopNav";
+import { TopNav, TopNavItem } from "@astryxdesign/core/TopNav";
 import { VStack } from "@astryxdesign/core/VStack";
 import { signedInClient } from "../../../lib/supabase/server";
 import { messages } from "../../../messages/en";
@@ -26,6 +26,7 @@ async function CompanyShell({ children }: { children: React.ReactNode }) {
       topNav={
         <TopNav
           heading={<Text weight="bold">{messages.company.title}</Text>}
+          startContent={<TopNavItem label={messages.company.insights} href="/company/insights" />}
           endContent={
             <form action={signOut}>
               <Button type="submit" variant="ghost" label={messages.admin.signOut} />

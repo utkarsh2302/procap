@@ -103,6 +103,11 @@ export const messages = {
     ownersOnly: "Only owners change the company's staff.",
     lastOwner: "A company needs at least one owner.",
     followers: "followers",
+    insights: "City insights",
+    insightsHint: "Associates on ProCap in each city, week by week. Totals only: a number under 5 is not shown, so no one can be picked out. Updated every morning.",
+    insightsEmpty: "No numbers yet. They appear the morning after the first week.",
+    fewerThanFive: "Under 5",
+    insightsColumns: { week: "Week of", city: "City", associates: "Associates", joined: "Joined that week", verified: "RERA verified" },
   },
   // City codes stored in profiles.city, as the app names them.
   cities: {

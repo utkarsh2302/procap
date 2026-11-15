@@ -61,7 +61,8 @@ select is((select follower_count from public.companies), 1, 'unfollowing lowers 
 select is((select count(*) from public.company_follows), 0::bigint, 'people see only their own follows');
 
 reset role;
-select is((select count(*) from public.audit_log where action = 'company.create'), 1::bigint, 'an admin created it, audited');
+select is((select count(*) from public.audit_log where action = 'company.create' and target_id = (select id::text from shree)), 1::bigint,
+  'an admin created it, audited');
 
 select * from finish();
 rollback;

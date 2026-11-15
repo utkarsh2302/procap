@@ -160,7 +160,7 @@ test("after ten tries for one number, the page asks to wait", async ({ page }) =
   await expect(page.getByText("Too many tries. Wait a minute and try again.")).toBeVisible();
 });
 
-test("a company owner signs in, keeps the page up to date and adds an editor", async ({ page }) => {
+test("a company owner signs in, keeps the page up to date, adds an editor and reads city insights", async ({ page }) => {
   const owner = await makePerson("Owner Priya", {}, { phone: companyOwnerPhone });
   const editor = await makePerson("Editor Kabir");
   const [company] = await insertRows<{ id: string }>("companies", { name: "Priya Developers", city: "jaipur" });
@@ -186,6 +186,17 @@ test("a company owner signs in, keeps the page up to date and adds an editor", a
   await page.getByLabel(/Their profile code/).fill(editor.shareCode);
   await page.getByRole("button", { name: "Add: Editor" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: "Editor Kabir" })).toContainText("Editor");
+
+  // City insights: totals only, small numbers hidden (a row three weeks back, which the daily job leaves alone).
+  const monday = new Date(Date.now() - 21 * 24 * 60 * 60 * 1000);
+  monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
+  const week = monday.toISOString().slice(0, 10);
+  await insertRows("city_insights_weekly", { week, city: "udaipur", associates: 7, joined: 2, verified: 5 });
+  await page.getByRole("link", { name: "City insights" }).click();
+  const udaipur = page.getByRole("row").filter({ hasText: "Udaipur" });
+  await expect(udaipur).toContainText("7");
+  await expect(udaipur).toContainText("Under 5");
+  await fetch(`${supabaseUrl}/rest/v1/city_insights_weekly?week=eq.${week}&city=eq.udaipur`, { method: "DELETE", headers: admin });
 
   const [saved] = await fetch(`${supabaseUrl}/rest/v1/companies?id=eq.${company.id}&select=about,logo_path`, { headers: admin }).then(
     (response) => response.json() as Promise<{ about: string; logo_path: string }[]>,

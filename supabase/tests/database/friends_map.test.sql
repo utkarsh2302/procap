@@ -2,7 +2,7 @@
 -- is never stored); their connections see it unless hidden from; turning the consent off takes them off every map.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(10);
+select plan(11);
 
 insert into auth.users (id, phone, aud, role)
   select ('a0000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid, '9100000000' || n, 'authenticated', 'authenticated'
@@ -24,6 +24,8 @@ select lives_ok($$select public.set_my_area(26.912434, 75.787270)$$, 'a person w
 select results_eq($$select lat, lng from public.my_area()$$, $$values (26.91::numeric, 75.79::numeric)$$,
   'only an area about a kilometre wide is stored, never the exact point');
 select throws_ok($$select * from public.location_areas$$, '42501', null, 'nobody reads the areas table directly');
+select throws_ok($$select * from public.map_hidden_from$$, '42501', null,
+  'nobody reads who is hidden from whom directly');
 
 set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000002", "role": "authenticated"}';
 select throws_ok($$select public.set_my_area(26.9, 75.8)$$, 'P0001', 'consent_needed', 'without the location consent nothing is stored');

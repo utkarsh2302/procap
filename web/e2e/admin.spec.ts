@@ -160,7 +160,7 @@ test("after ten tries for one number, the page asks to wait", async ({ page }) =
   await expect(page.getByText("Too many tries. Wait a minute and try again.")).toBeVisible();
 });
 
-test("a company owner signs in, keeps the page up to date, adds an editor, posts an offer and reads city insights", async ({ page }) => {
+test("a company owner signs in, keeps the page up to date, adds an editor, posts an offer, finds associates and reads city insights", async ({ page }) => {
   const owner = await makePerson("Owner Priya", {}, { phone: companyOwnerPhone });
   const editor = await makePerson("Editor Kabir");
   const [company] = await insertRows<{ id: string }>("companies", { name: "Priya Developers", city: "jaipur" });
@@ -202,6 +202,17 @@ test("a company owner signs in, keeps the page up to date, adds an editor, posts
   await page.getByLabel(/Their profile code/).fill(editor.shareCode);
   await page.getByRole("button", { name: "Add: Editor" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: "Editor Kabir" })).toContainText("Editor");
+
+  // Find associates: only people who let companies find them.
+  const meera = await makePerson("Meera Findable", { experience_years: 7, skills: ["Plots"] });
+  await insertRows("consents", { user_id: meera.id, kind: "recruiter_visibility", granted: true, notice_version: "2026-11-13" });
+  await makePerson("Hidden Harsh", { experience_years: 9 });
+  await page.getByRole("link", { name: "Find associates" }).click();
+  await page.getByLabel("Years of experience, at least").fill("6");
+  await page.getByRole("button", { name: "Search" }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: "Meera Findable" })).toContainText("7 years");
+  await expect(page.getByText("Hidden Harsh")).toHaveCount(0);
+  await page.goto(`/company/${company.id}`);
 
   // An incentive running from today for ten days.
   const today = new Date().toISOString().slice(0, 10);

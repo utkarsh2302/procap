@@ -76,7 +76,10 @@ export default async function CompanyPage({ params }: PageProps<"/company/[compa
           </Text>
         </VStack>
       </HStack>
-      <Button href={`/company/${companyId}/recruit`} variant="primary" label={m.recruit} />
+      <HStack gap={2} wrap="wrap">
+        <Button href={`/company/${companyId}/recruit`} variant="primary" label={m.recruit} />
+        <Button href={`/company/${companyId}/requests`} label={m.requestsSent} />
+      </HStack>
 
       <VStack gap={3}>
         <Heading level={2}>{m.pageSection}</Heading>

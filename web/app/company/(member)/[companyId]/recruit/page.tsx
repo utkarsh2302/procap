@@ -7,6 +7,7 @@ import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 import { signedInClient } from "../../../../../lib/supabase/server";
 import { messages } from "../../../../../messages/en";
+import { ContactForm } from "./contact-form";
 import { RecruitFilters } from "./filters";
 
 const m = messages.company;
@@ -85,6 +86,7 @@ export default async function RecruitPage({ params, searchParams }: PageProps<"/
                     ))}
                   </HStack>
                 ) : null}
+                <ContactForm companyId={companyId} personId={person.person_id} />
               </VStack>
             }
             endContent={person.verified ? <Token label={m.verified} color="green" /> : null}

@@ -22,6 +22,8 @@ function failure(error: PostgrestError | { message: string; code?: string }): Ac
   if (error.code === "42501" || error.message === "not_company_owner") return { error: m.ownersOnly };
   if (error.message === "last_owner") return { error: m.lastOwner };
   if (error.message === "person_not_found") return { error: messages.admin.shareCodeInvalid };
+  if (error.message === "monthly_limit") return { error: m.monthlyLimit };
+  if (error.message === "request_open") return { error: m.requestOpen };
   return { error: messages.admin.failed };
 }
 
@@ -126,6 +128,24 @@ export async function removeOffer(offerId: string): Promise<ActionState> {
   if (error) return failure(error);
   refresh();
   return done;
+}
+
+export async function sendContactRequest(
+  companyId: string,
+  personId: string,
+  _previous: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const message = String(form.get("message") ?? "").trim();
+  if (!uuidPattern.test(companyId) || !uuidPattern.test(personId)) return { error: messages.admin.failed };
+  if (message === "" || message.length > 1000) return { error: m.contactInvalid };
+  const supabase = await createStaffClient();
+  const { error } = await supabase.rpc("send_contact_request", { company: companyId, person: personId, message });
+  // Here a missing person means they turned off "Let companies find me" since the search.
+  if (error?.message === "person_not_found") return { error: m.notFindable };
+  if (error) return failure(error);
+  refresh();
+  return { error: null, done: m.contactSent };
 }
 
 export async function addMember(companyId: string, _previous: ActionState, form: FormData): Promise<ActionState> {

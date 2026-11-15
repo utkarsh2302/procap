@@ -160,7 +160,7 @@ test("after ten tries for one number, the page asks to wait", async ({ page }) =
   await expect(page.getByText("Too many tries. Wait a minute and try again.")).toBeVisible();
 });
 
-test("a company owner signs in, keeps the page up to date, adds an editor, posts an offer, finds associates and reads city insights", async ({ page }) => {
+test("a company owner signs in, keeps the page up to date, adds an editor, posts an offer, finds and contacts associates, and reads city insights", async ({ page }) => {
   const owner = await makePerson("Owner Priya", {}, { phone: companyOwnerPhone });
   const editor = await makePerson("Editor Kabir");
   const [company] = await insertRows<{ id: string }>("companies", { name: "Priya Developers", city: "jaipur" });
@@ -212,6 +212,14 @@ test("a company owner signs in, keeps the page up to date, adds an editor, posts
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: "Meera Findable" })).toContainText("7 years");
   await expect(page.getByText("Hidden Harsh")).toHaveCount(0);
+  // Send her a request with an offer; it waits for her answer, and counts toward the month's 30.
+  await page.getByLabel("Your offer to them").fill("Join our sales team: 2% on every plot");
+  await page.getByRole("button", { name: "Send request" }).click();
+  await expect(page.getByText("Request sent.")).toBeVisible();
+  await page.goto(`/company/${company.id}`);
+  await page.getByRole("link", { name: "Requests sent" }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: "Meera Findable" })).toContainText("No answer yet");
+  await expect(page.getByText("1 requests sent this month, out of 30")).toBeVisible();
   await page.goto(`/company/${company.id}`);
 
   // An incentive running from today for ten days.

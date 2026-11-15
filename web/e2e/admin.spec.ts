@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { expect, test, type Page } from "@playwright/test";
 import { admin, insertRows, makePerson, openPage, supabaseUrl, uploadPng } from "./test-people";
 
@@ -5,8 +6,14 @@ import { admin, insertRows, makePerson, openPage, supabaseUrl, uploadPng } from 
 const staffPhone = "919999900001";
 const notStaffPhone = "919999900002";
 
-// Both tests sign in with test numbers, so they run one after the other.
+// The tests sign in with the same test numbers, so they run one after the other.
 test.describe.configure({ mode: "serial" });
+
+// Sign-in tries are limited per address and phone (allow_staff_sign_in); every local run uses the same ones, so each
+// test starts from zero. The local database's address is in supabase/config.toml.
+test.beforeEach(() => {
+  execFileSync("psql", ["postgresql://postgres:postgres@127.0.0.1:57322/postgres", "-qc", "delete from private.staff_sign_in_attempts"]);
+});
 
 async function signIn(page: Page, phone: string) {
   const problems = await openPage(page, "/admin");
@@ -87,4 +94,17 @@ test("a stranger is sent to sign in, and a number with no account looks like any
   await page.getByLabel("Phone number").fill("9999900003");
   await page.getByRole("button", { name: "Send code" }).click();
   await expect(page.getByLabel("Code from SMS")).toBeVisible();
+});
+
+test("after ten tries for one number, the page asks to wait", async ({ page }) => {
+  await openPage(page, "/admin/login");
+  for (let attempt = 1; attempt <= 10; attempt++) {
+    await page.getByLabel("Phone number").fill("9999900003");
+    await page.getByRole("button", { name: "Send code" }).click();
+    await expect(page.getByLabel("Code from SMS")).toBeVisible();
+    await page.reload();
+  }
+  await page.getByLabel("Phone number").fill("9999900003");
+  await page.getByRole("button", { name: "Send code" }).click();
+  await expect(page.getByText("Too many tries. Wait a minute and try again.")).toBeVisible();
 });

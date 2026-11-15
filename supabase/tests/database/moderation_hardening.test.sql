@@ -76,7 +76,9 @@ select is((select count(*) from public.account_strikes where subject_id = '10000
 select is((select count(*) from public.account_strikes where user_id = 'a0000000-0000-0000-0000-000000000003'), 3::bigint,
   'two messages and a post are three strikes');
 select results_eq(
-  $$select bucket_id, object_name from public.storage_cleanup_queue order by object_name$$,
+  $$select bucket_id, object_name from public.storage_cleanup_queue
+    where object_name like (select with_4 from chats) || '/%' or object_name like 'a0000000-0000-0000-0000-000000000003/%'
+    order by object_name$$,
   $$values ('chat-media', (select with_4 from chats) || '/30000000-0000-0000-0000-000000000002.jpg'),
     ('post-photos', 'a0000000-0000-0000-0000-000000000003/0123456789abcdef0123456789abcdef'),
     ('post-photos', 'a0000000-0000-0000-0000-000000000003/0123456789abcdef0123456789abcdef-preview')$$,

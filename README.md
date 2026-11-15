@@ -69,7 +69,7 @@ npm install
 npm run dev         # http://localhost:3000
 npm run typecheck && npm run lint
 npx playwright install chromium   # once
-npm run test:e2e    # Playwright, builds and serves on port 3317
+npm run test:e2e    # Playwright, builds and serves on port 3317 (needs psql on PATH: the staff tests reset sign-in limits)
 ```
 
 Settings that must be mirrored on the hosted Supabase project before launch are listed in `docs/production-settings.md`.

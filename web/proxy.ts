@@ -1,12 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
-import { supabaseEnv } from "./lib/supabase/server";
+import { staffCookieOptions, supabaseEnv } from "./lib/supabase/server";
 
 /** Refreshes a staff member's sign-in before each staff page, because pages themselves cannot write the new cookies. */
 export async function proxy(request: NextRequest) {
   const { url, anonKey } = supabaseEnv();
   let response = NextResponse.next({ request });
   const supabase = createServerClient(url, anonKey, {
+    cookieOptions: staffCookieOptions,
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll(cookiesToSet, headers) {

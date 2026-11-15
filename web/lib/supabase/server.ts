@@ -10,6 +10,18 @@ export function supabaseEnv() {
   return { url, anonKey };
 }
 
+/** The service key, for the few server-only steps that act as ProCap itself. It never reaches a browser. */
+export function supabaseServiceKey() {
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!serviceKey) throw new Error("SUPABASE_SERVICE_ROLE_KEY must be set on the server (see README).");
+  return serviceKey;
+}
+
+/** The staff session cookies: unreadable by page scripts and sent only to the staff panel, so a script slipped into
+ * any other page of the site could not take a staff session. (Supabase's defaults suit browser clients; this site
+ * has none.) */
+export const staffCookieOptions = { httpOnly: true, secure: true, sameSite: "lax", path: "/admin" } as const;
+
 /** A Supabase client acting as the signed-in staff member, whose session lives in cookies. It holds no secret key:
  * every query runs with the staff member's own rights, so the database's staff rules decide what they may do.
  * Make a new one for each request. */
@@ -19,6 +31,7 @@ export async function createStaffClient() {
   await connection();
   const cookieStore = await cookies();
   return createServerClient(url, anonKey, {
+    cookieOptions: staffCookieOptions,
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll(cookiesToSet) {

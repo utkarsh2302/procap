@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheLife } from "next/cache";
-import { supabaseEnv } from "./supabase/server";
+import { supabaseEnv, supabaseServiceKey } from "./supabase/server";
 
 /** What a public profile page shows: only the fields the person agreed to show on the web. */
 export type PublicProfile = {
@@ -66,8 +66,7 @@ export async function getPublicProfile(code: string): Promise<PublicProfile | nu
  * key, which never leaves the server. No photo rather than a broken page. */
 async function signedPhotoUrl(path: string): Promise<string | null> {
   const { url } = supabase();
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!serviceKey) throw new Error("SUPABASE_SERVICE_ROLE_KEY must be set on the server (see README).");
+  const serviceKey = supabaseServiceKey();
   const objectPath = path.split("/").map(encodeURIComponent).join("/");
   const response = await fetch(`${url}/storage/v1/object/sign/avatars/${objectPath}`, {
     method: "POST",

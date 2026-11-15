@@ -5,6 +5,8 @@ import { admin, insertRows, makePerson, openPage, supabaseUrl, uploadTestImage }
 // Supabase test OTP numbers (supabase/config.toml): the code is always 123456 and no SMS is sent.
 const staffPhone = "919999900001";
 const notStaffPhone = "919999900002";
+// Has no account until the last test: the earlier tests use it as a number nobody signed up with.
+const companyOwnerPhone = "919999900003";
 
 // The tests sign in with the same test numbers, so they run one after the other.
 test.describe.configure({ mode: "serial" });
@@ -15,9 +17,9 @@ test.beforeEach(() => {
   execFileSync("psql", ["postgresql://postgres:postgres@127.0.0.1:57322/postgres", "-qc", "delete from private.staff_sign_in_attempts"]);
 });
 
-async function signIn(page: Page, phone: string) {
-  const problems = await openPage(page, "/admin");
-  await expect(page).toHaveURL(/\/admin\/login$/);
+async function signIn(page: Page, phone: string, area: "/admin" | "/company" = "/admin") {
+  const problems = await openPage(page, area);
+  await expect(page).toHaveURL(new RegExp(`${area}/login$`));
   await page.getByLabel("Phone number").fill(phone.slice(2));
   await page.getByRole("button", { name: "Send code" }).click();
   await page.getByLabel("Code from SMS").fill("123456");
@@ -156,4 +158,41 @@ test("after ten tries for one number, the page asks to wait", async ({ page }) =
   await page.getByLabel("Phone number").fill("9999900003");
   await page.getByRole("button", { name: "Send code" }).click();
   await expect(page.getByText("Too many tries. Wait a minute and try again.")).toBeVisible();
+});
+
+test("a company owner signs in, keeps the page up to date and adds an editor", async ({ page }) => {
+  const owner = await makePerson("Owner Priya", {}, { phone: companyOwnerPhone });
+  const editor = await makePerson("Editor Kabir");
+  const [company] = await insertRows<{ id: string }>("companies", { name: "Priya Developers", city: "jaipur" });
+  await insertRows("company_members", { company_id: company.id, user_id: owner.id, role: "owner" });
+
+  const problems = await signIn(page, companyOwnerPhone, "/company");
+
+  // Her only company opens at once.
+  await expect(page).toHaveURL(new RegExp(`/company/${company.id}$`));
+  await expect(page.getByRole("heading", { level: 1, name: "Priya Developers" })).toBeVisible();
+  await page.getByLabel("About the company").fill("Villas on Tonk Road since 2010");
+  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByLabel("Project name").fill("Priya Greens");
+  await page.getByRole("button", { name: "Add project" }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: "Priya Greens" })).toBeVisible();
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "logo.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64"),
+  });
+  await page.getByRole("button", { name: "Upload logo" }).click();
+  await expect(page.locator(`img[src*="/storage/v1/object/public/company-logos/${company.id}/"]`)).toHaveCount(1);
+  await page.getByLabel(/Their profile code/).fill(editor.shareCode);
+  await page.getByRole("button", { name: "Add: Editor" }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: "Editor Kabir" })).toContainText("Editor");
+
+  const [saved] = await fetch(`${supabaseUrl}/rest/v1/companies?id=eq.${company.id}&select=about,logo_path`, { headers: admin }).then(
+    (response) => response.json() as Promise<{ about: string; logo_path: string }[]>,
+  );
+  expect(saved.about).toBe("Villas on Tonk Road since 2010");
+  // Clean up: the logo file, then the company (its staff and projects go with it).
+  await fetch(`${supabaseUrl}/storage/v1/object/company-logos`, { method: "DELETE", headers: admin, body: JSON.stringify({ prefixes: [saved.logo_path] }) });
+  await fetch(`${supabaseUrl}/rest/v1/companies?id=eq.${company.id}`, { method: "DELETE", headers: admin });
+  expect(problems).toEqual([]);
 });

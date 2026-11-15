@@ -1,0 +1,116 @@
+"use server";
+
+import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
+import type { PostgrestError } from "@supabase/supabase-js";
+import { createStaffClient, personIdByShareCode } from "../../../lib/supabase/server";
+import { shareCodePattern } from "../../../lib/public-profile";
+import { messages } from "../../../messages/en";
+import type { ActionState } from "../../_components/action-form";
+
+// Every action checks its input here; the database decides who may do it (company_role and the row rules), so a
+// person who is not on the company's staff changes nothing.
+
+const m = messages.company;
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const done: ActionState = { error: null };
+const logoTypes: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png" };
+const maxLogoBytes = 512 * 1024;
+
+function failure(error: PostgrestError | { message: string; code?: string }): ActionState {
+  refresh();
+  if (error.code === "42501" || error.message === "not_company_owner") return { error: m.ownersOnly };
+  if (error.message === "last_owner") return { error: m.lastOwner };
+  if (error.message === "person_not_found") return { error: messages.admin.shareCodeInvalid };
+  return { error: messages.admin.failed };
+}
+
+export async function signOut() {
+  const supabase = await createStaffClient();
+  await supabase.auth.signOut();
+  redirect("/company/login");
+}
+
+export async function saveAbout(companyId: string, _previous: ActionState, form: FormData): Promise<ActionState> {
+  const about = String(form.get("about") ?? "").trim();
+  if (!uuidPattern.test(companyId) || about.length > 2000) return { error: messages.admin.failed };
+  const supabase = await createStaffClient();
+  const { data, error } = await supabase
+    .from("companies")
+    .update({ about: about === "" ? null : about })
+    .eq("id", companyId)
+    .select("id");
+  if (error) return failure(error);
+  if (data.length === 0) return { error: m.ownersOnly };
+  refresh();
+  return done;
+}
+
+export async function uploadLogo(companyId: string, _previous: ActionState, form: FormData): Promise<ActionState> {
+  const logo = form.get("logo");
+  if (!uuidPattern.test(companyId) || !(logo instanceof File)) return { error: m.logoInvalid };
+  const extension = logoTypes[logo.type];
+  if (!extension || logo.size > maxLogoBytes) return { error: m.logoInvalid };
+  const supabase = await createStaffClient();
+  const { data: company, error: readError } = await supabase
+    .from("companies")
+    .select("logo_path")
+    .eq("id", companyId)
+    .single<{ logo_path: string | null }>();
+  if (readError) return failure(readError);
+  const path = `${companyId}/${crypto.randomUUID()}.${extension}`;
+  const { error: uploadError } = await supabase.storage.from("company-logos").upload(path, logo, { contentType: logo.type });
+  if (uploadError) return { error: m.ownersOnly };
+  const { error } = await supabase.from("companies").update({ logo_path: path }).eq("id", companyId);
+  if (error) return failure(error);
+  // The old logo is no longer shown anywhere.
+  if (company.logo_path) await supabase.storage.from("company-logos").remove([company.logo_path]);
+  refresh();
+  return done;
+}
+
+export async function addProject(companyId: string, _previous: ActionState, form: FormData): Promise<ActionState> {
+  const name = String(form.get("name") ?? "").trim();
+  const locality = String(form.get("locality") ?? "").trim();
+  if (!uuidPattern.test(companyId)) return { error: messages.admin.failed };
+  if (name === "" || name.length > 120 || locality.length > 120) return { error: m.projectNameInvalid };
+  const supabase = await createStaffClient();
+  const { error } = await supabase
+    .from("company_projects")
+    .insert({ company_id: companyId, name, locality: locality === "" ? null : locality });
+  if (error) return failure(error);
+  refresh();
+  return done;
+}
+
+export async function removeProject(projectId: string): Promise<ActionState> {
+  if (!uuidPattern.test(projectId)) return { error: messages.admin.failed };
+  const supabase = await createStaffClient();
+  const { error } = await supabase.from("company_projects").delete().eq("id", projectId);
+  if (error) return failure(error);
+  refresh();
+  return done;
+}
+
+export async function addMember(companyId: string, _previous: ActionState, form: FormData): Promise<ActionState> {
+  const shareCode = String(form.get("shareCode") ?? "").trim().toLowerCase();
+  const role = String(form.get("role") ?? "");
+  if (!uuidPattern.test(companyId) || !Object.hasOwn(m.roles, role)) return { error: messages.admin.failed };
+  if (!shareCodePattern.test(shareCode)) return { error: messages.admin.shareCodeInvalid };
+  const supabase = await createStaffClient();
+  const person = await personIdByShareCode(supabase, shareCode);
+  if (!person) return { error: messages.admin.shareCodeInvalid };
+  const { error } = await supabase.rpc("add_company_member", { company: companyId, person, new_role: role });
+  if (error) return failure(error);
+  refresh();
+  return done;
+}
+
+export async function removeMember(companyId: string, person: string): Promise<ActionState> {
+  if (!uuidPattern.test(companyId) || !uuidPattern.test(person)) return { error: messages.admin.failed };
+  const supabase = await createStaffClient();
+  const { error } = await supabase.rpc("remove_company_member", { company: companyId, person });
+  if (error) return failure(error);
+  refresh();
+  return done;
+}

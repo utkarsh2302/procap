@@ -48,9 +48,9 @@ export async function makePerson(
   const sign = phone
     ? { phone, phone_confirm: true }
     : { email: `web-${run}@example.test`, password: "web-test-password", email_confirm: true };
-  const user = await fetch(`${supabaseUrl}/auth/v1/admin/users`, { method: "POST", headers: admin, body: JSON.stringify(sign) }).then(
-    (response) => response.json() as Promise<{ id: string }>,
-  );
+  const response = await fetch(`${supabaseUrl}/auth/v1/admin/users`, { method: "POST", headers: admin, body: JSON.stringify(sign) });
+  if (!response.ok) throw new Error(`creating ${name} failed: ${response.status} ${await response.text()}`);
+  const user = (await response.json()) as { id: string };
   const [row] = await insertRows<{ share_code: string }>("profiles", {
     id: user.id,
     full_name: name,

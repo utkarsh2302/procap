@@ -3,10 +3,15 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { AuthError } from "@supabase/supabase-js";
-import { createStaffClient, supabaseEnv, supabaseServiceKey } from "../../../lib/supabase/server";
-import { messages } from "../../../messages/en";
+import { createStaffClient, supabaseEnv, supabaseServiceKey } from "../../lib/supabase/server";
+import { messages } from "../../messages/en";
 
 export type SignInState = { phone: string | null; error: string | null };
+
+/** Where each sign-in page leads: ProCap staff to the staff panel, company staff to the company dashboard. A fixed
+ * list, so a tampered request cannot send anyone elsewhere. */
+export type SignInDestination = "/admin" | "/company";
+const destinations: readonly string[] = ["/admin", "/company"];
 
 const m = messages.admin;
 
@@ -57,7 +62,11 @@ export async function sendCode(_previous: SignInState, form: FormData): Promise<
   return { phone, error: null };
 }
 
-export async function verifyCode(previous: SignInState, form: FormData): Promise<SignInState> {
+export async function verifyCode(
+  destination: SignInDestination,
+  previous: SignInState,
+  form: FormData,
+): Promise<SignInState> {
   const phone = toIndianMobile(previous.phone ?? "");
   const code = String(form.get("code") ?? "").replace(/\D/g, "");
   if (!phone) return { phone: null, error: m.phoneInvalid };
@@ -66,5 +75,5 @@ export async function verifyCode(previous: SignInState, form: FormData): Promise
   const supabase = await createStaffClient();
   const { error } = await supabase.auth.verifyOtp({ phone, token: code, type: "sms" });
   if (error) return { phone, error: isRateLimited(error) ? m.tooManyTries : m.codeInvalid };
-  redirect("/admin");
+  redirect(destinations.includes(destination) ? destination : "/admin");
 }

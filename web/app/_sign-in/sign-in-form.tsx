@@ -6,14 +6,14 @@ import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
-import { messages } from "../../../messages/en";
-import { sendCode, verifyCode, type SignInState } from "./actions";
+import { messages } from "../../messages/en";
+import { sendCode, verifyCode, type SignInDestination, type SignInState } from "./actions";
 
 const m = messages.admin;
 const start: SignInState = { phone: null, error: null };
 
-/** Phone number, then the code from the SMS: the same two steps as the app. */
-export function SignInForm() {
+/** Phone number, then the code from the SMS: the same two steps as the app. Then opens [destination]. */
+export function SignInForm({ destination }: { destination: SignInDestination }) {
   const [sent, sendCodeAction, sending] = useActionState(sendCode, start);
   const [phoneInput, setPhoneInput] = useState("");
   if (!sent.phone) {
@@ -35,11 +35,11 @@ export function SignInForm() {
       </form>
     );
   }
-  return <CodeStep sent={sent} />;
+  return <CodeStep sent={sent} destination={destination} />;
 }
 
-function CodeStep({ sent }: { sent: SignInState }) {
-  const [verified, verifyAction, verifying] = useActionState(verifyCode, sent);
+function CodeStep({ sent, destination }: { sent: SignInState; destination: SignInDestination }) {
+  const [verified, verifyAction, verifying] = useActionState(verifyCode.bind(null, destination), sent);
   const [code, setCode] = useState("");
   return (
     <form action={verifyAction}>

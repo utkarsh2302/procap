@@ -3,14 +3,16 @@
 import { useActionState, type ReactNode } from "react";
 import { Banner } from "@astryxdesign/core/Banner";
 import { VStack } from "@astryxdesign/core/VStack";
-import type { StaffActionState } from "./actions";
 
-/** A form that runs a staff action and shows what went wrong, if anything, right under it. */
+/** What a form action reports back: what went wrong, if anything. */
+export type ActionState = { error: string | null };
+
+/** A form that runs an action and shows what went wrong, if anything, right under it. */
 export function ActionForm({
   action,
   children,
 }: {
-  action: (previous: StaffActionState, form: FormData) => Promise<StaffActionState>;
+  action: (previous: ActionState, form: FormData) => Promise<ActionState>;
   children: ReactNode;
 }) {
   const [state, formAction] = useActionState(action, { error: null });

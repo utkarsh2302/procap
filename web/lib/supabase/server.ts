@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
+import { redirect } from "next/navigation";
 import { createServerClient } from "@supabase/ssr";
 
 export function supabaseEnv() {
@@ -17,10 +18,9 @@ export function supabaseServiceKey() {
   return serviceKey;
 }
 
-/** The staff session cookies: unreadable by page scripts and sent only to the staff panel, so a script slipped into
- * any other page of the site could not take a staff session. (Supabase's defaults suit browser clients; this site
- * has none.) */
-export const staffCookieOptions = { httpOnly: true, secure: true, sameSite: "lax", path: "/admin" } as const;
+/** The session cookies of ProCap staff and company staff: unreadable by page scripts, so a script slipped into any page
+ * of the site could not take a session. (Supabase's defaults suit browser clients; this site has none.) */
+export const staffCookieOptions = { httpOnly: true, secure: true, sameSite: "lax", path: "/" } as const;
 
 /** A Supabase client acting as the signed-in staff member, whose session lives in cookies. It holds no secret key:
  * every query runs with the staff member's own rights, so the database's staff rules decide what they may do.
@@ -43,4 +43,19 @@ export async function createStaffClient() {
       },
     },
   });
+}
+
+/** The signed-in person's client and id, for staff and company pages; anyone not signed in goes to [signInPath]. */
+export async function signedInClient(signInPath: "/admin/login" | "/company/login") {
+  const supabase = await createStaffClient();
+  const { data } = await supabase.auth.getClaims();
+  if (!data) redirect(signInPath);
+  return { supabase, userId: data.claims.sub };
+}
+
+/** The id of the live person with this profile code (shown in their share link), or null. */
+export async function personIdByShareCode(supabase: Awaited<ReturnType<typeof createStaffClient>>, shareCode: string) {
+  const { data, error } = await supabase.from("profiles").select("id").eq("share_code", shareCode).maybeSingle<{ id: string }>();
+  if (error) throw error;
+  return data?.id ?? null;
 }

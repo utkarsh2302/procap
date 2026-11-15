@@ -3,14 +3,13 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import type { PostgrestError } from "@supabase/supabase-js";
-import { createStaffClient } from "../../../lib/supabase/server";
+import { createStaffClient, personIdByShareCode } from "../../../lib/supabase/server";
 import { shareCodePattern } from "../../../lib/public-profile";
 import { messages } from "../../../messages/en";
+import type { ActionState as StaffActionState } from "../../_components/action-form";
 
 // Every action checks its input here and leaves the decision on who may do it to the database, which refuses anyone
 // without the right staff role.
-
-export type StaffActionState = { error: string | null };
 
 const m = messages.admin;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -74,19 +73,12 @@ export async function addStaff(_previous: StaffActionState, form: FormData): Pro
   if (!Object.hasOwn(m.roles, role)) return { error: m.failed };
   if (!shareCodePattern.test(shareCode)) return { error: m.shareCodeInvalid };
   const supabase = await createStaffClient();
-  const person = await personByShareCode(supabase, shareCode);
+  const person = await personIdByShareCode(supabase, shareCode);
   if (!person) return { error: m.shareCodeInvalid };
   const { error } = await supabase.rpc("set_staff_role", { person, new_role: role });
   if (error) return failure(error);
   refresh();
   return done;
-}
-
-/** The id of the live person with this profile code, or null. */
-async function personByShareCode(supabase: Awaited<ReturnType<typeof createStaffClient>>, shareCode: string) {
-  const { data, error } = await supabase.from("profiles").select("id").eq("share_code", shareCode).maybeSingle<{ id: string }>();
-  if (error) throw error;
-  return data?.id ?? null;
 }
 
 export async function createCompany(_previous: StaffActionState, form: FormData): Promise<StaffActionState> {
@@ -97,7 +89,7 @@ export async function createCompany(_previous: StaffActionState, form: FormData)
   if (!Object.hasOwn(messages.cities, city) && city !== "other") return { error: m.failed };
   if (!shareCodePattern.test(shareCode)) return { error: m.shareCodeInvalid };
   const supabase = await createStaffClient();
-  const owner = await personByShareCode(supabase, shareCode);
+  const owner = await personIdByShareCode(supabase, shareCode);
   if (!owner) return { error: m.shareCodeInvalid };
   const { error } = await supabase.rpc("create_company", { name, city, owner });
   if (error) return failure(error);

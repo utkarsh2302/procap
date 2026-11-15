@@ -5,7 +5,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { messages } from "../../../../messages/en";
-import { ActionForm } from "../action-form";
+import { ActionForm } from "../../../_components/action-form";
 import { reviewVerification } from "../actions";
 
 const m = messages.admin;

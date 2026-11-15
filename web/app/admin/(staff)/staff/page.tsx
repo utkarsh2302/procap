@@ -4,7 +4,7 @@ import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { messages } from "../../../../messages/en";
-import { ActionForm } from "../action-form";
+import { ActionForm } from "../../../_components/action-form";
 import { removeStaff } from "../actions";
 import { staffSession, type StaffRole } from "../staff-access";
 import { AddStaffForm } from "./add-staff-form";

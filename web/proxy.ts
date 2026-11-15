@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { staffCookieOptions, supabaseEnv } from "./lib/supabase/server";
 
-/** Refreshes a staff member's sign-in before each staff page, because pages themselves cannot write the new cookies. */
+/** Refreshes the sign-in before each staff and company page, because pages themselves cannot write the new cookies. */
 export async function proxy(request: NextRequest) {
   const { url, anonKey } = supabaseEnv();
   let response = NextResponse.next({ request });
@@ -23,4 +23,4 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: "/admin/:path*" };
+export const config = { matcher: ["/admin/:path*", "/company/:path*"] };

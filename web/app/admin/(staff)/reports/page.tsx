@@ -9,7 +9,7 @@ import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 import { supabaseEnv } from "../../../../lib/supabase/server";
 import { messages } from "../../../../messages/en";
-import { ActionForm } from "../action-form";
+import { ActionForm } from "../../../_components/action-form";
 import { resolveReports } from "../actions";
 import { staffSession } from "../staff-access";
 

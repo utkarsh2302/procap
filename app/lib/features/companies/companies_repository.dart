@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../profile/city.dart';
+import '../../core/time_cursor.dart';
 
 final companiesRepositoryProvider = Provider<CompaniesRepository>((ref) => CompaniesRepository(Supabase.instance.client));
 
@@ -127,15 +128,11 @@ class CompaniesRepository {
   /// Projects of companies in [city], newest first, [directoryPageSize] at a time, after [after].
   /// ponytail: walks every city's newest projects and keeps [city]'s; add a city column to projects if that grows slow.
   Future<List<CityProject>> cityProjects(City city, {CityProject? after}) async {
-    var query = _client
+    final query = _client
         .from('company_projects')
         .select('id, name, locality, created_at, company:companies!inner(id, name, city)')
         .eq('company.city', city.name);
-    if (after != null) {
-      final at = after.createdAt.toUtc().toIso8601String();
-      query = query.lte('created_at', at).or('created_at.lt.$at,and(created_at.eq.$at,id.lt.${after.id})');
-    }
-    final rows = await query.order('created_at', ascending: false).order('id', ascending: false).limit(directoryPageSize);
+    final rows = await query.pageByTime(afterTime: after?.createdAt, afterId: after?.id, limit: directoryPageSize);
     return [
       for (final row in rows)
         CityProject(

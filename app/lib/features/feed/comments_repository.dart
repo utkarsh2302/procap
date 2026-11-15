@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'comment.dart';
+import '../../core/time_cursor.dart';
 
 /// How many comments (or replies) load at a time.
 const commentsPageSize = 20;
@@ -19,14 +20,7 @@ class CommentsRepository {
     var query = _client.from('post_comments').select(Comment.columns).eq('post_id', thread.postId);
     final parentId = thread.parentId;
     query = parentId == null ? query.isFilter('parent_id', null) : query.eq('parent_id', parentId);
-    if (after != null) {
-      // Cursor on (created_at, id), so comments made at the same instant are neither skipped nor repeated.
-      // The extra gte changes no result; it lets the index scan start at the cursor.
-      final createdAt = after.createdAt.toUtc().toIso8601String();
-      query = query.gte('created_at', createdAt).or('created_at.gt.$createdAt,and(created_at.eq.$createdAt,id.gt.${after.id})');
-    }
-    // supabase-dart sorts descending unless told otherwise.
-    final rows = await query.order('created_at', ascending: true).order('id', ascending: true).limit(commentsPageSize);
+    final rows = await query.pageByTime(afterTime: after?.createdAt, afterId: after?.id, limit: commentsPageSize, oldestFirst: true);
     return rows.map(Comment.fromRow).toList();
   }
 

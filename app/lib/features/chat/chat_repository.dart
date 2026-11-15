@@ -8,6 +8,7 @@ import '../../core/photo_compress.dart';
 import '../../core/random_uuid.dart';
 import 'chat_message.dart';
 import 'chat_summary.dart';
+import '../../core/time_cursor.dart';
 
 final chatRepositoryProvider = Provider<ChatRepository>((ref) => ChatRepository(Supabase.instance.client));
 
@@ -122,13 +123,8 @@ class ChatRepository {
 
   /// The chat's messages, newest first, [chatPageSize] at a time, older than [before].
   Future<List<ChatMessage>> fetchMessages(String conversationId, {ChatMessage? before}) async {
-    var query = _client.from('messages').select(ChatMessage.columns).eq('conversation_id', conversationId);
-    if (before != null) {
-      // Cursor on (created_at, id); the extra lte lets the index scan start at the cursor.
-      final createdAt = before.createdAt.toUtc().toIso8601String();
-      query = query.lte('created_at', createdAt).or('created_at.lt.$createdAt,and(created_at.eq.$createdAt,id.lt.${before.id})');
-    }
-    final rows = await query.order('created_at', ascending: false).order('id', ascending: false).limit(chatPageSize);
+    final query = _client.from('messages').select(ChatMessage.columns).eq('conversation_id', conversationId);
+    final rows = await query.pageByTime(afterTime: before?.createdAt, afterId: before?.id, limit: chatPageSize);
     return rows.map(ChatMessage.fromRow).toList();
   }
 

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'community_group.dart';
+import '../../core/time_cursor.dart';
 
 final groupsRepositoryProvider = Provider<GroupsRepository>((ref) => GroupsRepository(Supabase.instance.client));
 
@@ -129,12 +130,8 @@ class GroupsRepository {
 
   /// A thread's replies, oldest first, [groupsPageSize] at a time, after [after].
   Future<List<ThreadReply>> replies(String threadId, {ThreadReply? after}) async {
-    var query = _client.from('group_thread_replies').select(ThreadReply.columns).eq('thread_id', threadId);
-    if (after != null) {
-      final createdAt = after.createdAt.toUtc().toIso8601String();
-      query = query.gte('created_at', createdAt).or('created_at.gt.$createdAt,and(created_at.eq.$createdAt,id.gt.${after.id})');
-    }
-    final rows = await query.order('created_at', ascending: true).order('id', ascending: true).limit(groupsPageSize);
+    final query = _client.from('group_thread_replies').select(ThreadReply.columns).eq('thread_id', threadId);
+    final rows = await query.pageByTime(afterTime: after?.createdAt, afterId: after?.id, limit: groupsPageSize, oldestFirst: true);
     return rows.map(ThreadReply.fromRow).toList();
   }
 

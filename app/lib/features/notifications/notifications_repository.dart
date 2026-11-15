@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app_notification.dart';
+import '../../core/time_cursor.dart';
 
 final notificationsRepositoryProvider =
     Provider<NotificationsRepository>((ref) => NotificationsRepository(Supabase.instance.client));
@@ -19,12 +20,8 @@ class NotificationsRepository {
 
   /// Newest first, [notificationsPageSize] at a time, older than [after].
   Future<List<AppNotification>> fetchPage({AppNotification? after}) async {
-    var query = _client.from('notifications').select(AppNotification.columns);
-    if (after != null) {
-      final createdAt = after.createdAt.toUtc().toIso8601String();
-      query = query.lte('created_at', createdAt).or('created_at.lt.$createdAt,and(created_at.eq.$createdAt,id.lt.${after.id})');
-    }
-    final rows = await query.order('created_at', ascending: false).order('id', ascending: false).limit(notificationsPageSize);
+    final query = _client.from('notifications').select(AppNotification.columns);
+    final rows = await query.pageByTime(afterTime: after?.createdAt, afterId: after?.id, limit: notificationsPageSize);
     return rows.map(AppNotification.fromRow).toList();
   }
 

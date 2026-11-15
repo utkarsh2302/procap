@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/paged_list.dart';
+import '../../core/time_cursor.dart';
 
 final portfolioRepositoryProvider = Provider<PortfolioRepository>((ref) => PortfolioRepository(Supabase.instance.client));
 
@@ -31,12 +32,8 @@ class PortfolioRepository {
 
   /// [userId]'s items, newest first, [portfolioPageSize] at a time, after [after].
   Future<List<PortfolioItem>> items(String userId, {PortfolioItem? after}) async {
-    var query = _client.from('portfolio_items').select('id, kind, title, detail, year, created_at').eq('user_id', userId);
-    if (after != null) {
-      final at = after.createdAt.toUtc().toIso8601String();
-      query = query.lte('created_at', at).or('created_at.lt.$at,and(created_at.eq.$at,id.lt.${after.id})');
-    }
-    final rows = await query.order('created_at', ascending: false).order('id', ascending: false).limit(portfolioPageSize);
+    final query = _client.from('portfolio_items').select('id, kind, title, detail, year, created_at').eq('user_id', userId);
+    final rows = await query.pageByTime(afterTime: after?.createdAt, afterId: after?.id, limit: portfolioPageSize);
     return [
       for (final row in rows)
         PortfolioItem(

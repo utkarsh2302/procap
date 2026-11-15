@@ -35,6 +35,25 @@ void main() {
     expect(await FeedRepository(asha.client).trendingTags('udaipur'), ['orderone', 'ordertwo']);
   });
 
+  test('comments made at the same instant page oldest first without repeats or gaps', () async {
+    final asha = await signUp('AshaCommentPages');
+    await FeedRepository(asha.client).createPost(userId: asha.id, body: 'Paging check');
+    final post = (await FeedRepository(asha.client).fetchPage()).firstWhere((post) => post.authorId == asha.id);
+    final sameInstant = DateTime.now().toUtc().toIso8601String();
+    await admin.from('post_comments').insert([
+      for (var n = 0; n < commentsPageSize + 5; n++)
+        {'post_id': post.id, 'author_id': asha.id, 'body': 'Tie $n', 'created_at': sameInstant},
+    ]);
+    final comments = CommentsRepository(asha.client);
+    final thread = (postId: post.id, parentId: null);
+    final first = await comments.fetchPage(thread);
+    final second = await comments.fetchPage(thread, after: first.last);
+    final ids = [...first, ...second].map((comment) => comment.id).toList();
+    expect(ids, hasLength(commentsPageSize + 5));
+    expect(ids.toSet(), hasLength(ids.length), reason: 'no comment repeats across the pages');
+    expect(ids, [...ids]..sort(), reason: 'equal times are ordered by id, ascending, on both pages');
+  });
+
   test('group members read earliest first, and city groups with equal sizes page without repeats', () async {
     final asha = await signUp('AshaGroupsOrder');
     final ravi = await signUp('RaviGroupsOrder');

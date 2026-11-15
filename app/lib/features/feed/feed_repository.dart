@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/photo_compress.dart';
 import 'post.dart';
+import '../../core/time_cursor.dart';
 
 /// How many posts the feed loads at a time (architecture: 10 items per load).
 const feedPageSize = 10;
@@ -31,9 +32,14 @@ class FeedRepository {
     final photoUrl = _client.storage.from('post-photos').getPublicUrl;
     if (tag == null) return _rankedPage(after, photoUrl);
     // Read from the tag's index (newest first) rather than scanning every post for the tag.
-    var query = _client.from('post_hashtags').select('post:posts!inner(${Post.columns})').eq('tag', tag);
-    if (after != null) query = _olderThan(query, after, 'post_created_at', 'post_id');
-    final rows = await query.order('post_created_at', ascending: false).order('post_id', ascending: false).limit(feedPageSize);
+    final query = _client.from('post_hashtags').select('post:posts!inner(${Post.columns})').eq('tag', tag);
+    final rows = await query.pageByTime(
+      afterTime: after?.createdAt,
+      afterId: after?.id,
+      limit: feedPageSize,
+      timeColumn: 'post_created_at',
+      idColumn: 'post_id',
+    );
     return [for (final row in rows) Post.fromRow(row['post'] as Map<String, dynamic>, photoUrl: photoUrl)];
   }
 
@@ -63,21 +69,6 @@ class FeedRepository {
   Future<List<String>> trendingTags(String city) async {
     final rows = await _client.from('trending_hashtags').select('tag').eq('city', city).order('rank', ascending: true);
     return [for (final row in rows) row['tag'] as String];
-  }
-
-  /// Only posts older than [after]. Cursor on (time, id), so posts made at the same instant are neither skipped nor
-  /// repeated. The extra `lte` changes no result; it lets Postgres start the index scan at the cursor instead of at
-  /// the newest post, which an `or` alone does not.
-  PostgrestFilterBuilder<PostgrestList> _olderThan(
-    PostgrestFilterBuilder<PostgrestList> query,
-    Post after,
-    String timeColumn,
-    String idColumn,
-  ) {
-    final createdAt = after.createdAt.toUtc().toIso8601String();
-    return query
-        .lte(timeColumn, createdAt)
-        .or('$timeColumn.lt.$createdAt,and($timeColumn.eq.$createdAt,$idColumn.lt.${after.id})');
   }
 
   /// Likes the post. Liking it twice (for example, a retry after a dropped connection) is not an error.

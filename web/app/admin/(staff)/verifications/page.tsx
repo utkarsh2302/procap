@@ -1,7 +1,6 @@
 import { Heading } from "@astryxdesign/core/Heading";
-import { Item } from "@astryxdesign/core/Item";
 import { Link } from "@astryxdesign/core/Link";
-import { List } from "@astryxdesign/core/List";
+import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { messages } from "../../../../messages/en";
@@ -41,7 +40,7 @@ export default async function VerificationsPage() {
         {requests.map((request, index) => {
           const certificateUrl = links[index]?.signedUrl;
           return (
-            <Item
+            <ListItem
               key={request.request_id}
               align="start"
               label={request.full_name}

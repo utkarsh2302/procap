@@ -25,7 +25,7 @@ async function signIn(page: Page, phone: string) {
   return problems;
 }
 
-test("an admin signs in, decides reports, approves a RERA check, adds a moderator and reads growth", async ({ page }) => {
+test("an admin signs in, decides reports, approves a RERA check, adds a moderator and a company, and reads growth", async ({ page }) => {
   const staff = await makePerson("Admin Asha", {}, { phone: staffPhone });
   await insertRows("staff_members", { user_id: staff.id, role: "admin" });
   const author = await makePerson("Spammer Sam");
@@ -101,6 +101,16 @@ test("an admin signs in, decides reports, approves a RERA check, adds a moderato
   await page.getByLabel(/Their profile code/).fill(newModerator.shareCode);
   await page.getByRole("button", { name: "Add staff: Moderator" }).click();
   await expect(page.getByText("Moderator Mohan")).toBeVisible();
+
+  // Companies: an admin adds one with its first owner.
+  const owner = await makePerson("Owner Omkar");
+  await page.getByRole("link", { name: "Companies" }).click();
+  const companyName = `Omkar Homes ${owner.shareCode}`;
+  await page.getByLabel("Company name").fill(companyName);
+  await page.getByLabel(/Owner's profile code/).fill(owner.shareCode);
+  await page.getByRole("button", { name: "Add company" }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: companyName })).toContainText("Jaipur · 0 followers");
+  await fetch(`${supabaseUrl}/rest/v1/companies?name=eq.${encodeURIComponent(companyName)}`, { method: "DELETE", headers: admin });
 
   // Growth: the hourly roll-up, three weeks back (the job rewrites only the last two).
   const week = new Date(Date.now() - 21 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);

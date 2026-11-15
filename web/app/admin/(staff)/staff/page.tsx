@@ -1,7 +1,6 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
-import { Item } from "@astryxdesign/core/Item";
-import { List } from "@astryxdesign/core/List";
+import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { messages } from "../../../../messages/en";
@@ -33,7 +32,7 @@ export default async function StaffPage() {
       {data.length === 0 ? <Text>{m.staffEmpty}</Text> : null}
       <List hasDividers>
         {data.map((member) => (
-          <Item
+          <ListItem
             key={member.user_id}
             label={member.profiles?.full_name ?? ""}
             description={m.roles[member.role]}

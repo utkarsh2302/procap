@@ -1,9 +1,8 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
-import { Item } from "@astryxdesign/core/Item";
 import { Link } from "@astryxdesign/core/Link";
-import { List } from "@astryxdesign/core/List";
+import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { Thumbnail } from "@astryxdesign/core/Thumbnail";
 import { Token } from "@astryxdesign/core/Token";
@@ -42,7 +41,7 @@ export default async function ReportsPage() {
       {items.length === 0 ? <Text>{m.reportsEmpty}</Text> : null}
       <List hasDividers>
         {items.map((item) => (
-          <Item
+          <ListItem
             key={`${item.subject_type}:${item.subject_id}`}
             align="start"
             label={item.content}

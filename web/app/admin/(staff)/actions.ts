@@ -38,7 +38,7 @@ export async function resolveReports(
   form: FormData,
 ): Promise<StaffActionState> {
   const action = form.get("action");
-  if (!(subjectType in m.subjectTypes) || !uuidPattern.test(subjectId)) return { error: m.failed };
+  if (!Object.hasOwn(m.subjectTypes, subjectType) || !uuidPattern.test(subjectId)) return { error: m.failed };
   if (action !== "remove" && action !== "warn" && action !== "dismiss") return { error: m.failed };
   const supabase = await createStaffClient();
   const { error } = await supabase.rpc("resolve_reports", { subject_type: subjectType, subject_id: subjectId, action });
@@ -71,17 +71,35 @@ export async function reviewVerification(
 export async function addStaff(_previous: StaffActionState, form: FormData): Promise<StaffActionState> {
   const shareCode = String(form.get("shareCode") ?? "").trim().toLowerCase();
   const role = String(form.get("role") ?? "");
-  if (!(role in m.roles)) return { error: m.failed };
+  if (!Object.hasOwn(m.roles, role)) return { error: m.failed };
   if (!shareCodePattern.test(shareCode)) return { error: m.shareCodeInvalid };
   const supabase = await createStaffClient();
-  const { data: person, error: lookupError } = await supabase
-    .from("profiles")
-    .select("id")
-    .eq("share_code", shareCode)
-    .maybeSingle<{ id: string }>();
-  if (lookupError) return failure(lookupError);
+  const person = await personByShareCode(supabase, shareCode);
   if (!person) return { error: m.shareCodeInvalid };
-  const { error } = await supabase.rpc("set_staff_role", { person: person.id, new_role: role });
+  const { error } = await supabase.rpc("set_staff_role", { person, new_role: role });
+  if (error) return failure(error);
+  refresh();
+  return done;
+}
+
+/** The id of the live person with this profile code, or null. */
+async function personByShareCode(supabase: Awaited<ReturnType<typeof createStaffClient>>, shareCode: string) {
+  const { data, error } = await supabase.from("profiles").select("id").eq("share_code", shareCode).maybeSingle<{ id: string }>();
+  if (error) throw error;
+  return data?.id ?? null;
+}
+
+export async function createCompany(_previous: StaffActionState, form: FormData): Promise<StaffActionState> {
+  const name = String(form.get("name") ?? "").trim();
+  const city = String(form.get("city") ?? "");
+  const shareCode = String(form.get("ownerCode") ?? "").trim().toLowerCase();
+  if (name === "" || name.length > 120) return { error: m.companyNameInvalid };
+  if (!Object.hasOwn(messages.cities, city) && city !== "other") return { error: m.failed };
+  if (!shareCodePattern.test(shareCode)) return { error: m.shareCodeInvalid };
+  const supabase = await createStaffClient();
+  const owner = await personByShareCode(supabase, shareCode);
+  if (!owner) return { error: m.shareCodeInvalid };
+  const { error } = await supabase.rpc("create_company", { name, city, owner });
   if (error) return failure(error);
   refresh();
   return done;

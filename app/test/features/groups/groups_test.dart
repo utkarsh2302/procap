@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:procap/features/groups/community_group.dart';
+import 'package:procap/features/groups/groups_repository.dart';
 import 'package:procap/features/groups/thread_screen.dart';
 import 'package:procap/features/profile/profile_screen.dart';
 
@@ -85,6 +86,28 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Yes, Ajmer Road at 11'), findsOneWidget);
+  });
+
+  testWidgets('a reply posted while earlier replies are still to load says where it went', (tester) async {
+    final groups = FakeGroupsRepository()
+      ..addGroup(group, role: GroupRole.member)
+      ..threadsByGroup['g1'] = [sampleThread('t1', 'g1', 'Best area for plots?', replies: groupsPageSize)]
+      ..repliesByThread['t1'] = [
+        for (var n = 0; n < groupsPageSize; n++)
+          ThreadReply(id: 'r$n', authorId: 'b0000000-0000-0000-0000-000000000002', authorName: 'Ravi Meena', body: 'Reply $n', createdAt: DateTime.utc(2026, 11, 1, 0, n)),
+      ];
+    await openGroups(tester, groups);
+    await tester.tap(find.text('Jaipur brokers'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Best area for plots?'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.widgetWithText(TextField, 'Write a reply'), 'Vaishali Nagar');
+    await tester.pump();
+    await tester.tap(find.text('Send'));
+    await tester.pump();
+
+    expect(find.text('Reply posted. Scroll down to see it.'), findsOneWidget);
   });
 
   testWidgets('an admin removes a thread and a member', (tester) async {

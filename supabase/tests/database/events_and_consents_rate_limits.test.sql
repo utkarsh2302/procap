@@ -12,11 +12,11 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000001", "role": "authenticated"}';
 
 select lives_ok(
-  $$insert into public.events (name) select 'view' from generate_series(1, 500)$$,
-  'a busy person logs 500 events in ten minutes'
+  $$insert into public.events (name) select 'view' from generate_series(1, 1000)$$,
+  'a busy person logs 1000 events in ten minutes'
 );
 select throws_ok($$insert into public.events (name) values ('view')$$, 'P0001', 'rate_limited',
-  'the 501st event in ten minutes is refused');
+  'the 1001st event in ten minutes is refused');
 
 select lives_ok(
   $$insert into public.consents (kind, granted, notice_version)

@@ -18,6 +18,7 @@ import 'chat_repository.dart';
 /// a new link, whose new token would download the photo again.
 final chatMediaUrlProvider = FutureProvider.autoDispose.family<String, String>((ref, path) async {
   final url = await ref.watch(chatRepositoryProvider).mediaUrl(path);
+  if (!ref.mounted) return url; // The bubble scrolled away while signing: nothing to keep.
   final keep = ref.keepAlive();
   final expiry = Timer(const Duration(minutes: 50), keep.close);
   ref.onDispose(expiry.cancel);

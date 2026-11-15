@@ -31,6 +31,6 @@ $$;
 -- On the partitioned table the trigger runs on the month's partition, so a window that crosses into a new month counts
 -- only the new month's rows: harmless for a limit this loose.
 create trigger events_rate_limit before insert on public.events
-  for each row execute function private.enforce_rate_limit('user_id', '500', '10 minutes', 'occurred_at');
+  for each row execute function private.enforce_rate_limit('user_id', '1000', '10 minutes', 'occurred_at');
 create trigger consents_rate_limit before insert on public.consents
   for each row execute function private.enforce_rate_limit('user_id', '100', '1 hour');

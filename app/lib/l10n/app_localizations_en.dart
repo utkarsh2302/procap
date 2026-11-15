@@ -928,6 +928,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noRepliesYet => 'No replies yet.';
 
   @override
+  String get replyPostedBelow => 'Reply posted. Scroll down to see it.';
+
+  @override
   String get writeReply => 'Write a reply';
 
   @override

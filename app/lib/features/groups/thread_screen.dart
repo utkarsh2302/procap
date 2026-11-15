@@ -51,6 +51,10 @@ class _ThreadScreenState extends ConsumerState<ThreadScreen> {
       threads.updateWhere((thread) => thread.id == widget.threadId, (thread) => thread.withReplyAdded());
       if (!mounted) return;
       _replyController.clear();
+      // With replies still to load, the new one shows when the last page does; say so, or people post it twice.
+      if (ref.read(threadRepliesProvider(widget.threadId)).value?.hasMore == true) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.replyPostedBelow)));
+      }
     } catch (error) {
       if (mounted) setState(() => _error = friendlyErrorMessage(error, l10n));
     } finally {

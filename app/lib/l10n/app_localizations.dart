@@ -1628,6 +1628,12 @@ abstract class AppLocalizations {
   /// **'No replies yet.'**
   String get noRepliesYet;
 
+  /// No description provided for @replyPostedBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply posted. Scroll down to see it.'**
+  String get replyPostedBelow;
+
   /// No description provided for @writeReply.
   ///
   /// In en, this message translates to:

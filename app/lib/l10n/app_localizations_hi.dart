@@ -926,6 +926,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get noRepliesYet => 'अभी कोई जवाब नहीं है।';
 
   @override
+  String get replyPostedBelow => 'जवाब भेज दिया। देखने के लिए नीचे जाएँ।';
+
+  @override
   String get writeReply => 'जवाब लिखें';
 
   @override

@@ -473,6 +473,7 @@
   "joinToRead": "Join the group to read and start threads.",
   "noThreadsYet": "No threads yet. Start the first one!",
   "noRepliesYet": "No replies yet.",
+  "replyPostedBelow": "Reply posted. Scroll down to see it.",
   "writeReply": "Write a reply",
   "groupDescription": "About the group (optional)",
   "threadTitle": "Your question or topic",

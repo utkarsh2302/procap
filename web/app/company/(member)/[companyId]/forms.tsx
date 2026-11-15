@@ -3,14 +3,17 @@
 import { startTransition, useActionState, useState } from "react";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
+import type { ISODateString } from "@astryxdesign/core/Calendar";
+import { DateInput } from "@astryxdesign/core/DateInput";
 import { FileInput } from "@astryxdesign/core/FileInput";
 import { HStack } from "@astryxdesign/core/HStack";
+import { Selector } from "@astryxdesign/core/Selector";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
 import { messages } from "../../../../messages/en";
 import { ActionForm } from "../../../_components/action-form";
-import { addMember, addProject, saveAbout, uploadLogo } from "../actions";
+import { addMember, addOffer, addProject, saveAbout, uploadLogo } from "../actions";
 
 const m = messages.company;
 
@@ -72,5 +75,42 @@ export function AddMemberForm({ companyId }: { companyId: string }) {
         ))}
       </HStack>
     </ActionForm>
+  );
+}
+
+const offerKindOptions = (Object.keys(m.offerKinds) as (keyof typeof m.offerKinds)[]).map((kind) => ({
+  value: kind,
+  label: m.offerKinds[kind],
+}));
+
+/** DateInput holds its date in state rather than in the form, so the offer is sent by hand. */
+export function AddOfferForm({ companyId }: { companyId: string }) {
+  const [title, setTitle] = useState("");
+  const [kind, setKind] = useState<string>("incentive");
+  const [details, setDetails] = useState("");
+  const [startsOn, setStartsOn] = useState<ISODateString | undefined>();
+  const [endsOn, setEndsOn] = useState<ISODateString | undefined>();
+  const [state, post, posting] = useActionState(addOffer.bind(null, companyId), { error: null });
+  function send() {
+    const form = new FormData();
+    form.set("title", title);
+    form.set("kind", kind);
+    form.set("details", details);
+    form.set("startsOn", startsOn ?? "");
+    form.set("endsOn", endsOn ?? "");
+    startTransition(() => post(form));
+  }
+  return (
+    <VStack gap={2}>
+      <TextInput label={m.offerTitleLabel} value={title} onChange={setTitle} />
+      <Selector label={m.offerKindLabel} options={offerKindOptions} value={kind} onChange={setKind} />
+      <TextArea label={m.offerDetailsLabel} value={details} onChange={setDetails} rows={3} maxLength={2000} />
+      <HStack gap={2} wrap="wrap">
+        <DateInput label={m.offerStartsLabel} value={startsOn} onChange={setStartsOn} format="system_date" />
+        <DateInput label={m.offerEndsLabel} value={endsOn} onChange={setEndsOn} min={startsOn} format="system_date" />
+      </HStack>
+      <Button label={m.addOffer} onClick={send} isLoading={posting} />
+      {state.error ? <Banner status="error" title={state.error} /> : null}
+    </VStack>
   );
 }

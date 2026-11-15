@@ -160,7 +160,7 @@ test("after ten tries for one number, the page asks to wait", async ({ page }) =
   await expect(page.getByText("Too many tries. Wait a minute and try again.")).toBeVisible();
 });
 
-test("a company owner signs in, keeps the page up to date, adds an editor and reads city insights", async ({ page }) => {
+test("a company owner signs in, keeps the page up to date, adds an editor, posts an offer and reads city insights", async ({ page }) => {
   const owner = await makePerson("Owner Priya", {}, { phone: companyOwnerPhone });
   const editor = await makePerson("Editor Kabir");
   const [company] = await insertRows<{ id: string }>("companies", { name: "Priya Developers", city: "jaipur" });
@@ -202,6 +202,17 @@ test("a company owner signs in, keeps the page up to date, adds an editor and re
   await page.getByLabel(/Their profile code/).fill(editor.shareCode);
   await page.getByRole("button", { name: "Add: Editor" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: "Editor Kabir" })).toContainText("Editor");
+
+  // An incentive running from today for ten days.
+  const today = new Date().toISOString().slice(0, 10);
+  const inTenDays = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  await page.getByLabel("Title", { exact: true }).fill("Diwali bonus");
+  await page.getByLabel("Starts").fill(today);
+  await page.getByLabel("Starts").press("Enter");
+  await page.getByLabel("Ends").fill(inTenDays);
+  await page.getByLabel("Ends").press("Enter");
+  await page.getByRole("button", { name: "Post" }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: "Incentive: Diwali bonus" })).toContainText("0 / 0 views · opted in");
 
   // City insights: totals only, small numbers hidden (a row three weeks back, which the daily job leaves alone).
   const monday = new Date(Date.now() - 21 * 24 * 60 * 60 * 1000);

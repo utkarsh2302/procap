@@ -93,6 +93,41 @@ export async function removeProject(projectId: string): Promise<ActionState> {
   return done;
 }
 
+const isoDate = /^\d{4}-\d{2}-\d{2}$/;
+
+export async function addOffer(companyId: string, _previous: ActionState, form: FormData): Promise<ActionState> {
+  const title = String(form.get("title") ?? "").trim();
+  const kind = String(form.get("kind") ?? "");
+  const details = String(form.get("details") ?? "").trim();
+  const startsOn = String(form.get("startsOn") ?? "");
+  const endsOn = String(form.get("endsOn") ?? "");
+  if (!uuidPattern.test(companyId) || !Object.hasOwn(m.offerKinds, kind)) return { error: messages.admin.failed };
+  // ISO dates compare correctly as text.
+  const datesValid = isoDate.test(startsOn) && isoDate.test(endsOn) && endsOn >= startsOn;
+  if (title === "" || title.length > 120 || details.length > 2000 || !datesValid) return { error: m.offerInvalid };
+  const supabase = await createStaffClient();
+  const { error } = await supabase.from("company_offers").insert({
+    company_id: companyId,
+    kind,
+    title,
+    details: details === "" ? null : details,
+    starts_on: startsOn,
+    ends_on: endsOn,
+  });
+  if (error) return failure(error);
+  refresh();
+  return done;
+}
+
+export async function removeOffer(offerId: string): Promise<ActionState> {
+  if (!uuidPattern.test(offerId)) return { error: messages.admin.failed };
+  const supabase = await createStaffClient();
+  const { error } = await supabase.from("company_offers").delete().eq("id", offerId);
+  if (error) return failure(error);
+  refresh();
+  return done;
+}
+
 export async function addMember(companyId: string, _previous: ActionState, form: FormData): Promise<ActionState> {
   const shareCode = String(form.get("shareCode") ?? "").trim().toLowerCase();
   const role = String(form.get("role") ?? "");

@@ -8,14 +8,23 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { signedInClient, supabaseEnv } from "../../../../lib/supabase/server";
 import { messages } from "../../../../messages/en";
 import { ActionForm } from "../../../_components/action-form";
-import { removeMember, removeProject } from "../actions";
-import { AboutForm, AddMemberForm, AddProjectForm, LogoForm } from "./forms";
+import { removeMember, removeOffer, removeProject } from "../actions";
+import { AboutForm, AddMemberForm, AddOfferForm, AddProjectForm, LogoForm } from "./forms";
 
 const m = messages.company;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 type Company = { id: string; name: string; logo_path: string | null; about: string | null; follower_count: number };
 type Project = { id: string; name: string; locality: string | null };
+type Offer = {
+  id: string;
+  kind: keyof typeof m.offerKinds;
+  title: string;
+  starts_on: string;
+  ends_on: string;
+  view_count: number;
+  opt_in_count: number;
+};
 type Member = { user_id: string; role: keyof typeof m.roles; profile: { full_name: string } };
 
 /** A company's own page editor: logo, about, projects, and (for owners) its staff. */
@@ -24,7 +33,7 @@ export default async function CompanyPage({ params }: PageProps<"/company/[compa
   const { supabase, userId } = await signedInClient("/company/login");
   if (!uuidPattern.test(companyId)) return <Text>{m.notMember}</Text>;
   // The member list is visible only to the company's own staff, so an empty one means "not your company".
-  const [company, projects, members] = await Promise.all([
+  const [company, projects, members, offers] = await Promise.all([
     supabase.from("companies").select("id, name, logo_path, about, follower_count").eq("id", companyId).maybeSingle<Company>(),
     // ponytail: the newest 100 projects; page them when a company has more.
     supabase
@@ -41,8 +50,16 @@ export default async function CompanyPage({ params }: PageProps<"/company/[compa
       .order("created_at")
       .limit(100)
       .overrideTypes<Member[], { merge: false }>(),
+    // ponytail: the latest 100 offers; page them when a company posts more.
+    supabase
+      .from("company_offers")
+      .select("id, kind, title, starts_on, ends_on, view_count, opt_in_count")
+      .eq("company_id", companyId)
+      .order("starts_on", { ascending: false })
+      .limit(100)
+      .overrideTypes<Offer[], { merge: false }>(),
   ]);
-  for (const result of [company, projects, members]) if (result.error) throw result.error;
+  for (const result of [company, projects, members, offers]) if (result.error) throw result.error;
   const myRole = members.data?.find((member) => member.user_id === userId)?.role;
   if (!company.data || !myRole) return <Text>{m.notMember}</Text>;
   const logoUrl = company.data.logo_path
@@ -79,6 +96,26 @@ export default async function CompanyPage({ params }: PageProps<"/company/[compa
               endContent={
                 <ActionForm action={removeProject.bind(null, project.id)}>
                   <Button type="submit" variant="ghost" label={m.removeProject} />
+                </ActionForm>
+              }
+            />
+          ))}
+        </List>
+      </VStack>
+
+      <VStack gap={3}>
+        <Heading level={2}>{m.offers}</Heading>
+        <AddOfferForm companyId={companyId} />
+        {offers.data?.length === 0 ? <Text>{m.offersEmpty}</Text> : null}
+        <List hasDividers>
+          {offers.data?.map((offer) => (
+            <ListItem
+              key={offer.id}
+              label={`${m.offerKinds[offer.kind]}: ${offer.title}`}
+              description={`${offer.starts_on} – ${offer.ends_on} · ${offer.view_count} / ${offer.opt_in_count} ${m.offerCounts}`}
+              endContent={
+                <ActionForm action={removeOffer.bind(null, offer.id)}>
+                  <Button type="submit" variant="ghost" label={m.removeOffer} />
                 </ActionForm>
               }
             />

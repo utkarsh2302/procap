@@ -3,8 +3,7 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import type { PostgrestError } from "@supabase/supabase-js";
-import { createStaffClient, personIdByShareCode } from "../../../lib/supabase/server";
-import { shareCodePattern } from "../../../lib/public-profile";
+import { createStaffClient, personIdByShareCode, uuidPattern } from "../../../lib/supabase/server";
 import { messages } from "../../../messages/en";
 import type { ActionState } from "../../_components/action-form";
 
@@ -12,7 +11,6 @@ import type { ActionState } from "../../_components/action-form";
 // person who is not on the company's staff changes nothing.
 
 const m = messages.company;
-const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const done: ActionState = { error: null };
 const logoTypes: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png" };
 const maxLogoBytes = 512 * 1024;
@@ -149,12 +147,10 @@ export async function sendContactRequest(
 }
 
 export async function addMember(companyId: string, _previous: ActionState, form: FormData): Promise<ActionState> {
-  const shareCode = String(form.get("shareCode") ?? "").trim().toLowerCase();
   const role = String(form.get("role") ?? "");
   if (!uuidPattern.test(companyId) || !Object.hasOwn(m.roles, role)) return { error: messages.admin.failed };
-  if (!shareCodePattern.test(shareCode)) return { error: messages.admin.shareCodeInvalid };
   const supabase = await createStaffClient();
-  const person = await personIdByShareCode(supabase, shareCode);
+  const person = await personIdByShareCode(supabase, String(form.get("shareCode") ?? ""));
   if (!person) return { error: messages.admin.shareCodeInvalid };
   const { error } = await supabase.rpc("add_company_member", { company: companyId, person, new_role: role });
   if (error) return failure(error);

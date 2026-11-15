@@ -5,14 +5,13 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { signedInClient, supabaseEnv } from "../../../../lib/supabase/server";
+import { signedInClient, supabaseEnv, uuidPattern } from "../../../../lib/supabase/server";
 import { messages } from "../../../../messages/en";
 import { ActionForm } from "../../../_components/action-form";
 import { removeMember, removeOffer, removeProject } from "../actions";
 import { AboutForm, AddMemberForm, AddOfferForm, AddProjectForm, LogoForm } from "./forms";
 
 const m = messages.company;
-const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 type Company = { id: string; name: string; logo_path: string | null; about: string | null; follower_count: number };
 type Project = { id: string; name: string; locality: string | null };

@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheLife } from "next/cache";
-import { supabaseEnv, supabaseServiceKey } from "./supabase/server";
+import { shareCodePattern, supabaseEnv, supabaseServiceKey } from "./supabase/server";
 
 /** What a public profile page shows: only the fields the person agreed to show on the web. */
 export type PublicProfile = {
@@ -12,10 +12,6 @@ export type PublicProfile = {
   verified: boolean;
   shareCode: string;
 };
-
-/** Share codes are 8 readable letters and digits (the database's own check). Anything else is refused before any
- * request, so a made-up link costs nothing. */
-export const shareCodePattern = /^[a-hj-km-np-z2-9]{8}$/;
 
 function supabase() {
   const { url, anonKey: key } = supabaseEnv();

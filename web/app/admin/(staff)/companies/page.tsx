@@ -2,7 +2,7 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { messages } from "../../../../messages/en";
+import { cityName, messages } from "../../../../messages/en";
 import { staffSession } from "../staff-access";
 import { AddCompanyForm } from "./add-company-form";
 
@@ -32,7 +32,7 @@ export default async function CompaniesPage() {
           <ListItem
             key={company.id}
             label={company.name}
-            description={`${Object.hasOwn(messages.cities, company.city) ? messages.cities[company.city as keyof typeof messages.cities] : m.otherCity} · ${company.follower_count} ${m.followers}`}
+            description={`${cityName(company.city) ?? m.otherCity} · ${company.follower_count} ${m.followers}`}
           />
         ))}
       </List>

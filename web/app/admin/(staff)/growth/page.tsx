@@ -2,7 +2,7 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { Table } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { messages } from "../../../../messages/en";
+import { cityName, messages } from "../../../../messages/en";
 import { staffSession } from "../staff-access";
 
 const m = messages.admin;
@@ -38,7 +38,7 @@ export default async function GrowthPage() {
   const rows = data.map((row) => ({
     id: `${row.week}:${row.city}`,
     week: weekLabel.format(new Date(row.week)),
-    city: row.city in messages.cities ? messages.cities[row.city as keyof typeof messages.cities] : m.otherCity,
+    city: cityName(row.city) ?? m.otherCity,
     shares: row.shares,
     sharers: row.sharers,
     invitedJoins: row.invited_joins,

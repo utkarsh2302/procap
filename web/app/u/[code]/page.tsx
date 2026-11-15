@@ -8,7 +8,7 @@ import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
-import { messages } from "../../../messages/en";
+import { cityName, messages } from "../../../messages/en";
 import { getPublicProfile, installLink } from "../../../lib/public-profile";
 
 /** A person's public profile, opened from their share card or link: what they chose to show on the web, and a big
@@ -37,7 +37,7 @@ async function Profile({ code }: { code: string }) {
     );
   }
   // "Another city" means nothing to a visitor, so only named cities are shown.
-  const city = profile.city in messages.cities ? messages.cities[profile.city as keyof typeof messages.cities] : null;
+  const city = cityName(profile.city);
   const place = [city, profile.companyName].filter(Boolean).join(" · ");
   return (
     <VStack gap={4} hAlign="center">

@@ -70,7 +70,6 @@ export const messages = {
     addStaff: "Add staff",
     shareCodeLabel: "Their profile code (from their share link)",
     shareCodeInvalid: "No person has that code.",
-    roleLabel: "Role",
     roles: { moderator: "Moderator", verifier: "Verifier", admin: "Admin" },
     removeStaff: "Remove from staff",
     cannotRemoveSelf: "You cannot remove yourself.",
@@ -84,7 +83,6 @@ export const messages = {
     pageSection: "Company page",
     aboutLabel: "About the company",
     saveAbout: "Save",
-    saved: "Saved.",
     logoLabel: "Logo (JPEG or PNG, up to 500 KB)",
     uploadLogo: "Upload logo",
     logoInvalid: "Choose a JPEG or PNG under 500 KB.",
@@ -151,3 +149,8 @@ export const messages = {
     bhiwadi: "Bhiwadi",
   },
 } as const;
+
+/** The name of a city in the cities list, or null for any other city. */
+export function cityName(city: string): string | null {
+  return Object.hasOwn(messages.cities, city) ? messages.cities[city as keyof typeof messages.cities] : null;
+}

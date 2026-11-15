@@ -3,11 +3,10 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { signedInClient } from "../../../../../lib/supabase/server";
+import { signedInClient, uuidPattern } from "../../../../../lib/supabase/server";
 import { messages } from "../../../../../messages/en";
 
 const m = messages.company;
-const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 type SentRequest = { request_id: string; person_name: string; message: string; created_at: string; answer: keyof typeof m.answers };
 

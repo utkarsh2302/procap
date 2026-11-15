@@ -3,8 +3,7 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import type { PostgrestError } from "@supabase/supabase-js";
-import { createStaffClient, personIdByShareCode } from "../../../lib/supabase/server";
-import { shareCodePattern } from "../../../lib/public-profile";
+import { createStaffClient, personIdByShareCode, uuidPattern } from "../../../lib/supabase/server";
 import { messages } from "../../../messages/en";
 import type { ActionState as StaffActionState } from "../../_components/action-form";
 
@@ -12,7 +11,6 @@ import type { ActionState as StaffActionState } from "../../_components/action-f
 // without the right staff role.
 
 const m = messages.admin;
-const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const done: StaffActionState = { error: null };
 
 function failure(error: PostgrestError): StaffActionState {
@@ -68,12 +66,10 @@ export async function reviewVerification(
 }
 
 export async function addStaff(_previous: StaffActionState, form: FormData): Promise<StaffActionState> {
-  const shareCode = String(form.get("shareCode") ?? "").trim().toLowerCase();
   const role = String(form.get("role") ?? "");
   if (!Object.hasOwn(m.roles, role)) return { error: m.failed };
-  if (!shareCodePattern.test(shareCode)) return { error: m.shareCodeInvalid };
   const supabase = await createStaffClient();
-  const person = await personIdByShareCode(supabase, shareCode);
+  const person = await personIdByShareCode(supabase, String(form.get("shareCode") ?? ""));
   if (!person) return { error: m.shareCodeInvalid };
   const { error } = await supabase.rpc("set_staff_role", { person, new_role: role });
   if (error) return failure(error);
@@ -84,12 +80,10 @@ export async function addStaff(_previous: StaffActionState, form: FormData): Pro
 export async function createCompany(_previous: StaffActionState, form: FormData): Promise<StaffActionState> {
   const name = String(form.get("name") ?? "").trim();
   const city = String(form.get("city") ?? "");
-  const shareCode = String(form.get("ownerCode") ?? "").trim().toLowerCase();
   if (name === "" || name.length > 120) return { error: m.companyNameInvalid };
   if (!Object.hasOwn(messages.cities, city) && city !== "other") return { error: m.failed };
-  if (!shareCodePattern.test(shareCode)) return { error: m.shareCodeInvalid };
   const supabase = await createStaffClient();
-  const owner = await personIdByShareCode(supabase, shareCode);
+  const owner = await personIdByShareCode(supabase, String(form.get("ownerCode") ?? ""));
   if (!owner) return { error: m.shareCodeInvalid };
   const { error } = await supabase.rpc("create_company", { name, city, owner });
   if (error) return failure(error);

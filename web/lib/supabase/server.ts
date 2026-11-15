@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
@@ -46,16 +47,26 @@ export async function createStaffClient() {
   });
 }
 
-/** The signed-in person's client and id, for staff and company pages; anyone not signed in goes to [signInPath]. */
-export async function signedInClient(signInPath: "/admin/login" | "/company/login") {
+/** The signed-in person's client and id, for staff and company pages; anyone not signed in goes to [signInPath].
+ * Cached per request, because a layout and its page both ask. */
+export const signedInClient = cache(async (signInPath: "/admin/login" | "/company/login") => {
   const supabase = await createStaffClient();
   const { data } = await supabase.auth.getClaims();
   if (!data) redirect(signInPath);
   return { supabase, userId: data.claims.sub };
-}
+});
 
-/** The id of the live person with this profile code (shown in their share link), or null. */
-export async function personIdByShareCode(supabase: Awaited<ReturnType<typeof createStaffClient>>, shareCode: string) {
+/** Ids from forms and links are checked against this before any request. */
+export const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/** Share codes are 8 readable letters and digits (the database's own check). Anything else is refused before any
+ * request, so a made-up link costs nothing. */
+export const shareCodePattern = /^[a-hj-km-np-z2-9]{8}$/;
+
+/** The id of the live person with this profile code (shown in their share link, typed in any case), or null. */
+export async function personIdByShareCode(supabase: Awaited<ReturnType<typeof createStaffClient>>, typedCode: string) {
+  const shareCode = typedCode.trim().toLowerCase();
+  if (!shareCodePattern.test(shareCode)) return null;
   const { data, error } = await supabase.from("profiles").select("id").eq("share_code", shareCode).maybeSingle<{ id: string }>();
   if (error) throw error;
   return data?.id ?? null;

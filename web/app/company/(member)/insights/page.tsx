@@ -3,7 +3,7 @@ import { Table } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { signedInClient } from "../../../../lib/supabase/server";
-import { messages } from "../../../../messages/en";
+import { cityName, messages } from "../../../../messages/en";
 
 const m = messages.company;
 
@@ -25,7 +25,7 @@ export default async function CityInsightsPage() {
   const rows = (data as CityWeek[]).map((row) => ({
     id: `${row.week}:${row.city}`,
     week: weekLabel.format(new Date(row.week)),
-    city: Object.hasOwn(messages.cities, row.city) ? messages.cities[row.city as keyof typeof messages.cities] : messages.admin.otherCity,
+    city: cityName(row.city) ?? messages.admin.otherCity,
     associates: count(row.associates),
     joined: count(row.joined),
     verified: count(row.verified),

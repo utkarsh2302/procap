@@ -5,13 +5,12 @@ import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
-import { signedInClient } from "../../../../../lib/supabase/server";
-import { messages } from "../../../../../messages/en";
+import { signedInClient, uuidPattern } from "../../../../../lib/supabase/server";
+import { cityName, messages } from "../../../../../messages/en";
 import { ContactForm } from "./contact-form";
 import { RecruitFilters } from "./filters";
 
 const m = messages.company;
-const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 type Associate = {
   person_id: string;
@@ -25,10 +24,6 @@ type Associate = {
 
 function single(value: string | string[] | undefined) {
   return typeof value === "string" ? value : "";
-}
-
-function cityName(city: string) {
-  return Object.hasOwn(messages.cities, city) ? messages.cities[city as keyof typeof messages.cities] : messages.admin.otherCity;
 }
 
 /** Search associates who let companies find them, by city and experience, 20 at a time. */
@@ -72,7 +67,7 @@ export default async function RecruitPage({ params, searchParams }: PageProps<"/
               <VStack gap={1}>
                 <Text color="secondary">
                   {[
-                    cityName(person.city),
+                    cityName(person.city) ?? messages.admin.otherCity,
                     person.company_name,
                     person.experience_years === null ? null : `${person.experience_years} ${m.yearsExperience}`,
                   ]

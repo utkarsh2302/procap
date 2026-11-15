@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/photo_compress.dart';
 import 'post.dart';
 import '../../core/time_cursor.dart';
+import '../../core/ignore_duplicate.dart';
 
 /// How many posts the feed loads at a time (architecture: 10 items per load).
 const feedPageSize = 10;
@@ -73,11 +74,7 @@ class FeedRepository {
 
   /// Likes the post. Liking it twice (for example, a retry after a dropped connection) is not an error.
   Future<void> like(String postId) async {
-    try {
-      await _client.from('post_likes').insert({'post_id': postId});
-    } on PostgrestException catch (error) {
-      if (error.code != '23505') rethrow; // 23505: unique violation, so the like is already there.
-    }
+    await ignoreDuplicate(_client.from('post_likes').insert({'post_id': postId}));
   }
 
   /// Takes back the reader's like. Row-level security limits the delete to their own like.

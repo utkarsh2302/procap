@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../profile/city.dart';
+import '../../core/ignore_duplicate.dart';
 
 final connectionsRepositoryProvider = Provider<ConnectionsRepository>((ref) => ConnectionsRepository(Supabase.instance.client));
 
@@ -89,11 +90,7 @@ class ConnectionsRepository {
 
   /// Follows the person. Following twice (a retry) is not an error.
   Future<void> follow(String personId) async {
-    try {
-      await _client.from('follows').insert({'followee_id': personId});
-    } on PostgrestException catch (error) {
-      if (error.code != '23505') rethrow; // Already following.
-    }
+    await ignoreDuplicate(_client.from('follows').insert({'followee_id': personId}));
   }
 
   Future<void> unfollow(String personId) => _client.from('follows').delete().eq('followee_id', personId);

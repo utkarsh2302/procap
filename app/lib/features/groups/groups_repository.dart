@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'community_group.dart';
 import '../../core/time_cursor.dart';
+import '../../core/ignore_duplicate.dart';
 
 final groupsRepositoryProvider = Provider<GroupsRepository>((ref) => GroupsRepository(Supabase.instance.client));
 
@@ -119,11 +120,7 @@ class GroupsRepository {
 
   /// Upvoting twice (a retry) is not an error.
   Future<void> upvote(String threadId) async {
-    try {
-      await _client.from('group_thread_upvotes').insert({'thread_id': threadId});
-    } on PostgrestException catch (error) {
-      if (error.code != '23505') rethrow;
-    }
+    await ignoreDuplicate(_client.from('group_thread_upvotes').insert({'thread_id': threadId}));
   }
 
   Future<void> removeUpvote(String threadId) => _client.from('group_thread_upvotes').delete().eq('thread_id', threadId);

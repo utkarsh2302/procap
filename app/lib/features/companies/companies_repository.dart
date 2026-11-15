@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../profile/city.dart';
 import '../../core/time_cursor.dart';
+import '../../core/ignore_duplicate.dart';
 
 final companiesRepositoryProvider = Provider<CompaniesRepository>((ref) => CompaniesRepository(Supabase.instance.client));
 
@@ -202,12 +203,7 @@ class CompaniesRepository {
   }
 
   Future<void> optIn(String offerId) async {
-    try {
-      await _client.from('offer_opt_ins').insert({'offer_id': offerId});
-    } on PostgrestException catch (error) {
-      // Already in (a double tap or a second phone): that is what was wanted.
-      if (error.code != '23505') rethrow;
-    }
+    await ignoreDuplicate(_client.from('offer_opt_ins').insert({'offer_id': offerId}));
   }
 
   Future<void> optOut(String offerId, String userId) =>
@@ -242,12 +238,7 @@ class CompaniesRepository {
       (await _client.from('company_follows').select('company_id').eq('company_id', companyId).maybeSingle()) != null;
 
   Future<void> follow(String companyId) async {
-    try {
-      await _client.from('company_follows').insert({'company_id': companyId});
-    } on PostgrestException catch (error) {
-      // Already following (a double tap or a second phone): that is what was wanted.
-      if (error.code != '23505') rethrow;
-    }
+    await ignoreDuplicate(_client.from('company_follows').insert({'company_id': companyId}));
   }
 
   /// [userId] is the reader: the delete is limited to their own follow by the database too.

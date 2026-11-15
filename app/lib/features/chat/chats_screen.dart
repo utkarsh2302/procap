@@ -15,6 +15,7 @@ import 'chat_message.dart';
 import 'chat_summary.dart';
 import 'group_avatar.dart';
 import 'chats_controller.dart';
+import '../../core/widgets/load_more_footer.dart';
 
 /// The Chat tab: every chat, newest message first, like WhatsApp's Chats screen.
 class ChatsScreen extends ConsumerWidget {
@@ -50,18 +51,16 @@ class ChatsScreen extends ConsumerWidget {
               ],
             ),
           AsyncValue(:final value?) => ListView.builder(
+              padding: const EdgeInsets.only(bottom: Spacing.x8),
               itemCount: value.chats.length + 2,
               itemBuilder: (context, index) {
                 if (index == 0) return const ContactRequestsRow();
                 if (index <= value.chats.length) return _ChatRow(chat: value.chats[index - 1]);
-                if (value.loadMoreError case final error?) {
-                  return TextButton(
-                    onPressed: ref.read(chatsProvider.notifier).loadMore,
-                    child: Text('${friendlyErrorMessage(error, l10n)} ${l10n.tryAgain}'),
-                  );
-                }
-                if (value.hasMore) WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(chatsProvider.notifier).loadMore());
-                return const SizedBox(height: Spacing.x8);
+                return LoadMoreFooter(
+                  hasMore: value.hasMore,
+                  error: value.loadMoreError,
+                  onLoadMore: ref.read(chatsProvider.notifier).loadMore,
+                );
               },
             ),
           AsyncValue(:final error?) => ListView(

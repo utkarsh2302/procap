@@ -10,6 +10,7 @@ import '../chat/group_avatar.dart';
 import '../profile/profile_providers.dart';
 import 'community_group.dart';
 import 'groups_providers.dart';
+import '../../core/widgets/load_more_footer.dart';
 
 /// Groups, like Facebook's: the reader's groups, then the biggest groups in their city. Main action: Create group.
 class GroupsScreen extends ConsumerWidget {
@@ -52,11 +53,12 @@ class GroupsScreen extends ConsumerWidget {
               AsyncValue(:final error?) => [_Note(friendlyErrorMessage(error, l10n))],
               _ => [const SkeletonList()],
             },
-            if (discover?.hasMore == true)
-              Builder(builder: (context) {
-                WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(cityGroupsProvider.notifier).loadMore());
-                return const SkeletonList();
-              }),
+            if (discover != null)
+              LoadMoreFooter(
+                hasMore: discover.hasMore,
+                error: discover.loadMoreError,
+                onLoadMore: ref.read(cityGroupsProvider.notifier).loadMore,
+              ),
             const SizedBox(height: 96),
           ],
         ),

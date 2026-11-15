@@ -11,6 +11,7 @@ import '../profile/profile_photo.dart';
 import 'app_notification.dart';
 import 'notifications_providers.dart';
 import 'notifications_repository.dart';
+import '../../core/widgets/load_more_footer.dart';
 
 /// The bell on Home: opens the notifications, with a count of unread ones, like Facebook's.
 class NotificationsBell extends ConsumerWidget {
@@ -49,18 +50,15 @@ class NotificationsScreen extends ConsumerWidget {
               children: [Text(l10n.notificationsEmpty, style: theme.textTheme.bodyLarge, textAlign: TextAlign.center)],
             ),
           AsyncValue(:final value?) => ListView.builder(
+              padding: const EdgeInsets.only(bottom: Spacing.x8),
               itemCount: value.items.length + 1,
-              itemBuilder: (context, index) {
-                if (index < value.items.length) return _NotificationRow(notification: value.items[index]);
-                if (value.loadMoreError case final error?) {
-                  return TextButton(
-                    onPressed: ref.read(notificationsProvider.notifier).loadMore,
-                    child: Text('${friendlyErrorMessage(error, l10n)} ${l10n.tryAgain}'),
-                  );
-                }
-                if (value.hasMore) WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(notificationsProvider.notifier).loadMore());
-                return const SizedBox(height: Spacing.x8);
-              },
+              itemBuilder: (context, index) => index < value.items.length
+                  ? _NotificationRow(notification: value.items[index])
+                  : LoadMoreFooter(
+                      hasMore: value.hasMore,
+                      error: value.loadMoreError,
+                      onLoadMore: ref.read(notificationsProvider.notifier).loadMore,
+                    ),
             ),
           AsyncValue(:final error?) => ListView(
               padding: const EdgeInsets.all(Spacing.x6),

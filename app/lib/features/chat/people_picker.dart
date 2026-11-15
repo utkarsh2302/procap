@@ -6,6 +6,7 @@ import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
 import '../network/network_providers.dart';
 import '../profile/profile_photo.dart';
+import '../../core/widgets/load_more_footer.dart';
 
 /// The reader's connections with a tick box each, loading more while scrolling. People in [exclude] are left out.
 class ConnectionsPicker extends ConsumerWidget {
@@ -25,8 +26,14 @@ class ConnectionsPicker extends ConsumerWidget {
           itemCount: value.items.length + 1,
           itemBuilder: (context, index) {
             if (index == value.items.length) {
-              if (value.hasMore) WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(myConnectionsProvider.notifier).loadMore());
-              return const SizedBox(height: 96);
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 96),
+                child: LoadMoreFooter(
+                  hasMore: value.hasMore,
+                  error: value.loadMoreError,
+                  onLoadMore: ref.read(myConnectionsProvider.notifier).loadMore,
+                ),
+              );
             }
             final person = value.items[index];
             if (exclude.contains(person.id)) return const SizedBox.shrink();

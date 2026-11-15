@@ -12,6 +12,7 @@ import '../profile/profile_photo.dart';
 import 'community_group.dart';
 import 'groups_providers.dart';
 import 'thread_tile.dart';
+import '../../core/widgets/load_more_footer.dart';
 
 /// One thread: its question, upvote, the replies (oldest first) and a box to reply.
 class ThreadScreen extends ConsumerStatefulWidget {
@@ -118,16 +119,11 @@ class _ThreadScreenState extends ConsumerState<ThreadScreen> {
                   AsyncValue(:final value?) when value.items.isEmpty => [Text(l10n.noRepliesYet, style: theme.textTheme.bodyLarge)],
                   AsyncValue(:final value?) => [
                       for (final reply in value.items) _ReplyTile(reply: reply),
-                      if (value.loadMoreError case final error?)
-                        TextButton(
-                          onPressed: ref.read(threadRepliesProvider(widget.threadId).notifier).loadMore,
-                          child: Text('${friendlyErrorMessage(error, l10n)} ${l10n.tryAgain}'),
-                        )
-                      else if (value.hasMore)
-                        Builder(builder: (context) {
-                          WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(threadRepliesProvider(widget.threadId).notifier).loadMore());
-                          return const SkeletonList();
-                        }),
+                      LoadMoreFooter(
+                        hasMore: value.hasMore,
+                        error: value.loadMoreError,
+                        onLoadMore: ref.read(threadRepliesProvider(widget.threadId).notifier).loadMore,
+                      ),
                     ],
                   AsyncValue(:final error?) => [Text(friendlyErrorMessage(error, l10n))],
                   _ => [const SkeletonList()],

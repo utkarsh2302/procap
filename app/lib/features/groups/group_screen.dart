@@ -11,6 +11,7 @@ import 'community_group.dart';
 import 'groups_providers.dart';
 import 'groups_repository.dart';
 import 'thread_tile.dart';
+import '../../core/widgets/load_more_footer.dart';
 
 /// One group: its name and members, Join or Leave, its sub-groups, and its threads, most upvoted first.
 /// Members start threads (the main action); admins can remove threads.
@@ -112,16 +113,11 @@ class GroupScreen extends ConsumerWidget {
               [Padding(padding: const EdgeInsets.all(Spacing.x4), child: Text(l10n.noThreadsYet, style: theme.textTheme.bodyLarge))],
             AsyncValue(:final value?) => [
                 for (final thread in value.items) ThreadTile(thread: thread, isAdmin: role == GroupRole.admin),
-                if (value.loadMoreError case final error?)
-                  TextButton(
-                    onPressed: ref.read(groupThreadsProvider(groupId).notifier).loadMore,
-                    child: Text('${friendlyErrorMessage(error, l10n)} ${l10n.tryAgain}'),
-                  )
-                else if (value.hasMore)
-                  Builder(builder: (context) {
-                    WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(groupThreadsProvider(groupId).notifier).loadMore());
-                    return const SkeletonList();
-                  }),
+                LoadMoreFooter(
+                  hasMore: value.hasMore,
+                  error: value.loadMoreError,
+                  onLoadMore: ref.read(groupThreadsProvider(groupId).notifier).loadMore,
+                ),
               ],
             AsyncValue(:final error?) => [Padding(padding: const EdgeInsets.all(Spacing.x4), child: Text(friendlyErrorMessage(error, l10n)))],
             _ => [const SkeletonList()],

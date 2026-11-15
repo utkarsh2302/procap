@@ -12,6 +12,7 @@ import '../profile/profile_photo.dart';
 import 'connect_button.dart';
 import 'connections_repository.dart';
 import 'network_providers.dart';
+import '../../core/widgets/load_more_footer.dart';
 
 /// My network, like Facebook's Friends screen: requests to answer, people you may know, companies in the city, then
 /// my connections.
@@ -86,17 +87,12 @@ class NetworkScreen extends ConsumerWidget {
                 ],
               _ => [const SkeletonList()],
             },
-            if (connected?.loadMoreError case final error?)
-              TextButton(
-                onPressed: ref.read(myConnectionsProvider.notifier).loadMore,
-                child: Text('${friendlyErrorMessage(error, l10n)} ${l10n.tryAgain}'),
-              )
-            else if (connected?.hasMore == true)
-              Builder(builder: (context) {
-                // Built when scrolled near: load the next page.
-                WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(myConnectionsProvider.notifier).loadMore());
-                return const SkeletonList();
-              }),
+            if (connected != null)
+              LoadMoreFooter(
+                hasMore: connected.hasMore,
+                error: connected.loadMoreError,
+                onLoadMore: ref.read(myConnectionsProvider.notifier).loadMore,
+              ),
             const SizedBox(height: Spacing.x8),
           ],
         ),

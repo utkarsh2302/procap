@@ -11,6 +11,7 @@ import '../profile/city.dart';
 import '../profile/profile_providers.dart';
 import 'companies_providers.dart';
 import 'company_screen.dart';
+import '../../core/widgets/load_more_footer.dart';
 
 /// Explore a city: its companies and their projects, 20 at a time. Opens on the reader's own city.
 class ExploreCityScreen extends ConsumerStatefulWidget {
@@ -120,11 +121,7 @@ class _PagedList<T> extends StatelessWidget {
           itemCount: value.items.length + 1,
           itemBuilder: (context, index) {
             if (index < value.items.length) return itemBuilder(value.items[index]);
-            if (value.loadMoreError case final error?) {
-              return TextButton(onPressed: onLoadMore, child: Text('${friendlyErrorMessage(error, l10n)} ${l10n.tryAgain}'));
-            }
-            if (value.hasMore) WidgetsBinding.instance.addPostFrameCallback((_) => onLoadMore());
-            return const SizedBox(height: Spacing.x8);
+            return LoadMoreFooter(hasMore: value.hasMore, error: value.loadMoreError, onLoadMore: onLoadMore);
           },
         ),
       AsyncValue(:final error?) => Center(

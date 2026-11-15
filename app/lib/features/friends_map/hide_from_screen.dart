@@ -7,6 +7,7 @@ import '../../l10n/app_localizations.dart';
 import '../network/network_providers.dart';
 import '../profile/profile_photo.dart';
 import 'friends_map_repository.dart';
+import '../../core/widgets/load_more_footer.dart';
 
 final _hiddenFromProvider = FutureProvider.autoDispose<Set<String>>((ref) => ref.watch(friendsMapRepositoryProvider).hiddenFrom());
 
@@ -48,8 +49,11 @@ class _HideFromScreenState extends ConsumerState<HideFromScreen> {
             itemCount: people.items.length + 1,
             itemBuilder: (context, index) {
               if (index == people.items.length) {
-                if (people.hasMore) WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(myConnectionsProvider.notifier).loadMore());
-                return const SizedBox.shrink();
+                return LoadMoreFooter(
+                  hasMore: people.hasMore,
+                  error: people.loadMoreError,
+                  onLoadMore: ref.read(myConnectionsProvider.notifier).loadMore,
+                );
               }
               final person = people.items[index];
               return SwitchListTile(

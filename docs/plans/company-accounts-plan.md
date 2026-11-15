@@ -35,3 +35,15 @@ the app; followers. Done when company staff sign in to `/company` and the page a
 
 Company posts and reels (9.6), recruiting (9.2–9.3), offers (9.4), training (9.5), insights (9.7), public web page
 for companies (add with the sharing work if wanted).
+
+## Later tasks: defaults chosen (Utkarsh to confirm)
+
+- **Offers and targets (9.4):** associates see a company's running offers on its page with "I'm in"; the company sees
+  view and opt-in counts, never who.
+- **Recruiting search (9.2):** city and years of experience now; rank and certificate filters join when Rashika's
+  tables exist. Only people with "Let companies find me" on appear.
+- **Contact requests (9.3):** a request carries the company's offer (up to 1,000 characters) and arrives under
+  Chat as "Requests from companies". Accepting opens a chat with the staff member who sent it, starting with the
+  offer. A declined request keeps looking unanswered to the company (like a declined connection request), so a decline
+  is private. Each company may send 30 requests a calendar month (India time); one open request per person.
+- **City insights (9.7):** weekly totals per city; any count under 5 is hidden.

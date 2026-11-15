@@ -25,7 +25,7 @@ async function signIn(page: Page, phone: string) {
   return problems;
 }
 
-test("an admin signs in, removes a reported post, approves a RERA check and adds a moderator", async ({ page }) => {
+test("an admin signs in, decides reports, approves a RERA check, adds a moderator and reads growth", async ({ page }) => {
   const staff = await makePerson("Admin Asha", {}, { phone: staffPhone });
   await insertRows("staff_members", { user_id: staff.id, role: "admin" });
   const author = await makePerson("Spammer Sam");
@@ -101,6 +101,15 @@ test("an admin signs in, removes a reported post, approves a RERA check and adds
   await page.getByLabel(/Their profile code/).fill(newModerator.shareCode);
   await page.getByRole("button", { name: "Add staff: Moderator" }).click();
   await expect(page.getByText("Moderator Mohan")).toBeVisible();
+
+  // Growth: the hourly roll-up, three weeks back (the job rewrites only the last two).
+  const week = new Date(Date.now() - 21 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  await insertRows("viral_weekly", { week, city: "ajmer", shares: 5, sharers: 2, invited_joins: 2 });
+  await page.getByRole("link", { name: "Growth" }).click();
+  const ajmer = page.getByRole("row").filter({ hasText: "Ajmer" });
+  await expect(ajmer).toContainText("0.40");
+  await expect(ajmer).toContainText("1.00");
+  await fetch(`${supabaseUrl}/rest/v1/viral_weekly?week=eq.${week}&city=eq.ajmer`, { method: "DELETE", headers: admin });
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/admin\/login$/);

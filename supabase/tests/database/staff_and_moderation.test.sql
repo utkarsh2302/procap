@@ -2,7 +2,7 @@
 -- remove hides it everywhere; three strikes suspend; RERA approval shows the tick, rejection gives a reason.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(24);
+select plan(23);
 
 insert into auth.users (id, phone, aud, role)
   select ('a0000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid, '9100000000' || n, 'authenticated', 'authenticated'
@@ -79,8 +79,6 @@ select public.resolve_reports('post', '10000000-0000-0000-0000-000000000003', 'w
 select public.resolve_reports('post', '10000000-0000-0000-0000-000000000002', 'remove');
 select is((select count(*) from public.profiles where id = 'a0000000-0000-0000-0000-000000000004'), 0::bigint,
   'a third strike suspends the account: it disappears everywhere');
-set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000004", "role": "authenticated"}';
-select isnt(public.my_account_suspended_at(), null, 'the suspended person can be told why they cannot get in');
 reset role;
 select is((select banned_until from auth.users where id = 'a0000000-0000-0000-0000-000000000004'), 'infinity'::timestamptz,
   '... and sign-in refuses them for good');

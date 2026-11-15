@@ -7,6 +7,7 @@ import '../features/auth/code_screen.dart';
 import '../features/auth/phone_screen.dart';
 import '../features/companies/company_screen.dart';
 import '../features/companies/contact_requests_screen.dart';
+import '../features/companies/explore_city_screen.dart';
 import '../features/consent/consent_screen.dart';
 import '../features/consent/privacy_choices_screen.dart';
 import '../features/account/account_screens.dart';
@@ -161,6 +162,7 @@ List<RouteBase> _subRoutesFor(AppTab tab) => switch (tab) {
           GoRoute(path: 'privacy', builder: (context, state) => const PrivacyChoicesScreen()),
           GoRoute(path: 'verify', builder: (context, state) => const VerificationScreen()),
           GoRoute(path: 'network', builder: (context, state) => const NetworkScreen()),
+          GoRoute(path: 'explore', builder: (context, state) => const ExploreCityScreen()),
           GoRoute(path: 'companies/:companyId', builder: (context, state) => CompanyScreen(companyId: state.pathParameters['companyId']!)),
           GoRoute(path: 'delete-account', builder: (context, state) => const DeleteAccountScreen()),
           GoRoute(path: 'notifications', builder: (context, state) => const NotificationSettingsScreen()),

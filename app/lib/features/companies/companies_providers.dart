@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/paged_list.dart';
+import '../profile/city.dart';
+
 import '../profile/profile_providers.dart';
 import 'companies_repository.dart';
 
@@ -7,7 +10,7 @@ import 'companies_repository.dart';
 final cityCompaniesProvider = FutureProvider.autoDispose<List<Company>>((ref) async {
   final profile = await ref.watch(myProfileProvider.future);
   if (profile == null) return const [];
-  return ref.watch(companiesRepositoryProvider).cityCompanies(profile.city);
+  return ref.watch(companiesRepositoryProvider).cityCompanies(profile.city, limit: cityCompaniesShown);
 });
 
 final companyProvider =
@@ -24,3 +27,35 @@ final contactRequestsProvider =
 
 final isFollowingCompanyProvider = FutureProvider.autoDispose.family<bool, String>(
     (ref, companyId) => ref.watch(companiesRepositoryProvider).isFollowing(companyId));
+
+/// The city directory's companies, by name.
+final directoryCompaniesProvider =
+    AsyncNotifierProvider.autoDispose.family<DirectoryCompaniesController, PagedList<Company>, City>(DirectoryCompaniesController.new);
+
+class DirectoryCompaniesController extends PagedListController<Company> {
+  DirectoryCompaniesController(this.city);
+
+  final City city;
+
+  @override
+  int get pageSize => directoryPageSize;
+
+  @override
+  Future<List<Company>> fetchPage(Company? after) => ref.read(companiesRepositoryProvider).cityCompanies(city, after: after);
+}
+
+/// The city directory's projects, newest first.
+final directoryProjectsProvider =
+    AsyncNotifierProvider.autoDispose.family<DirectoryProjectsController, PagedList<CityProject>, City>(DirectoryProjectsController.new);
+
+class DirectoryProjectsController extends PagedListController<CityProject> {
+  DirectoryProjectsController(this.city);
+
+  final City city;
+
+  @override
+  int get pageSize => directoryPageSize;
+
+  @override
+  Future<List<CityProject>> fetchPage(CityProject? after) => ref.read(companiesRepositoryProvider).cityProjects(city, after: after);
+}

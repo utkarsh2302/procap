@@ -62,6 +62,14 @@ class NetworkScreen extends ConsumerWidget {
               AsyncValue(:final error?) => [_Note(friendlyErrorMessage(error, l10n))],
               _ => [const SkeletonList()],
             },
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => context.push('/profile/explore'),
+                icon: const Icon(Icons.travel_explore),
+                label: Text(l10n.exploreCities),
+              ),
+            ),
             _Heading(l10n.myConnections),
             ...switch (connections) {
               AsyncValue(:final value?) when value.items.isEmpty => [_Note(l10n.noConnections)],

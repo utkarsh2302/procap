@@ -8,6 +8,9 @@ final companiesRepositoryProvider = Provider<CompaniesRepository>((ref) => Compa
 /// How many companies the Network screen shows for the reader's city; Explore cities (Task 5.5) will list them all.
 const cityCompaniesShown = 10;
 
+/// Companies and projects per page of the city directory.
+const directoryPageSize = 20;
+
 /// How many of a company's projects its page shows, newest first.
 const companyProjectsShown = 50;
 
@@ -31,6 +34,27 @@ class CompanyProject {
   final String name;
   final String? locality;
   final String? description;
+}
+
+/// A project in the city directory, with the company building it.
+class CityProject {
+  const CityProject({
+    required this.id,
+    required this.name,
+    this.locality,
+    required this.companyId,
+    required this.companyName,
+    required this.createdAt,
+  });
+
+  final String id;
+  final String name;
+  final String? locality;
+  final String companyId;
+  final String companyName;
+
+  /// The directory's order (newest first) and its cursor.
+  final DateTime createdAt;
 }
 
 /// What an offer asks of associates.
@@ -87,10 +111,42 @@ class CompaniesRepository {
 
   static const _columns = 'id, name, city, logo_path, about, follower_count';
 
-  /// Companies in [city], by name.
-  Future<List<Company>> cityCompanies(City city) async {
-    final rows = await _client.from('companies').select(_columns).eq('city', city.name).order('name').order('id').limit(cityCompaniesShown);
+  /// Companies in [city], by name, [limit] at a time, after [after].
+  Future<List<Company>> cityCompanies(City city, {Company? after, int limit = directoryPageSize}) async {
+    var query = _client.from('companies').select(_columns).eq('city', city.name);
+    if (after != null) {
+      // Quoted, so a name with a comma or bracket cannot break the filter.
+      final name = '"${after.name.replaceAll(r'\', r'\\').replaceAll('"', r'\"')}"';
+      query = query.or('name.gt.$name,and(name.eq.$name,id.gt.${after.id})');
+    }
+    // supabase-dart sorts newest-first unless told otherwise: names go A to Z.
+    final rows = await query.order('name', ascending: true).order('id', ascending: true).limit(limit);
     return [for (final row in rows) _company(row)];
+  }
+
+  /// Projects of companies in [city], newest first, [directoryPageSize] at a time, after [after].
+  /// ponytail: walks every city's newest projects and keeps [city]'s; add a city column to projects if that grows slow.
+  Future<List<CityProject>> cityProjects(City city, {CityProject? after}) async {
+    var query = _client
+        .from('company_projects')
+        .select('id, name, locality, created_at, company:companies!inner(id, name, city)')
+        .eq('company.city', city.name);
+    if (after != null) {
+      final at = after.createdAt.toUtc().toIso8601String();
+      query = query.lte('created_at', at).or('created_at.lt.$at,and(created_at.eq.$at,id.lt.${after.id})');
+    }
+    final rows = await query.order('created_at', ascending: false).order('id', ascending: false).limit(directoryPageSize);
+    return [
+      for (final row in rows)
+        CityProject(
+          id: row['id'] as String,
+          name: row['name'] as String,
+          locality: row['locality'] as String?,
+          companyId: (row['company'] as Map<String, dynamic>)['id'] as String,
+          companyName: (row['company'] as Map<String, dynamic>)['name'] as String,
+          createdAt: DateTime.parse(row['created_at'] as String),
+        ),
+    ];
   }
 
   /// The company, or null if it no longer exists.

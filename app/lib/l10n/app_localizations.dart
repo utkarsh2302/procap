@@ -1058,6 +1058,30 @@ abstract class AppLocalizations {
   /// **'This company is no longer on ProCap.'**
   String get companyNotFound;
 
+  /// No description provided for @exploreCities.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore cities'**
+  String get exploreCities;
+
+  /// No description provided for @companiesTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Companies'**
+  String get companiesTab;
+
+  /// No description provided for @projectsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Projects'**
+  String get projectsTab;
+
+  /// No description provided for @noCityProjects.
+  ///
+  /// In en, this message translates to:
+  /// **'No projects in this city yet.'**
+  String get noCityProjects;
+
   /// No description provided for @companyOffers.
   ///
   /// In en, this message translates to:

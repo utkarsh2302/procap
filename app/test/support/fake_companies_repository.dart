@@ -24,10 +24,21 @@ class FakeCompaniesRepository implements CompaniesRepository {
   final List<String> declined = [];
 
   @override
-  Future<List<Company>> cityCompanies(City city) async =>
-      (companyList.where((company) => company.city == city).toList()..sort((a, b) => a.name.compareTo(b.name)))
-          .take(cityCompaniesShown)
-          .toList();
+  Future<List<Company>> cityCompanies(City city, {Company? after, int limit = directoryPageSize}) async {
+    final inCity = companyList.where((company) => company.city == city).toList()
+      ..sort((a, b) => a.name == b.name ? a.id.compareTo(b.id) : a.name.compareTo(b.name));
+    final start = after == null ? 0 : inCity.indexWhere((company) => company.id == after.id) + 1;
+    return inCity.skip(start).take(limit).toList();
+  }
+
+  /// Projects for the city directory, newest first as given.
+  final List<CityProject> cityProjectList = [];
+
+  @override
+  Future<List<CityProject>> cityProjects(City city, {CityProject? after}) async {
+    final start = after == null ? 0 : cityProjectList.indexWhere((project) => project.id == after.id) + 1;
+    return cityProjectList.skip(start).take(directoryPageSize).toList();
+  }
 
   @override
   Future<Company?> company(String companyId) async {

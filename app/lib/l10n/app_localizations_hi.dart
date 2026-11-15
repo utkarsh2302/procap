@@ -590,6 +590,18 @@ class AppLocalizationsHi extends AppLocalizations {
   String get companyNotFound => 'यह कंपनी अब ProCap पर नहीं है।';
 
   @override
+  String get exploreCities => 'शहर देखें';
+
+  @override
+  String get companiesTab => 'कंपनियाँ';
+
+  @override
+  String get projectsTab => 'प्रोजेक्ट';
+
+  @override
+  String get noCityProjects => 'इस शहर में अभी कोई प्रोजेक्ट नहीं।';
+
+  @override
   String get companyOffers => 'ऑफ़र और टारगेट';
 
   @override

@@ -591,6 +591,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get companyNotFound => 'This company is no longer on ProCap.';
 
   @override
+  String get exploreCities => 'Explore cities';
+
+  @override
+  String get companiesTab => 'Companies';
+
+  @override
+  String get projectsTab => 'Projects';
+
+  @override
+  String get noCityProjects => 'No projects in this city yet.';
+
+  @override
   String get companyOffers => 'Offers and targets';
 
   @override

@@ -109,4 +109,30 @@ void main() {
     expect((messages.single.body, messages.single.senderId), ('Join our sales team: 2% on every plot', recruiter.id));
     expect(await repository.myContactRequests(), isEmpty);
   });
+
+  test('the city directory pages companies by name (any name) and lists the city\'s projects only', () async {
+    final asha = await signUp('AshaExplore');
+    final companies = await admin.from('companies').insert([
+      {'name': 'Bhiwadi, "Best" (Homes)', 'city': 'bhiwadi'},
+      {'name': 'Bhiwadi Zenith', 'city': 'bhiwadi'},
+      {'name': 'Elsewhere Homes', 'city': 'kota'},
+    ]).select('id, name');
+    addTearDown(() => admin.from('companies').delete().inFilter('id', [for (final row in companies) row['id']]));
+    String idOf(String name) => companies.firstWhere((row) => row['name'] == name)['id'] as String;
+    await admin.from('company_projects').insert([
+      {'company_id': idOf('Bhiwadi Zenith'), 'name': 'Zenith Towers'},
+      {'company_id': idOf('Elsewhere Homes'), 'name': 'Kota Heights'},
+    ]);
+    final repository = CompaniesRepository(asha.client);
+
+    // The database's English collation ignores punctuation, so "Zenith" comes before ", "Best"".
+    final first = await repository.cityCompanies(City.bhiwadi, limit: 1);
+    expect(first.single.name, 'Bhiwadi Zenith');
+    final second = await repository.cityCompanies(City.bhiwadi, after: first.single, limit: 1);
+    expect(second.single.name, 'Bhiwadi, "Best" (Homes)');
+    expect(await repository.cityCompanies(City.bhiwadi, after: second.single, limit: 1), isEmpty);
+
+    final projects = await repository.cityProjects(City.bhiwadi);
+    expect(projects.map((project) => (project.name, project.companyName)), [('Zenith Towers', 'Bhiwadi Zenith')]);
+  });
 }

@@ -124,6 +124,8 @@ void main() {
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await expectLater(tester, meetsGuideline(textContrastGuideline));
 
+      // My connections come after the city's companies.
+      await tester.scrollUntilVisible(find.text('Vikram Singh'), 200, scrollable: find.byType(Scrollable).last);
       await tester.tap(find.text('Vikram Singh'));
       await tester.pumpAndSettle();
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));

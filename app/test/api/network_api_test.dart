@@ -6,6 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:procap/features/network/connections_repository.dart';
 import 'package:procap/features/profile/profile_repository.dart';
 
+import 'package:procap/features/companies/companies_repository.dart';
+import 'package:procap/features/profile/city.dart';
+
 import 'test_people.dart';
 
 void main() {
@@ -37,5 +40,26 @@ void main() {
     final asha = await signUp('AshaShare');
     final profile = await ProfileRepository(asha.client).fetchProfile(asha.id);
     expect(profile?.shareCode, matches(RegExp(r'^[a-hj-km-np-z2-9]{8}$')));
+  });
+
+  test('a company in my city shows on its page with projects, and following it counts', () async {
+    final asha = await signUp('AshaCompany');
+    final company = (await admin.from('companies').insert({'name': 'API Homes', 'city': 'jaipur'}).select('id').single())['id'] as String;
+    addTearDown(() => admin.from('companies').delete().eq('id', company));
+    await admin.from('company_projects').insert({'company_id': company, 'name': 'API Enclave', 'locality': 'Tonk Road'});
+    final repository = CompaniesRepository(asha.client);
+
+    expect((await repository.cityCompanies(City.jaipur)).map((found) => found.id), contains(company));
+    expect((await repository.projects(company)).single.name, 'API Enclave');
+    expect(await repository.isFollowing(company), isFalse);
+
+    await repository.follow(company);
+    await repository.follow(company); // a double tap
+    expect(await repository.isFollowing(company), isTrue);
+    expect((await repository.company(company))?.followerCount, 1);
+
+    await repository.unfollow(company, asha.id);
+    expect(await repository.isFollowing(company), isFalse);
+    expect((await repository.company(company))?.followerCount, 0);
   });
 }

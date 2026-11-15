@@ -565,6 +565,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get followingButton => 'Following';
 
   @override
+  String get companiesInYourCity => 'Companies in your city';
+
+  @override
+  String get noCityCompanies => 'No companies from your city yet.';
+
+  @override
+  String companyFollowers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count followers',
+      one: '1 follower',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get companyProjects => 'Projects';
+
+  @override
+  String get companyNoProjects => 'No projects yet.';
+
+  @override
+  String get companyNotFound => 'This company is no longer on ProCap.';
+
+  @override
   String get removeConnection => 'Remove connection';
 
   @override

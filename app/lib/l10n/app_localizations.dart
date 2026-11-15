@@ -1022,6 +1022,42 @@ abstract class AppLocalizations {
   /// **'Following'**
   String get followingButton;
 
+  /// No description provided for @companiesInYourCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Companies in your city'**
+  String get companiesInYourCity;
+
+  /// No description provided for @noCityCompanies.
+  ///
+  /// In en, this message translates to:
+  /// **'No companies from your city yet.'**
+  String get noCityCompanies;
+
+  /// No description provided for @companyFollowers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 follower} other{{count} followers}}'**
+  String companyFollowers(int count);
+
+  /// No description provided for @companyProjects.
+  ///
+  /// In en, this message translates to:
+  /// **'Projects'**
+  String get companyProjects;
+
+  /// No description provided for @companyNoProjects.
+  ///
+  /// In en, this message translates to:
+  /// **'No projects yet.'**
+  String get companyNoProjects;
+
+  /// No description provided for @companyNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This company is no longer on ProCap.'**
+  String get companyNotFound;
+
   /// No description provided for @removeConnection.
   ///
   /// In en, this message translates to:

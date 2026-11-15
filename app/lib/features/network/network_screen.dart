@@ -6,12 +6,15 @@ import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
+import '../companies/companies_providers.dart';
+import '../companies/company_screen.dart';
 import '../profile/profile_photo.dart';
 import 'connect_button.dart';
 import 'connections_repository.dart';
 import 'network_providers.dart';
 
-/// My network, like Facebook's Friends screen: requests to answer, people you may know, then my connections.
+/// My network, like Facebook's Friends screen: requests to answer, people you may know, companies in the city, then
+/// my connections.
 class NetworkScreen extends ConsumerWidget {
   const NetworkScreen({super.key});
 
@@ -28,6 +31,7 @@ class NetworkScreen extends ConsumerWidget {
         onRefresh: () async {
           ref.invalidate(connectionRequestsProvider);
           ref.invalidate(connectionSuggestionsProvider);
+          ref.invalidate(cityCompaniesProvider);
           await ref.refresh(myConnectionsProvider.future).then((_) {}, onError: (_) {});
         },
         child: ListView(
@@ -40,6 +44,21 @@ class NetworkScreen extends ConsumerWidget {
             ...switch (suggestions) {
               AsyncValue(:final value?) when value.isEmpty => [_Note(l10n.noSuggestions)],
               AsyncValue(:final value?) => [for (final person in value) _SuggestionRow(person: person)],
+              AsyncValue(:final error?) => [_Note(friendlyErrorMessage(error, l10n))],
+              _ => [const SkeletonList()],
+            },
+            _Heading(l10n.companiesInYourCity),
+            ...switch (ref.watch(cityCompaniesProvider)) {
+              AsyncValue(:final value?) when value.isEmpty => [_Note(l10n.noCityCompanies)],
+              AsyncValue(:final value?) => [
+                  for (final company in value)
+                    ListTile(
+                      leading: CompanyLogo(company: company),
+                      title: Text(company.name),
+                      subtitle: Text(l10n.companyFollowers(company.followerCount)),
+                      onTap: () => context.push('/profile/companies/${company.id}'),
+                    ),
+                ],
               AsyncValue(:final error?) => [_Note(friendlyErrorMessage(error, l10n))],
               _ => [const SkeletonList()],
             },

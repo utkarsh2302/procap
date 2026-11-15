@@ -288,6 +288,19 @@
   "declineButton": "Delete",
   "followButton": "Follow",
   "followingButton": "Following",
+  "companiesInYourCity": "Companies in your city",
+  "noCityCompanies": "No companies from your city yet.",
+  "companyFollowers": "{count, plural, =1{1 follower} other{{count} followers}}",
+  "@companyFollowers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "companyProjects": "Projects",
+  "companyNoProjects": "No projects yet.",
+  "companyNotFound": "This company is no longer on ProCap.",
   "removeConnection": "Remove connection",
   "requestCancelled": "Request cancelled",
   "undo": "Undo",

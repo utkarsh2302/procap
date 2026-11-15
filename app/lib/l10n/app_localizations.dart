@@ -1148,6 +1148,42 @@ abstract class AppLocalizations {
   /// **'Show more'**
   String get showMore;
 
+  /// No description provided for @friendsMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends map'**
+  String get friendsMap;
+
+  /// No description provided for @friendsMapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'See which area your connections are in, and let them see yours. Only an area about a kilometre wide is shared, never your exact place.'**
+  String get friendsMapHint;
+
+  /// No description provided for @allowLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location'**
+  String get allowLocation;
+
+  /// No description provided for @noFriendsOnMap.
+  ///
+  /// In en, this message translates to:
+  /// **'None of your connections share their area yet.'**
+  String get noFriendsOnMap;
+
+  /// No description provided for @hideMyArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide my area from…'**
+  String get hideMyArea;
+
+  /// No description provided for @hiddenOnMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden from them'**
+  String get hiddenOnMap;
+
   /// No description provided for @companyOffers.
   ///
   /// In en, this message translates to:

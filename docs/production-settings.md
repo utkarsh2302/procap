@@ -34,3 +34,10 @@
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | The live project's values, as server environment variables | Public profile pages read through `public_profile()` |
 | `SUPABASE_SERVICE_ROLE_KEY` | The live project's service role key, server only (never a `NEXT_PUBLIC_` variable) | Signs public profile photos (visitors cannot read photo storage) and counts staff and company sign-in tries (`allow_staff_sign_in`) |
 | Domain | `procap.brickbytes.in` | Share links, QR codes and the app's `PUBLIC_WEB_URL` point here |
+
+## Before launch: privacy notice
+
+| Item | Why |
+|---|---|
+| Name OpenFreeMap (map tiles for the friends map) in the privacy notice's list of processors, or self-host the tiles | Opening the friends map loads tiles around connections' areas from `tiles.openfreemap.org`, which sees the viewer's IP address and the region shown |
+| Say that connections can see when a person last opened the app (the friends map shows "seen 2 hours ago") | The area is refreshed on each app open |

@@ -635,6 +635,25 @@ class AppLocalizationsHi extends AppLocalizations {
   String get showMore => 'और दिखाएँ';
 
   @override
+  String get friendsMap => 'दोस्तों का मैप';
+
+  @override
+  String get friendsMapHint =>
+      'देखें आपके कनेक्शन किस इलाके में हैं, और उन्हें अपना इलाका दिखाएँ। सिर्फ़ लगभग एक किलोमीटर का इलाका दिखता है, आपकी सही जगह कभी नहीं।';
+
+  @override
+  String get allowLocation => 'लोकेशन की अनुमति दें';
+
+  @override
+  String get noFriendsOnMap => 'अभी आपका कोई कनेक्शन अपना इलाका नहीं दिखा रहा।';
+
+  @override
+  String get hideMyArea => 'अपना इलाका इनसे छिपाएँ…';
+
+  @override
+  String get hiddenOnMap => 'इनसे छिपा है';
+
+  @override
   String get companyOffers => 'ऑफ़र और टारगेट';
 
   @override

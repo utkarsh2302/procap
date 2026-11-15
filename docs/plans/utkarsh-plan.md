@@ -442,3 +442,14 @@ Test on two low-cost Android phones and one iPhone; fix anything slow; feed load
 ## Open questions
 
 1. **The "Naya Saathi" rank name.** That's Rashika's area.
+
+## Defaults chosen while building (Utkarsh to confirm)
+
+- **Friends map tiles (10.1):** OpenFreeMap's free tiles (no account, no key) under MapLibre; change `mapStyleUrl` in
+  `app/lib/features/friends_map/friends_map_screen.dart` to switch providers. Areas are rounded to about 1 km on the
+  server (and on the phone) and kept for 7 days after the person last opened the app; the phone asks for coarse or
+  approximate location only. The tile provider must be named in the privacy notice before launch (see
+  `docs/production-settings.md`).
+- **Minimum iOS raised from 15.0 to 15.5** for MapLibre (any phone on iOS 15.0 can update to 15.8). Android drops the
+  precise-location permission the map package adds (`tools:node="remove"`), so the app holds coarse location only.
+- **Company tasks (9.1–9.4, 9.7):** see `docs/plans/company-accounts-plan.md`.

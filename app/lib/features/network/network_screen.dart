@@ -62,13 +62,19 @@ class NetworkScreen extends ConsumerWidget {
               AsyncValue(:final error?) => [_Note(friendlyErrorMessage(error, l10n))],
               _ => [const SkeletonList()],
             },
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: () => context.push('/profile/explore'),
-                icon: const Icon(Icons.travel_explore),
-                label: Text(l10n.exploreCities),
-              ),
+            Wrap(
+              children: [
+                TextButton.icon(
+                  onPressed: () => context.push('/profile/explore'),
+                  icon: const Icon(Icons.travel_explore),
+                  label: Text(l10n.exploreCities),
+                ),
+                TextButton.icon(
+                  onPressed: () => context.push('/profile/friends-map'),
+                  icon: const Icon(Icons.map_outlined),
+                  label: Text(l10n.friendsMap),
+                ),
+              ],
             ),
             _Heading(l10n.myConnections),
             ...switch (connections) {

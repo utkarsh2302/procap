@@ -8,6 +8,7 @@ import 'package:procap/features/profile/profile_repository.dart';
 
 import 'package:procap/features/chat/chat_repository.dart';
 import 'package:procap/features/companies/companies_repository.dart';
+import 'package:procap/features/friends_map/friends_map_repository.dart';
 import 'package:procap/features/portfolio/portfolio_repository.dart';
 import 'package:procap/features/profile/city.dart';
 
@@ -156,5 +157,20 @@ void main() {
     expect(await mine.items(asha.id, after: first.last), hasLength(1), reason: 'someone else cannot remove it');
     await mine.remove(second.single.id);
     expect(await mine.items(asha.id, after: first.last), isEmpty);
+  });
+
+  test('a connection sees a rounded area on the friends map, until it is hidden from them', () async {
+    final asha = await signUp('AshaMap');
+    final ravi = await signUp('RaviMap');
+    await ConnectionsRepository(asha.client).request(ravi.id);
+    await ConnectionsRepository(ravi.client).accept(asha.id);
+    await admin.from('consents').insert({'user_id': asha.id, 'kind': 'location', 'granted': true, 'notice_version': '2026-11-13'});
+
+    await FriendsMapRepository(asha.client).setMyArea(26.912434, 75.787270);
+    final seen = (await FriendsMapRepository(ravi.client).friendsOnMap()).single;
+    expect((seen.fullName, seen.lat, seen.lng), ('AshaMap', 26.91, 75.79));
+
+    await FriendsMapRepository(asha.client).hideFrom(ravi.id, hide: true);
+    expect(await FriendsMapRepository(ravi.client).friendsOnMap(), isEmpty);
   });
 }

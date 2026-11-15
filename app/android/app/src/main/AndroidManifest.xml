@@ -1,8 +1,13 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Needed in release builds to reach Supabase; Flutter adds it only to debug builds by default. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Voice messages in chat, only while the person holds the record button. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Coarse only: the friends map shares an area about a kilometre wide, never the exact place. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <!-- The map package asks for precise location too; ProCap promises an approximate area only, so it is removed. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove"/>
     <application
         android:label="ProCap"
         android:name="${applicationName}"

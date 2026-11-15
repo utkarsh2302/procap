@@ -637,6 +637,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showMore => 'Show more';
 
   @override
+  String get friendsMap => 'Friends map';
+
+  @override
+  String get friendsMapHint =>
+      'See which area your connections are in, and let them see yours. Only an area about a kilometre wide is shared, never your exact place.';
+
+  @override
+  String get allowLocation => 'Allow location';
+
+  @override
+  String get noFriendsOnMap => 'None of your connections share their area yet.';
+
+  @override
+  String get hideMyArea => 'Hide my area from…';
+
+  @override
+  String get hiddenOnMap => 'Hidden from them';
+
+  @override
   String get companyOffers => 'Offers and targets';
 
   @override

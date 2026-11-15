@@ -6,6 +6,7 @@ import '../../core/widgets/button_spinner.dart';
 import '../../l10n/app_localizations.dart';
 import 'connections_repository.dart';
 import 'network_providers.dart';
+import '../../core/widgets/undo_snack_bar.dart';
 
 /// Refreshes everything that shows connections after one changes.
 void refreshNetwork(WidgetRef ref, String personId) {
@@ -89,14 +90,10 @@ class _ConnectButtonState extends ConsumerState<ConnectButton> {
               ? null
               : () => _run(
                     (repository) => repository.remove(widget.personId),
-                    done: SnackBar(
-                      content: Text(l10n.requestCancelled),
-                      action: SnackBarAction(
-                        label: l10n.undo,
-                        onPressed: () => mounted ? _run((repository) => repository.request(widget.personId)) : null,
-                      ),
-                      // Undo is offered for a few seconds, then the bar goes away (with an action it would stay).
-                      persist: false,
+                    done: undoSnackBar(
+                      context,
+                      l10n.requestCancelled,
+                      () => mounted ? _run((repository) => repository.request(widget.personId)) : null,
                     ),
                   ),
           icon: icon ?? const Icon(Icons.schedule),

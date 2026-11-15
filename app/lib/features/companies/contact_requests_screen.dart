@@ -9,6 +9,7 @@ import '../../l10n/app_localizations.dart';
 import '../chat/chats_controller.dart';
 import 'companies_providers.dart';
 import 'companies_repository.dart';
+import '../../core/widgets/undo_snack_bar.dart';
 
 /// The row at the top of the Chat tab while companies are waiting for an answer, like WhatsApp's message requests.
 class ContactRequestsRow extends ConsumerWidget {
@@ -68,14 +69,7 @@ class _ContactRequestsScreenState extends ConsumerState<ContactRequestsScreen> {
     final repository = ref.read(companiesRepositoryProvider);
     setState(() => _deleting.add(request.id));
     final reason = await messenger
-        .showSnackBar(
-          SnackBar(
-            content: Text(l10n.requestDeleted),
-            action: SnackBarAction(label: l10n.undo, onPressed: () {}),
-            // A snackbar with an action stays until dismissed by default; this one must close so the answer is sent.
-            persist: false,
-          ),
-        )
+        .showSnackBar(undoSnackBar(context, l10n.requestDeleted, () {}))
         .closed;
     if (reason == SnackBarClosedReason.action) {
       if (mounted) setState(() => _deleting.remove(request.id));

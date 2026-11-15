@@ -7,6 +7,7 @@ import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import 'portfolio_repository.dart';
+import '../../core/widgets/undo_snack_bar.dart';
 
 /// The Portfolio part of a profile: projects worked on and achievements, newest first. On one's own profile it also
 /// offers Add, and a remove button on each item (with Undo).
@@ -20,21 +21,14 @@ class PortfolioSection extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final repository = ref.read(portfolioRepositoryProvider);
+    final undo = undoSnackBar(context, l10n.portfolioRemoved, () async {
+      await repository.add(kind: item.kind, title: item.title, detail: item.detail, year: item.year);
+      ref.invalidate(portfolioProvider(userId));
+    });
     try {
       await repository.remove(item.id);
       ref.invalidate(portfolioProvider(userId));
-      messenger.showSnackBar(SnackBar(
-        content: Text(l10n.portfolioRemoved),
-        action: SnackBarAction(
-          label: l10n.undo,
-          onPressed: () async {
-            await repository.add(kind: item.kind, title: item.title, detail: item.detail, year: item.year);
-            ref.invalidate(portfolioProvider(userId));
-          },
-        ),
-        // Undo is offered for a few seconds, then the bar goes away (with an action it would stay).
-        persist: false,
-      ));
+      messenger.showSnackBar(undo);
     } catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(friendlyErrorMessage(error, l10n))));
     }

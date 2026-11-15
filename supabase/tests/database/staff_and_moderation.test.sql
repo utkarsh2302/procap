@@ -2,7 +2,7 @@
 -- remove hides it everywhere; three strikes suspend; RERA approval shows the tick, rejection gives a reason.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(23);
+select plan(24);
 
 insert into auth.users (id, phone, aud, role)
   select ('a0000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid, '9100000000' || n, 'authenticated', 'authenticated'
@@ -52,6 +52,12 @@ select is((select count(*) from public.notifications where user_id = 'a0000000-0
   'and is told');
 select is((select count(*) from public.audit_log where action = 'report.removed' and actor_id = 'a0000000-0000-0000-0000-000000000002'), 1::bigint,
   'the action is in the audit log with who did it');
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000002", "role": "authenticated"}';
+-- Two moderators, or a double click, deciding the same item must not count it twice.
+select throws_ok($$select public.resolve_reports('post', '10000000-0000-0000-0000-000000000001', 'remove')$$, 'P0001',
+  'nothing_to_resolve', 'an item already decided cannot be decided again (no second strike)');
+reset role;
 
 -- Dismiss releases a hold; it is not a strike.
 set local role authenticated;

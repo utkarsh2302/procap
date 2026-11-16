@@ -10,7 +10,7 @@ class FakeAuthService implements AuthService {
   static const correctCode = '123456';
   static const userId = 'a0000000-0000-0000-0000-000000000001';
 
-  final _changes = StreamController<void>.broadcast();
+  final _changes = StreamController<String?>.broadcast();
 
   /// Numbers a code was sent to, in order.
   final List<String> codesSentTo = [];
@@ -25,7 +25,7 @@ class FakeAuthService implements AuthService {
   String? get currentUserId => isSignedIn ? userId : null;
 
   @override
-  Stream<void> get changes => _changes.stream;
+  Stream<String?> get changes => _changes.stream;
 
   @override
   Future<void> sendCode(String phoneE164) async {
@@ -41,7 +41,7 @@ class FakeAuthService implements AuthService {
   Future<void> verifyCode({required String phoneE164, required String code}) async {
     if (code != correctCode) throw const AuthApiException('Token has expired or is invalid', code: 'otp_expired');
     isSignedIn = true;
-    _changes.add(null);
+    _changes.add(userId);
   }
 
   @override

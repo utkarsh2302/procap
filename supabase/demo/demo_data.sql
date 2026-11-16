@@ -21,6 +21,20 @@ insert into auth.users (id, phone, aud, role, phone_confirmed_at) values
   ('d0000000-0000-4000-8000-000000000011', '910000100011', 'authenticated', 'authenticated', now()),
   ('d0000000-0000-4000-8000-000000000012', '910000100012', 'authenticated', 'authenticated', now());
 
+-- The sign-in server finds a person only with these set: its instance id, empty (not NULL) token columns, and a
+-- phone identity. Without them, the test number fails with "users_phone_key already exists".
+update auth.users set
+  instance_id = '00000000-0000-0000-0000-000000000000',
+  raw_app_meta_data = '{"provider": "phone", "providers": ["phone"]}',
+  raw_user_meta_data = '{}',
+  confirmation_token = '', recovery_token = '', email_change_token_new = '', email_change = '',
+  email_change_token_current = '', phone_change = '', phone_change_token = '', reauthentication_token = '',
+  created_at = now(), updated_at = now()
+where id::text like 'd0000000-%';
+insert into auth.identities (provider_id, user_id, identity_data, provider, created_at, updated_at)
+select id::text, id, jsonb_build_object('sub', id::text, 'phone', phone, 'phone_verified', true), 'phone', now(), now()
+from auth.users where id::text like 'd0000000-%';
+
 insert into public.profiles (id, full_name, city, company_name, confirmed_adult, skills, education, experience_years, verified) values
   ('d0000000-0000-4000-8000-000000000001', 'Aarav Mehta', 'jaipur', 'Mehta Properties', true, '{Plots,Resale flats,Home loans}', 'B.Com, University of Rajasthan', 4, true),
   ('d0000000-0000-4000-8000-000000000002', 'Priya Sharma', 'jaipur', 'Pink City Realty', true, '{JDA plots,Villas}', 'MBA', 7, true),

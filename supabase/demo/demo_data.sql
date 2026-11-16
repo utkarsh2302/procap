@@ -49,6 +49,12 @@ insert into public.profiles (id, full_name, city, company_name, confirmed_adult,
   ('d0000000-0000-4000-8000-000000000011', 'Deepak Meena', 'kota', 'Meena Associates', true, '{Plots,Flats}', null, 8, true),
   ('d0000000-0000-4000-8000-000000000012', 'Sunita Bairwa', 'jaipur', null, true, '{Affordable housing,PMAY}', null, 3, false);
 
+-- Verified people have an approved RERA request behind their tick (no certificate file: nobody opens it in the demo).
+insert into public.verification_requests (user_id, rera_number, certificate_path, status, reviewed_at, created_at)
+select id, 'RAJ/A/2026/' || lpad((row_number() over (order by id))::text, 4, '0'), id || '/rera-demo.jpg', 'approved',
+  now() - interval '3 days', now() - interval '4 days'
+from public.profiles where verified and id::text like 'd0000000-%';
+
 -- Everyone agreed to the core notice and the feed; most allow recruiters and a public web page.
 insert into public.consents (user_id, kind, granted, notice_version)
 select person.id, kind, kind <> 'public_web_profile' or person.n % 3 <> 0, '2026-11-14'

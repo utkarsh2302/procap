@@ -76,8 +76,9 @@ Settings that must be mirrored on the hosted Supabase project before launch are 
 
 **Web demo of the app** (for showing people, not for users): the Flutter app built for the browser, on Vercel, against a
 separate `procap-demo` Supabase project filled with made-up people from `supabase/demo/demo_data.sql` (never load that
-file into production or the local test database). Phones, voice notes and the share sheet are mobile features and are
-limited in the browser.
+file into production or the local test database); `supabase/demo/demo_activity.sql` then adds a new post, like,
+comment or chat message every 3 minutes so the demo keeps moving. Phones, voice notes and the share sheet are mobile
+features and are limited in the browser.
 
 ```bash
 flutter build web --release --dart-define=SUPABASE_URL=<demo url> --dart-define=SUPABASE_PUBLISHABLE_KEY=<demo key>

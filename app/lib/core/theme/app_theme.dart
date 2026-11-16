@@ -20,7 +20,7 @@ abstract final class Radii {
 final ThemeData lightTheme = _buildTheme(_lightPalette);
 final ThemeData darkTheme = _buildTheme(_darkPalette);
 
-/// Astryx neutral colour tokens for one mode.
+/// Astryx neutral colour tokens for one mode, with ProCap's saffron as the accent.
 class _Palette {
   const _Palette({
     required this.brightness,
@@ -30,6 +30,7 @@ class _Palette {
     required this.textSecondary,
     required this.accent,
     required this.onAccent,
+    required this.accentSoft,
     required this.border,
     required this.borderEmphasized,
     required this.controlBorder,
@@ -43,6 +44,9 @@ class _Palette {
   final Color textSecondary;
   final Color accent;
   final Color onAccent;
+
+  /// A light wash of the accent behind the selected tab.
+  final Color accentSoft;
   final Color border;
   final Color borderEmphasized;
 
@@ -57,8 +61,10 @@ const _lightPalette = _Palette(
   surface: Color(0xFFFFFFFF),
   textPrimary: Color(0xFF000000),
   textSecondary: Color(0xFF474747),
-  accent: Color(0xFF1B1B1B),
+  // Deep saffron: white text on it, and it on the page, both stay above 4.5:1.
+  accent: Color(0xFFA84E05),
   onAccent: Color(0xFFFFFFFF),
+  accentSoft: Color(0xFFFDEBD3),
   border: Color(0x14000000),
   borderEmphasized: Color(0xFFD4D4D4),
   controlBorder: Color(0xFF6A6A6A),
@@ -71,8 +77,9 @@ const _darkPalette = _Palette(
   surface: Color(0xFF262626),
   textPrimary: Color(0xFFFFFFFF),
   textSecondary: Color(0xFF9E9E9E),
-  accent: Color(0xFFF1F1F1),
+  accent: Color(0xFFF5B342),
   onAccent: Color(0xFF111111),
+  accentSoft: Color(0xFF4A3510),
   border: Color(0x1AFFFFFF),
   borderEmphasized: Color(0xFF525252),
   controlBorder: Color(0xFF9E9E9E),
@@ -150,18 +157,18 @@ ThemeData _buildTheme(_Palette palette) {
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: palette.surface,
-      indicatorColor: palette.body,
+      indicatorColor: palette.accentSoft,
       // Icon plus a word on every tab, always: users must never guess what an icon means.
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)
-            ? textTheme.labelMedium!.copyWith(color: palette.textPrimary, fontWeight: FontWeight.w700, fontVariations: _variations(FontWeight.w700))
+            ? textTheme.labelMedium!.copyWith(color: palette.accent, fontWeight: FontWeight.w700, fontVariations: _variations(FontWeight.w700))
             : textTheme.labelMedium!.copyWith(color: palette.textSecondary),
       ),
       iconTheme: WidgetStateProperty.resolveWith(
         (states) => IconThemeData(
           size: 26,
-          color: states.contains(WidgetState.selected) ? palette.textPrimary : palette.textSecondary,
+          color: states.contains(WidgetState.selected) ? palette.accent : palette.textSecondary,
         ),
       ),
     ),

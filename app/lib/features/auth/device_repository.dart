@@ -1,5 +1,4 @@
-import 'dart:io';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -20,10 +19,12 @@ class DeviceRepository {
   /// Registers this phone for the signed-in person.
   /// Throws [DeviceInUseException] if the phone already belongs to another account.
   Future<void> register() async {
+    // The web build is only a demo of the app: there is no phone to bind.
+    if (kIsWeb) return;
     try {
       await _client.rpc<void>('register_device', params: {
         'device_id': await _deviceId(),
-        'platform': Platform.isIOS ? 'ios' : 'android',
+        'platform': defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
       });
     } on PostgrestException catch (error) {
       if (error.message == 'device_in_use') throw const DeviceInUseException();

@@ -22,10 +22,13 @@ void main() {
     expect(find.text('Asha Sharma'), findsWidgets);
     expect(tester.widget<QrImageView>(find.byType(QrImageView)).semanticsLabel, 'https://procap.brickbytes.in/u/ab3cd4ef');
 
-    // Drawing the image runs outside the test's fake clock.
+    // Drawing the image runs outside the test's fake clock and takes longer on a busy machine: wait for the share
+    // itself (up to 10 seconds), not a fixed delay, which made this test fail now and then.
     await tester.runAsync(() async {
       await tester.tap(find.widgetWithText(FilledButton, 'Share'));
-      await Future<void>.delayed(const Duration(milliseconds: 500));
+      for (var tries = 0; sharer.shared.isEmpty && tries < 100; tries++) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
     });
     await tester.pumpAndSettle();
 

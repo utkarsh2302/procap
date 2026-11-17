@@ -7,30 +7,26 @@ begin;
 
 -- People: d001 is the demo person; the rest are other Jaipur-area associates. Phones 9100001000xx are not real
 -- mobile numbers (Indian mobiles start with 6 to 9).
-insert into auth.users (id, phone, aud, role, phone_confirmed_at) values
-  ('d0000000-0000-4000-8000-000000000001', '919999900001', 'authenticated', 'authenticated', now()),
-  ('d0000000-0000-4000-8000-000000000002', '910000100002', 'authenticated', 'authenticated', now()),
-  ('d0000000-0000-4000-8000-000000000003', '910000100003', 'authenticated', 'authenticated', now()),
-  ('d0000000-0000-4000-8000-000000000004', '910000100004', 'authenticated', 'authenticated', now()),
-  ('d0000000-0000-4000-8000-000000000005', '910000100005', 'authenticated', 'authenticated', now()),
-  ('d0000000-0000-4000-8000-000000000006', '910000100006', 'authenticated', 'authenticated', now()),
-  ('d0000000-0000-4000-8000-000000000007', '910000100007', 'authenticated', 'authenticated', now()),
-  ('d0000000-0000-4000-8000-000000000008', '910000100008', 'authenticated', 'authenticated', now()),
-  ('d0000000-0000-4000-8000-000000000009', '910000100009', 'authenticated', 'authenticated', now()),
-  ('d0000000-0000-4000-8000-000000000010', '910000100010', 'authenticated', 'authenticated', now()),
-  ('d0000000-0000-4000-8000-000000000011', '910000100011', 'authenticated', 'authenticated', now()),
-  ('d0000000-0000-4000-8000-000000000012', '910000100012', 'authenticated', 'authenticated', now());
-
 -- The sign-in server finds a person only with these set: its instance id, empty (not NULL) token columns, and a
 -- phone identity. Without them, the test number fails with "users_phone_key already exists".
-update auth.users set
-  instance_id = '00000000-0000-0000-0000-000000000000',
-  raw_app_meta_data = '{"provider": "phone", "providers": ["phone"]}',
-  raw_user_meta_data = '{}',
-  confirmation_token = '', recovery_token = '', email_change_token_new = '', email_change = '',
-  email_change_token_current = '', phone_change = '', phone_change_token = '', reauthentication_token = '',
-  created_at = now(), updated_at = now()
-where id::text like 'd0000000-%';
+insert into auth.users (instance_id, id, phone, aud, role, phone_confirmed_at, raw_app_meta_data, raw_user_meta_data,
+  confirmation_token, recovery_token, email_change_token_new, email_change, email_change_token_current, phone_change,
+  phone_change_token, reauthentication_token, created_at, updated_at)
+select '00000000-0000-0000-0000-000000000000', person.id::uuid, person.phone, 'authenticated', 'authenticated', now(),
+  '{"provider": "phone", "providers": ["phone"]}', '{}', '', '', '', '', '', '', '', '', now(), now()
+from (values
+  ('d0000000-0000-4000-8000-000000000001', '919999900001'),
+  ('d0000000-0000-4000-8000-000000000002', '910000100002'),
+  ('d0000000-0000-4000-8000-000000000003', '910000100003'),
+  ('d0000000-0000-4000-8000-000000000004', '910000100004'),
+  ('d0000000-0000-4000-8000-000000000005', '910000100005'),
+  ('d0000000-0000-4000-8000-000000000006', '910000100006'),
+  ('d0000000-0000-4000-8000-000000000007', '910000100007'),
+  ('d0000000-0000-4000-8000-000000000008', '910000100008'),
+  ('d0000000-0000-4000-8000-000000000009', '910000100009'),
+  ('d0000000-0000-4000-8000-000000000010', '910000100010'),
+  ('d0000000-0000-4000-8000-000000000011', '910000100011'),
+  ('d0000000-0000-4000-8000-000000000012', '910000100012')) as person(id, phone);
 insert into auth.identities (provider_id, user_id, identity_data, provider, created_at, updated_at)
 select id::text, id, jsonb_build_object('sub', id::text, 'phone', phone, 'phone_verified', true), 'phone', now(), now()
 from auth.users where id::text like 'd0000000-%';
@@ -55,7 +51,7 @@ select id, 'RAJ/A/2026/' || lpad((row_number() over (order by id))::text, 4, '0'
   now() - interval '3 days', now() - interval '4 days'
 from public.profiles where verified and id::text like 'd0000000-%';
 
--- Everyone agreed to the core notice and the feed; most allow recruiters and a public web page.
+-- Everyone agreed to the core notice, the feed and recruiters; two in three also allow a public web page.
 insert into public.consents (user_id, kind, granted, notice_version)
 select person.id, kind, kind <> 'public_web_profile' or person.n % 3 <> 0, '2026-11-14'
 from (select id, row_number() over (order by id) as n from public.profiles where id::text like 'd0000000-%') person

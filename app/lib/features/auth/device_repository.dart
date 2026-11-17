@@ -19,8 +19,8 @@ class DeviceRepository {
   /// Registers this phone for the signed-in person.
   /// Throws [DeviceInUseException] if the phone already belongs to another account.
   Future<void> register() async {
-    // The web build is only a demo of the app: there is no phone to bind.
-    if (kIsWeb) return;
+    // The browser demo (README, built with DEMO_BUILD=true) has no phone to bind. Other builds always bind, web too.
+    if (const bool.fromEnvironment('DEMO_BUILD')) return;
     try {
       await _client.rpc<void>('register_device', params: {
         'device_id': await _deviceId(),

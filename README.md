@@ -81,7 +81,8 @@ comment or chat message every 3 minutes so the demo keeps moving. Phones, voice 
 features and are limited in the browser.
 
 ```bash
-flutter build web --release --dart-define=SUPABASE_URL=<demo url> --dart-define=SUPABASE_PUBLISHABLE_KEY=<demo key>
+flutter build web --release --dart-define=DEMO_BUILD=true \
+  --dart-define=SUPABASE_URL=<demo url> --dart-define=SUPABASE_PUBLISHABLE_KEY=<demo key>
 npx vercel deploy build/web --prod
 ```
 

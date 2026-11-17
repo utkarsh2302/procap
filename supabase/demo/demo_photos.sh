@@ -30,6 +30,14 @@ upload() { # bucket path file replace-existing (post-photos has no read policy, 
     -H 'Content-Type: image/jpeg' -H 'cache-control: max-age=31536000' -H "x-upsert: $4" --data-binary "@$3" >/dev/null </dev/null
 }
 size() { sips -g "$1" "$2" | awk '/pixel/ {print $2}'; }
+# Like the app's compressPhoto: the shorter side becomes at most $2 px, never larger than it was.
+shrink_shorter_side() { # in max out
+  local width height
+  width=$(size pixelWidth "$1"); height=$(size pixelHeight "$1")
+  cp "$1" "$3"
+  if (( width <= height && width > $2 )); then sips --resampleWidth "$2" "$3" >/dev/null
+  elif (( height < width && height > $2 )); then sips --resampleHeight "$2" "$3" >/dev/null; fi
+}
 
 sql=""
 while read -r id kind url; do
@@ -43,13 +51,12 @@ while read -r id kind url; do
     upload avatars "$id/avatar" "$work/square.jpg" true
     sql+="update public.profiles set avatar_path = '$id/avatar' where id = '$id';"
   else
-    # The app's two sizes: the full photo (longest side 1600) and a preview whose shorter side is 540.
+    # The app's two sizes: the full photo and a preview, whose shorter sides are at most 1600 and 540.
     photo_id=$(openssl rand -hex 16)
     author=$(psql "$DEMO_DB_URL" -Atc "select author_id from public.posts where id = '$id'" </dev/null)
-    sips -s format jpeg -s formatOptions 80 -Z 1600 "$work/source" --out "$work/full.jpg" >/dev/null
-    width=$(size pixelWidth "$work/full.jpg"); height=$(size pixelHeight "$work/full.jpg")
-    if (( width < height )); then sips --resampleWidth 540 "$work/full.jpg" --out "$work/preview.jpg" >/dev/null
-    else sips --resampleHeight 540 "$work/full.jpg" --out "$work/preview.jpg" >/dev/null; fi
+    sips -s format jpeg -s formatOptions 80 "$work/source" --out "$work/source.jpg" >/dev/null
+    shrink_shorter_side "$work/source.jpg" 1600 "$work/full.jpg"
+    shrink_shorter_side "$work/full.jpg" 540 "$work/preview.jpg"
     upload post-photos "$author/$photo_id" "$work/full.jpg" false
     upload post-photos "$author/$photo_id-preview" "$work/preview.jpg" false
     sql+="update public.posts set photos = jsonb_build_array(jsonb_build_object('id', '$photo_id', 'width', $(size pixelWidth "$work/preview.jpg"), 'height', $(size pixelHeight "$work/preview.jpg"))) where id = '$id';"

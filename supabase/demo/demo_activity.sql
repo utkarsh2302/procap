@@ -37,13 +37,21 @@ declare
   recent_post uuid;
   chat uuid;
 begin
-  if roll < 0.35 then
+  -- Posts this job wrote fade out after 2 days, so its few sentences never fill the feed with repeats. The written
+  -- demo posts (ids d1000000-...) stay.
+  delete from public.posts where author_id::text like 'd0000000-%' and id::text not like 'd1000000-%'
+    and created_at < now() - interval '2 days';
+
+  if roll < 0.1 then
     insert into public.posts (author_id, body) values (someone, post_lines[1 + floor(random() * array_length(post_lines, 1))::int]);
-  elsif roll < 0.65 then
-    -- Likes on a fresh post, Aarav's own posts more often so his notifications move.
-    select id into recent_post from public.posts
-      where hidden_at is null and author_id <> someone and (random() < 0.3 or author_id = aarav)
-      order by created_at desc limit 1 offset floor(random() * 5)::int;
+  elsif roll < 0.55 then
+    -- Half the likes go to Aarav's own posts, whatever their age, so his notifications keep moving.
+    if random() < 0.5 then
+      select id into recent_post from public.posts where author_id = aarav and hidden_at is null order by random() limit 1;
+    else
+      select id into recent_post from public.posts where hidden_at is null and author_id <> someone
+        order by created_at desc limit 1 offset floor(random() * 5)::int;
+    end if;
     if recent_post is not null then
       insert into public.post_likes (post_id, user_id) values (recent_post, someone) on conflict do nothing;
     end if;
@@ -66,9 +74,11 @@ begin
         values (chat, someone, chat_lines[1 + floor(random() * array_length(chat_lines, 1))::int]);
     end if;
   end if;
-exception when others then
-  -- A rate limit or a repeat check said no: skip this tick rather than fail the schedule.
-  raise notice 'demo tick skipped: %', sqlerrm;
+exception when raise_exception then
+  -- A posting limit said no: skip this tick. Any other error fails the run, so cron.job_run_details shows it.
+  if sqlerrm <> 'rate_limited' then
+    raise;
+  end if;
 end;
 $$;
 

@@ -191,6 +191,7 @@ ChatSummary sampleChat({
   bool mine = false,
   int minutesAgo = 0,
   MessageKind kind = MessageKind.text,
+  int unread = 0,
 }) =>
     ChatSummary(
       lastMessageKind: kind,
@@ -201,4 +202,5 @@ ChatSummary sampleChat({
       lastMessageAt: DateTime.now().toUtc().subtract(Duration(minutes: minutesAgo)),
       lastMessagePreview: preview,
       lastSenderId: mine ? FakeAuthService.userId : 'b0000000-0000-0000-0000-000000000002',
+      unreadCount: unread,
     );

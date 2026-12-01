@@ -143,6 +143,7 @@
   "chatHint": "मैसेज लिखें",
   "chatEmpty": "अभी कोई मैसेज नहीं है। नमस्ते बोलिए!",
   "chatPreviewMine": "आप: {message}",
+  "chatUnreadCount": "{count} नए मैसेज",
   "messageSending": "भेजा जा रहा है",
   "messageSentLabel": "भेज दिया",
   "messageNotSent": "नहीं भेजा गया। फिर से भेजने के लिए दबाएँ।",

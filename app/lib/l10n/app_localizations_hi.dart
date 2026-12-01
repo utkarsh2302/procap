@@ -531,6 +531,11 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String chatUnreadCount(int count) {
+    return '$count नए मैसेज';
+  }
+
+  @override
   String get messageSending => 'भेजा जा रहा है';
 
   @override

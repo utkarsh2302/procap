@@ -532,6 +532,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String chatUnreadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread messages',
+      one: '1 unread message',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get messageSending => 'Sending';
 
   @override

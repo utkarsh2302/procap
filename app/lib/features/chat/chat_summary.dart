@@ -12,6 +12,7 @@ class ChatSummary {
     required this.lastMessagePreview,
     this.lastMessageKind = MessageKind.text,
     required this.lastSenderId,
+    this.unreadCount = 0,
   });
 
   final String conversationId;
@@ -27,6 +28,9 @@ class ChatSummary {
   final String lastMessagePreview;
   final MessageKind lastMessageKind;
   final String? lastSenderId;
+
+  /// Messages from others the reader has not seen yet, counted up to 100.
+  final int unreadCount;
 
   bool get isGroup => groupTitle != null;
 
@@ -44,6 +48,8 @@ class ChatSummary {
         lastMessagePreview: row['last_message_preview'] as String,
         lastMessageKind: MessageKind.values.byName(row['last_message_kind'] as String? ?? 'text'),
         lastSenderId: row['last_sender_id'] as String?,
+        // A copy saved before unread counts existed has none.
+        unreadCount: row['unread_count'] as int? ?? 0,
       );
 
   Map<String, Object?> toRow() => {
@@ -57,5 +63,6 @@ class ChatSummary {
         'last_message_preview': lastMessagePreview,
         'last_message_kind': lastMessageKind.name,
         'last_sender_id': lastSenderId,
+        'unread_count': unreadCount,
       };
 }

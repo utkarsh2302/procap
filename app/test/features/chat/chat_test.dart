@@ -63,6 +63,26 @@ void main() {
     expect(tester.getTopLeft(find.text('Neha Jain')).dy, lessThan(tester.getTopLeft(find.text('Ravi Meena')).dy));
   });
 
+  testWidgets('a chat with unread messages shows how many, like WhatsApp; a read chat shows none', (tester) async {
+    usePhoneScreen(tester);
+    await pumpProCapApp(
+      tester,
+      chats: FakeChatRepository(chats: [
+        sampleChat(conversationId: 'c1', otherName: 'Neha Jain', preview: 'Call me', unread: 3),
+        sampleChat(conversationId: 'c2', otherName: 'Kavita Jain', preview: 'So many', minutesAgo: 5, unread: 150),
+        sampleChat(conversationId: 'c3', preview: 'Thanks', minutesAgo: 90),
+      ]),
+    );
+
+    await openChatTab(tester);
+
+    expect(find.text('3'), findsOneWidget);
+    expect(find.text('99+'), findsOneWidget, reason: 'counts above 99 stay short');
+    expect(find.bySemanticsLabel(RegExp('3 unread messages')), findsOneWidget, reason: 'screen readers say what the bubble means');
+    final readRow = find.ancestor(of: find.text('Thanks'), matching: find.byType(ListTile));
+    expect(find.descendant(of: readRow, matching: find.textContaining(RegExp(r'^\d+\+?$'))), findsNothing);
+  });
+
   testWidgets('with no chats, the Chat tab says how to start one', (tester) async {
     usePhoneScreen(tester);
     await pumpProCapApp(tester);

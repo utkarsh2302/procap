@@ -96,9 +96,22 @@ class _ChatRow extends ConsumerWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
-      trailing: Text(
-        postTimeLabel(chat.lastMessageAt, DateTime.now(), l10n, Localizations.localeOf(context).toLanguageTag()),
-        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+      // Like WhatsApp: a chat with unread messages shows the time in the accent colour and a bubble with the count.
+      trailing: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Text(
+            postTimeLabel(chat.lastMessageAt, DateTime.now(), l10n, Localizations.localeOf(context).toLanguageTag()),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: chat.unreadCount > 0 ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          if (chat.unreadCount > 0) ...[
+            const SizedBox(height: Spacing.x1),
+            _UnreadBubble(count: chat.unreadCount),
+          ],
+        ],
       ),
       onTap: () async {
         final chats = ref.read(chatsProvider.notifier);
@@ -106,6 +119,32 @@ class _ChatRow extends ConsumerWidget {
         // Back from the chat: its last message may have changed.
         await chats.refresh().catchError((Object _) {});
       },
+    );
+  }
+}
+
+class _UnreadBubble extends StatelessWidget {
+  const _UnreadBubble({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      label: AppLocalizations.of(context).chatUnreadCount(count),
+      child: ExcludeSemantics(
+        child: Container(
+          constraints: const BoxConstraints(minWidth: Spacing.x6),
+          padding: const EdgeInsets.symmetric(horizontal: Spacing.x2, vertical: 2),
+          decoration: BoxDecoration(color: theme.colorScheme.primary, borderRadius: BorderRadius.circular(Spacing.x6)),
+          child: Text(
+            count > 99 ? '99+' : '$count',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onPrimary, fontWeight: FontWeight.w700),
+          ),
+        ),
+      ),
     );
   }
 }

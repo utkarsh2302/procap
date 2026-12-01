@@ -1,7 +1,7 @@
 -- The chat list shows only the person's own chats with messages, newest first, with the other person's name.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(5);
+select plan(9);
 
 insert into auth.users (id, phone, aud, role) values
   ('a0000000-0000-0000-0000-000000000001', '910000000001', 'authenticated', 'authenticated'),
@@ -41,6 +41,20 @@ select results_eq(
 
 set local request.jwt.claims = '{"sub": "b0000000-0000-0000-0000-000000000002", "role": "authenticated"}';
 select results_eq($$select other_name from public.my_chats()$$, $$values ('Asha')$$, 'each person sees only their own chats');
+
+-- Unread counts, like WhatsApp's green bubble: the other person's messages since the reader last saw the chat.
+select is((select unread_count from public.my_chats()), 1, 'a message from the other person is unread');
+insert into public.messages (conversation_id, body) select with_ravi, 'Hi Asha' from chats;
+select is((select unread_count from public.my_chats()), 1, 'the reader''s own messages are never unread');
+select public.mark_chat_seen((select with_ravi from chats), now(), true);
+select is((select unread_count from public.my_chats()), 0, 'seeing the chat clears its unread count');
+
+set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000001", "role": "authenticated"}';
+select set_eq(
+  $$select other_name, unread_count from public.my_chats()$$,
+  $$values ('Neha', 0), ('Ravi', 1)$$,
+  'each person has their own unread counts'
+);
 
 set local role anon;
 select throws_ok($$select * from public.my_chats()$$, '42501', null, 'people who are not signed in have no chat list');

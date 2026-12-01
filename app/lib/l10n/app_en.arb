@@ -277,6 +277,15 @@
       }
     }
   },
+  "chatUnreadCount": "{count, plural, =1{1 unread message} other{{count} unread messages}}",
+  "@chatUnreadCount": {
+    "description": "Screen-reader label for the unread bubble on a chat in the list.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "messageSending": "Sending",
   "messageSentLabel": "Sent",
   "messageNotSent": "Not sent. Tap to try again.",

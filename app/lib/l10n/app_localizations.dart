@@ -956,6 +956,12 @@ abstract class AppLocalizations {
   /// **'You: {message}'**
   String chatPreviewMine(String message);
 
+  /// Screen-reader label for the unread bubble on a chat in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 unread message} other{{count} unread messages}}'**
+  String chatUnreadCount(int count);
+
   /// No description provided for @messageSending.
   ///
   /// In en, this message translates to:
